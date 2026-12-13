@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f5c43" />
+  <title>الدخول اليومي للمدير — الإصدار 1</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c43'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32' fill='%23ffffff'%3E🏛️%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #0f5c43;
+      --primary-dark: #093d2c;
+      --primary-light: #e7f4ef;
+      --accent: #c59b27;
+      --bg: #f3f6f5;
+      --card: #ffffff;
+      --text: #1c2924;
+      --muted: #60726b;
+      --border: #dce5e1;
+      --success: #16803c;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 92, 67, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.15);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+    .date-box {
+      background: rgba(255,255,255,0.12);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 16px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Top KPI Bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .kpi-info strong {
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+    .kpi-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    /* Toolbar & Tabs */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f9fbfa;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-warn { background: #fff8e6; color: #8a6400; border: 1px solid #f0d78c; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+
+    /* Platforms Grid */
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .platform-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .platform-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .platform-card.done-today {
+      border-right: 4px solid var(--success);
+      background: linear-gradient(to left, #f5fbf8, #ffffff 30%);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .platform-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .p-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .p-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .p-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .counter-pills {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .pill-visit { background: #eef4ff; color: #1d4ed8; }
+    .pill-done { background: #eafaf1; color: var(--success); }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .card-actions .open-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .card-actions .open-link:hover { background: var(--primary-dark); }
+    .btn-done {
+      background: #eafaf1;
+      color: var(--success);
+      border: 1px solid #bde5cd;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-done.completed {
+      background: var(--success);
+      color: #fff;
+    }
+    .icon-btn {
+      background: #f5f7f6;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+    .icon-btn:hover { color: var(--text); background: #eaeef0; }
+
+    /* Sections */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    /* Analytics & History */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .panel-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-box h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin-bottom: 12px; color: var(--primary); }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+      margin-top: 24px;
+    }
+
+    @media print {
+      header, .toolbar, .card-actions, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      .section-panel { display: block !important; }
+      .panel-box, .kpi-card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🏛️</div>
+      <div>
+        <h1>الدخول اليومي للمدير <small style="font-size:0.72rem;background:rgba(255,255,255,0.2);padding:2px 7px;border-radius:6px;">الإصدار 1</small></h1>
+        <p>بوابة متابعة المنصات التعليمية والإدارية اليومية</p>
+      </div>
+    </div>
+    <div class="date-box" id="dateDisplay">جاري تحميل التاريخ...</div>
+  </div>
+</header>
+
+<main>
+  <!-- KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <span>إجمالي المنصات</span>
+        <strong id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-badge">📌</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <span>إجمالي الزيارات</span>
+        <strong id="kpiVisits">0</strong>
+      </div>
+      <div class="kpi-badge">👁️</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <span>إجمالي الإنجازات</span>
+        <strong id="kpiCompletions">0</strong>
+      </div>
+      <div class="kpi-badge">✅</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <span>نسبة الإنجاز اليومي</span>
+        <strong id="kpiRate">0%</strong>
+      </div>
+      <div class="kpi-badge">📊</div>
+    </div>
+  </section>
+
+  <!-- Toolbar -->
+  <div class="toolbar no-print">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="platformsTab">🖥️ المنصات اليومية</button>
+      <button class="tab-btn" data-tab="analyticsTab">📈 التحليل الأسبوعي</button>
+      <button class="tab-btn" data-tab="historyTab">🗂️ سجل الإنجازات السابقة</button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="openModal()">➕ إضافة منصة</button>
+      <button class="btn btn-warn" onclick="resetDailyCounters()">🔄 تصفير اليوم وترحيل السجل</button>
+      <button class="btn btn-outline" onclick="exportBackup()">💾 نسخ احتياطي</button>
+      <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 استيراد</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </div>
+
+  <!-- Tab 1: Platforms -->
+  <section id="platformsTab" class="section-panel active">
+    <div class="platforms-grid" id="platformsGrid"></div>
+  </section>
+
+  <!-- Tab 2: Weekly Analytics -->
+  <section id="analyticsTab" class="section-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;" class="no-print">
+      <h2 style="font-size:1.05rem;color:var(--primary);">التحليل الأسبوعي ومؤشرات الأداء</h2>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة الملخص الأسبوعي</button>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="panel-box">
+        <h3>ملخص النشاط الأسبوعي</h3>
+        <div id="weeklySummaryText" style="font-size:0.9rem;line-height:1.9;"></div>
+      </div>
+      <div class="panel-box">
+        <h3>الرسم البياني لمستوى الإنجاز (آخر 7 أيام)</h3>
+        <div id="weeklyChartContainer"></div>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h3>تفصيل الزيارات ونسب الإنجاز لكل منصة</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>المنصة</th>
+            <th>عدد الزيارات</th>
+            <th>عدد الإنجازات</th>
+            <th>نسبة الإنجاز إلى الزيارات</th>
+            <th>حالة اليوم</th>
+          </tr>
+        </thead>
+        <tbody id="analyticsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tab 3: History Log -->
+  <section id="historyTab" class="section-panel">
+    <div class="panel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="border:none;margin:0;padding:0;">سجل الإنجازات اليومية المؤرشفة</h3>
+        <button class="btn btn-danger no-print" onclick="clearHistory()">🗑️ مسح السجل</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>اليوم</th>
+            <th>إجمالي الزيارات</th>
+            <th>المنصات المنجزة</th>
+            <th>نسبة الإنجاز</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Add/Edit Platform -->
+<div class="modal-backdrop" id="platformModal">
+  <div class="modal">
+    <h3 id="modalTitle">إضافة منصة جديدة</h3>
+    <input type="hidden" id="editId" />
+    <div class="form-group">
+      <label>اسم المنصة</label>
+      <input type="text" id="pName" placeholder="مثال: نظام نور" required />
+    </div>
+    <div class="form-group">
+      <label>رابط الدخول المباشر (URL)</label>
+      <input type="url" id="pUrl" placeholder="https://..." required />
+    </div>
+    <div class="form-group">
+      <label>وصف مختصر</label>
+      <input type="text" id="pDesc" placeholder="مثال: متابعة الحضور والغياب والدرجات" />
+    </div>
+    <div class="form-group">
+      <label>الأيقونة</label>
+      <select id="pIcon">
+        <option value="🏛️">🏛️ مبنى إداري</option>
+        <option value="🎓">🎓 تعليمي</option>
+        <option value="💼">💼 موارد بشرية</option>
+        <option value="📊">📊 تقارير ومؤشرات</option>
+        <option value="🖥️">🖥️ منصة إلكترونية</option>
+        <option value="📝">📝 معاملات ومراسلات</option>
+        <option value="🛡️">🛡️ أمن وسلامة</option>
+        <option value="📁">📁 ملفات وسحابة</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="savePlatform()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  بوابة الدخول اليومي للمدير — الإصدار 1 • جميع البيانات تُحفظ تلقائيًا في متصفحك
+</footer>
+
+<script>
+  const STORAGE_KEY = "manager_daily_portal_v1";
+
+  const DEFAULT_PLATFORMS = [
+    { id: "noor", name: "نظام نور", url: "https://noor.moe.gov.sa", desc: "متابعة الطلاب والانضباط المدرسي", icon: "🎓", visits: 0, completions: 0, doneToday: false },
+    { id: "faris", name: "نظام فارس", url: "https://sshr.moe.gov.sa/OA_HTML/AppsLocalLogin.jsp", desc: "الخدمات الذاتية للموارد البشرية والإجازات", icon: "💼", visits: 0, completions: 0, doneToday: false },
+    { id: "madrasati", name: "منصة مدرستي", url: "https://schools.madrasati.sa", desc: "متابعة العملية التعليمية والجدول الدراسي", icon: "🖥️", visits: 0, completions: 0, doneToday: false },
+    { id: "tawasul", name: "منصة تواصل", url: "https://tawasul.moe.gov.sa", desc: "البلاغات والاستفسارات والدعم الفني", icon: "📝", visits: 0, completions: 0, doneToday: false },
+    { id: "etec", name: "تقويم التعليم (تميز)", url: "https://etec.gov.sa", desc: "التقويم الذاتي والخارجي والاعتماد المدرسي", icon: "📊", visits: 0, completions: 0, doneToday: false },
+    { id: "safety", name: "الأمن والسلامة المدرسية", url: "https://salamah.moe.gov.sa", desc: "تقييم المخاطر وخطط الإخلاء", icon: "🛡️", visits: 0, completions: 0, doneToday: false }
+  ];
+
+  let appState = loadState();
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        // Ensure Faris link is updated if legacy link exists
+        if (parsed.platforms) {
+          parsed.platforms = parsed.platforms.map(p => {
+            if (p.id === "faris" || p.name.includes("فارس")) {
+              return { ...p, url: "https://sshr.moe.gov.sa/OA_HTML/AppsLocalLogin.jsp" };
+            }
+            return p;
+          });
+        }
+        return {
+          platforms: parsed.platforms || DEFAULT_PLATFORMS,
+          history: parsed.history || [],
+          dailyLog: parsed.dailyLog || {}
+        };
+      } catch (e) {}
+    }
+    return { platforms: DEFAULT_PLATFORMS, history: [], dailyLog: {} };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function recordTodayActivity(visitDelta, compDelta) {
+    const key = todayKey();
+    if (!appState.dailyLog[key]) {
+      appState.dailyLog[key] = { visits: 0, completions: 0 };
+    }
+    appState.dailyLog[key].visits += visitDelta;
+    appState.dailyLog[key].completions += compDelta;
+  }
+
+  function updateDates() {
+    const now = new Date();
+    const greg = now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    let hijri = "";
+    try {
+      hijri = now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { year: "numeric", month: "long", day: "numeric" });
+    } catch (e) {}
+    document.getElementById("dateDisplay").innerHTML = `<div>${greg}</div>${hijri ? `<div style="opacity:0.85;font-size:0.76rem;">${hijri}</div>` : ""}`;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderPlatforms();
+    renderAnalytics();
+    renderHistory();
+  }
+
+  function renderKPIs() {
+    const total = appState.platforms.length;
+    const visits = appState.platforms.reduce((s, p) => s + (p.visits || 0), 0);
+    const completions = appState.platforms.reduce((s, p) => s + (p.completions || 0), 0);
+    const doneTodayCount = appState.platforms.filter(p => p.doneToday).length;
+    const rate = total ? Math.round((doneTodayCount / total) * 100) : 0;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiVisits").textContent = visits;
+    document.getElementById("kpiCompletions").textContent = completions;
+    document.getElementById("kpiRate").textContent = rate + "%";
+  }
+
+  function renderPlatforms() {
+    const grid = document.getElementById("platformsGrid");
+    grid.innerHTML = "";
+    appState.platforms.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "platform-card" + (p.doneToday ? " done-today" : "");
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="platform-meta">
+            <div class="p-icon">${p.icon || "🖥️"}</div>
+            <div>
+              <div class="p-title">${escapeHtml(p.name)}</div>
+              <div class="p-desc">${escapeHtml(p.desc || "")}</div>
+            </div>
+          </div>
+          <div class="counter-pills" title="الزيارات / الإنجازات">
+            <span class="pill pill-visit">👁️ ${p.visits || 0}</span>
+            <span class="pill pill-done">✅ ${p.completions || 0}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a class="open-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" onclick="registerVisit('${p.id}')">دخول المنصة ↗</a>
+          <button class="btn-done ${p.doneToday ? "completed" : ""}" onclick="toggleDone('${p.id}')">
+            ${p.doneToday ? "✓ مُنجز" : "إنجاز"}
+          </button>
+          <button class="icon-btn" title="تعديل" onclick="openModal('${p.id}')">✏️</button>
+          <button class="icon-btn" title="حذف" onclick="deletePlatform('${p.id}')">🗑️</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function registerVisit(id) {
+    const p = appState.platforms.find(x => x.id === id);
+    if (!p) return;
+    p.visits = (p.visits || 0) + 1;
+    recordTodayActivity(1, 0);
+    saveState();
+    renderAll();
+  }
+
+  function toggleDone(id) {
+    const p = appState.platforms.find(x => x.id === id);
+    if (!p) return;
+    if (!p.doneToday) {
+      p.doneToday = true;
+      p.completions = (p.completions || 0) + 1;
+      recordTodayActivity(0, 1);
+    } else {
+      p.doneToday = false;
+      p.completions = Math.max(0, (p.completions || 0) - 1);
+      recordTodayActivity(0, -1);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function resetDailyCounters() {
+    if (!confirm("هل تريد أرشفة إنجازات اليوم في السجل وتصفير حالة الإنجاز اليومي للمنصات؟")) return;
+    const now = new Date();
+    const total = appState.platforms.length;
+    const doneCount = appState.platforms.filter(p => p.doneToday).length;
+    const visits = appState.platforms.reduce((s, p) => s + (p.visits || 0), 0);
+    const rate = total ? Math.round((doneCount / total) * 100) : 0;
+
+    appState.history.unshift({
+      date: now.toLocaleDateString("ar-SA-u-ca-gregory"),
+      day: now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long" }),
+      visits,
+      doneCount,
+      total,
+      rate
+    });
+
+    const resetAllNumbers = confirm("هل تريد أيضًا تصفير عدادات الزيارات والإنجازات التراكمية إلى (0)؟
+اضغط موافق لتصفيرها بالكامل، أو إلغاء للإبقاء على العداد التراكمي.");
+    appState.platforms.forEach(p => {
+      p.doneToday = false;
+      if (resetAllNumbers) {
+        p.visits = 0;
+        p.completions = 0;
+      }
+    });
+
+    saveState();
+    renderAll();
+  }
+
+  function openModal(id = "") {
+    const modal = document.getElementById("platformModal");
+    document.getElementById("editId").value = id;
+    if (id) {
+      const p = appState.platforms.find(x => x.id === id);
+      document.getElementById("modalTitle").textContent = "تعديل بيانات المنصة";
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pUrl").value = p.url;
+      document.getElementById("pDesc").value = p.desc || "";
+      document.getElementById("pIcon").value = p.icon || "🖥️";
+    } else {
+      document.getElementById("modalTitle").textContent = "إضافة منصة جديدة";
+      document.getElementById("pName").value = "";
+      document.getElementById("pUrl").value = "";
+      document.getElementById("pDesc").value = "";
+      document.getElementById("pIcon").value = "🏛️";
+    }
+    modal.classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("platformModal").classList.remove("open");
+  }
+
+  function savePlatform() {
+    const id = document.getElementById("editId").value;
+    const name = document.getElementById("pName").value.trim();
+    const url = document.getElementById("pUrl").value.trim();
+    const desc = document.getElementById("pDesc").value.trim();
+    const icon = document.getElementById("pIcon").value;
+
+    if (!name || !url) {
+      alert("يرجى إدخال اسم المنصة والرابط.");
+      return;
+    }
+
+    if (id) {
+      const p = appState.platforms.find(x => x.id === id);
+      if (p) {
+        p.name = name;
+        p.url = url;
+        p.desc = desc;
+        p.icon = icon;
+      }
+    } else {
+      appState.platforms.push({
+        id: "p_" + Date.now(),
+        name,
+        url,
+        desc,
+        icon,
+        visits: 0,
+        completions: 0,
+        doneToday: false
+      });
+    }
+
+    saveState();
+    closeModal();
+    renderAll();
+  }
+
+  function deletePlatform(id) {
+    if (!confirm("هل أنت متأكد من حذف هذه المنصة؟")) return;
+    appState.platforms = appState.platforms.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderAnalytics() {
+    const sortedByVisits = [...appState.platforms].sort((a, b) => (b.visits || 0) - (a.visits || 0));
+    const topPlatform = sortedByVisits[0];
+    const totalVisits = appState.platforms.reduce((s, p) => s + (p.visits || 0), 0);
+    const totalComp = appState.platforms.reduce((s, p) => s + (p.completions || 0), 0);
+
+    // Last 7 days
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "short" });
+      const entry = appState.dailyLog[k] || { visits: 0, completions: 0 };
+      days.push({ key: k, label, visits: entry.visits, completions: entry.completions });
+    }
+
+    const mostActiveDay = [...days].sort((a, b) => (b.visits + b.completions) - (a.visits + a.completions))[0];
+
+    document.getElementById("weeklySummaryText").innerHTML = `
+      <div>• <strong>إجمالي الزيارات المسجلة:</strong> ${totalVisits} زيارة</div>
+      <div>• <strong>إجمالي الإنجازات المسجلة:</strong> ${totalComp} إنجاز</div>
+      <div>• <strong>أكثر المنصات استخدامًا:</strong> ${topPlatform && topPlatform.visits > 0 ? `${escapeHtml(topPlatform.name)} (${topPlatform.visits} زيارة)` : "لا توجد بيانات بعد"}</div>
+      <div>• <strong>اليوم الأكثر نشاطًا:</strong> ${mostActiveDay && (mostActiveDay.visits + mostActiveDay.completions) > 0 ? `${mostActiveDay.label} (${mostActiveDay.visits} زيارة / ${mostActiveDay.completions} إنجاز)` : "اليوم الحالي"}</div>
+    `;
+
+    // SVG Bar Chart
+    const maxVal = Math.max(5, ...days.map(d => Math.max(d.visits, d.completions)));
+    const barW = 28;
+    const gap = 22;
+    const svgW = days.length * (barW + gap) + 30;
+    const svgH = 140;
+    let bars = "";
+    days.forEach((d, i) => {
+      const x = 20 + i * (barW + gap);
+      const hComp = Math.round((d.completions / maxVal) * 85);
+      const yComp = 105 - hComp;
+      bars += `
+        <rect x="${x}" y="${yComp}" width="${barW}" height="${hComp}" rx="5" fill="#0f5c43" />
+        <text x="${x + barW/2}" y="${yComp - 4}" text-anchor="middle" font-size="10" fill="#0f5c43" font-weight="bold">${d.completions}</text>
+        <text x="${x + barW/2}" y="125" text-anchor="middle" font-size="11" fill="#444">${d.label}</text>
+      `;
+    });
+    document.getElementById("weeklyChartContainer").innerHTML = `
+      <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;max-height:160px;">
+        <line x1="10" y1="105" x2="${svgW - 10}" y2="105" stroke="#dce5e1" stroke-width="1.5" />
+        ${bars}
+      </svg>
+    `;
+
+    // Table
+    const tbody = document.getElementById("analyticsTableBody");
+    tbody.innerHTML = appState.platforms.map(p => {
+      const ratio = p.visits > 0 ? Math.min(100, Math.round((p.completions / p.visits) * 100)) : (p.completions > 0 ? 100 : 0);
+      return `
+        <tr>
+          <td>${p.icon || "🖥️"} ${escapeHtml(p.name)}</td>
+          <td>${p.visits || 0}</td>
+          <td>${p.completions || 0}</td>
+          <td>${ratio}%</td>
+          <td>${p.doneToday ? "✅ مُنجز" : "⏳ قيد المتابعة"}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById("historyTableBody");
+    if (!appState.history.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد سجلات مؤرشفة بعد. استخدم زر «تصفير اليوم وترحيل السجل» لحفظ ملخص اليوم.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = appState.history.map(h => `
+      <tr>
+        <td>${escapeHtml(h.date)}</td>
+        <td>${escapeHtml(h.day)}</td>
+        <td>${h.visits}</td>
+        <td>${h.doneCount} من ${h.total}</td>
+        <td><strong>${h.rate}%</strong></td>
+      </tr>
+    `).join("");
+  }
+
+  function clearHistory() {
+    if (!confirm("هل تريد مسح جميع السجلات المؤرشفة؟")) return;
+    appState.history = [];
+    saveState();
+    renderHistory();
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `manager-portal-backup-${todayKey()}.json`;
+    a.click();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data && Array.isArray(data.platforms)) {
+          appState = data;
+          saveState();
+          renderAll();
+          alert("تم استيراد البيانات بنجاح.");
+        } else {
+          alert("صيغة الملف غير صحيحة.");
+        }
+      } catch (err) {
+        alert("تعذر قراءة الملف.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // Tab navigation
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  updateDates();
+  renderAll();
+</script>
+</body>
+</html>

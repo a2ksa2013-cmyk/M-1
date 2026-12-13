@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b4f3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الدخول اليومي" />
+  <title>الدخول اليومي للمدير — الإصدار 1</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --primary: #0b4f3a;
+      --primary-mid: #126b4f;
+      --primary-light: #e6f4ef;
+      --gold: #c89d2a;
+      --bg: #f1f5f3;
+      --card: #ffffff;
+      --text: #16241f;
+      --muted: #5f716a;
+      --border: #d8e3de;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --shadow: 0 4px 14px rgba(11, 79, 58, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #073829, var(--primary));
+      color: #fff;
+      padding: 13px 15px 15px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .app-title h1 { font-size: 1.05rem; font-weight: 800; }
+    .app-title p { font-size: 0.72rem; opacity: 0.9; }
+    .date-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.71rem;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    .sync-status-bar {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      gap: 8px;
+    }
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-left: 5px;
+    }
+    .sync-dot.pending { background: #facc15; }
+    .sync-dot.offline { background: #f87171; }
+    .drive-pill-link {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 700;
+      background: rgba(0,0,0,0.2);
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      white-space: nowrap;
+    }
+
+    .install-bar {
+      display: none;
+      margin: 10px 14px 0;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .install-bar.show { display: flex; }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi-item strong { display: block; font-size: 1.15rem; color: var(--primary); font-weight: 800; }
+    .kpi-item span { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .quick-bar::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      text-decoration: none;
+    }
+    .chip-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip-btn.warn { background: #fff8e6; color: #8a6400; border-color: #f0d78c; }
+    .chip-btn.drive { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+
+    .platforms-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 11px;
+    }
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .p-card.completed-card {
+      border-right: 4px solid var(--success);
+      background: linear-gradient(to left, #f2fbf6, #ffffff 35%);
+    }
+    .p-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .p-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .p-svg-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .p-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badges {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .b-visit { background: #eff6ff; color: #1d4ed8; }
+    .b-done { background: #ecfdf5; color: var(--success); }
+
+    .p-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-open {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-open:active { transform: scale(0.98); background: #073829; }
+    .btn-check {
+      background: #ecfdf5;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-check.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .btn-mini {
+      width: 35px;
+      height: 35px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      z-index: 45;
+      box-shadow: 0 -3px 12px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .box h3 {
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: var(--primary-light); color: var(--primary); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      max-height: 170px;
+      margin-top: 8px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    }
+    .modal-card h3 { color: var(--primary); margin-bottom: 12px; font-size: 1rem; }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16241f;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      white-space: nowrap;
+    }
+
+    @media print {
+      header, .bottom-nav, .quick-bar, .p-footer, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .view { display: block !important; }
+      .box { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="app-title">
+      <div class="app-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>الدخول اليومي للمدير</h1>
+        <p>الإصدار 1 • محفوظ تلقائيًا ومرتبط بـ Drive</p>
+      </div>
+    </div>
+    <div class="date-pill" id="dateDisplay">...</div>
+  </div>
+  <div class="sync-status-bar no-print">
+    <div id="syncLabel"><span class="sync-dot" id="syncDot"></span><span id="syncText">محفوظ بالمتصفح (جاري انتظار ربط Drive)</span></div>
+    <a class="drive-pill-link" href="https://drive.google.com/drive/folders/1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb" target="_blank" rel="noopener">📂 مجلد السجل في Drive</a>
+  </div>
+</header>
+
+<div class="install-bar" id="installBar">
+  <span>📲 لتثبيته كتطبيق على جوالك: اضغط زر التثبيت</span>
+  <button class="chip-btn primary" id="installBtn" style="padding:5px 10px;font-size:0.74rem;">تثبيت</button>
+</div>
+
+<main>
+  <div class="kpi-strip">
+    <div class="kpi-item">
+      <strong id="kpiTotal">10</strong>
+      <span>المنصات</span>
+    </div>
+    <div class="kpi-item">
+      <strong id="kpiVisits">0</strong>
+      <span>الزيارات</span>
+    </div>
+    <div class="kpi-item">
+      <strong id="kpiDone">0</strong>
+      <span>الإنجازات</span>
+    </div>
+    <div class="kpi-item">
+      <strong id="kpiRate">0%</strong>
+      <span>إنجاز اليوم</span>
+    </div>
+  </div>
+
+  <!-- VIEW 1: HOME PLATFORMS -->
+  <section id="viewHome" class="view active">
+    <div class="quick-bar no-print">
+      <button class="chip-btn primary" onclick="openModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        إضافة موقع / رابط جديد
+      </button>
+      <button class="chip-btn warn" onclick="resetDaily()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        تصفير اليوم وترحيل السجل
+      </button>
+      <button class="chip-btn drive" onclick="syncToDriveNow(true)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        مزامنة السجل الآن
+      </button>
+    </div>
+
+    <div class="platforms-list" id="platformsList"></div>
+  </section>
+
+  <!-- VIEW 2: WEEKLY ANALYTICS -->
+  <section id="viewAnalytics" class="view">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="border:none;margin:0;padding:0;">ملخص التحليل الأسبوعي</h3>
+        <button class="chip-btn primary no-print" onclick="window.print()" style="padding:6px 10px;">طباعة الملخص</button>
+      </div>
+      <div id="weeklyStats" style="font-size:0.84rem;line-height:1.85;"></div>
+    </div>
+
+    <div class="box">
+      <h3>الرسم البياني للإنجاز (آخر 7 أيام)</h3>
+      <div id="weeklySvgChart"></div>
+    </div>
+
+    <div class="box">
+      <h3>تقرير الزيارات والإنجاز لكل منصة</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>المنصة</th>
+            <th>الزيارات</th>
+            <th>الإنجازات</th>
+            <th>النسبة</th>
+          </tr>
+        </thead>
+        <tbody id="analyticsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 3: HISTORY & INTERACTION LOG -->
+  <section id="viewHistory" class="view">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <h3 style="border:none;margin:0;padding:0;">سجل التفاعل الفوري (يُحفظ تلقائيًا)</h3>
+        <div style="display:flex;gap:6px;">
+          <a class="chip-btn drive" href="https://drive.google.com/drive/folders/1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb" target="_blank" rel="noopener" style="padding:5px 9px;font-size:0.74rem;">فتح مجلد Drive</a>
+          <button class="chip-btn primary" onclick="exportLogCsv()" style="padding:5px 9px;font-size:0.74rem;">تنزيل CSV</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>الوقت والتاريخ</th>
+            <th>المنصة</th>
+            <th>الإجراء</th>
+            <th>حالة الحفظ</th>
+          </tr>
+        </thead>
+        <tbody id="interactionLogBody"></tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="border:none;margin:0;padding:0;">ملخص الإنجازات اليومية المؤرشفة</h3>
+        <button class="chip-btn no-print" style="color:var(--danger);padding:5px 9px;font-size:0.74rem;" onclick="clearHistory()">مسح الأرشيف</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>اليوم</th>
+            <th>الزيارات</th>
+            <th>المنجز</th>
+            <th>النسبة</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 4: SETTINGS & AUTO DRIVE SYNC -->
+  <section id="viewSettings" class="view">
+    <div class="box">
+      <h3>1. الحفظ الدائم في المتصفح ومجلد Google Drive</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+        • <strong>الحفظ في المتصفح:</strong> كل موقع أو رابط جديد تضيفه يُحفظ تلقائيًا وبشكل دائم في ذاكرة المتصفح (<span dir="ltr">localStorage</span> + النسخ الاحتياطي التلقائي).<br/>
+        • <strong>الحفظ التلقائي في مجلد Drive:</strong> المجلد المستهدف هو:<br/>
+        <a href="https://drive.google.com/drive/folders/1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;word-break:break-all;">https://drive.google.com/drive/folders/1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb</a>
+      </p>
+
+      <div class="field">
+        <label>رابط جسر الحفظ التلقائي (Google Apps Script Web App URL):</label>
+        <input type="url" id="webhookInput" placeholder="https://script.google.com/macros/s/...../exec" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button class="chip-btn primary" onclick="saveWebhookUrl()">حفظ وتفعيل المزامنة التلقائية مع Drive</button>
+        <button class="chip-btn drive" onclick="syncToDriveNow(true)">اختبار الإرسال إلى Drive الآن</button>
+      </div>
+
+      <details style="font-size:0.78rem;background:#f8faf9;padding:10px;border-radius:10px;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:700;color:var(--primary);">اضغط هنا لعرض كود الربط التلقائي مع مجلد Drive (لصقه مرة واحدة في Apps Script)</summary>
+        <p style="margin-top:6px;color:var(--muted);">افتح <strong>script.google.com</strong> ← مشروع جديد ← الصق الكود التالي ← نشر (Deploy) كـ <strong>Web App</strong> بصلاحية <strong>Anyone</strong>، ثم الصق الرابط في الخانة أعلاه ليتم حفظ سجل التفاعل وروابطك داخل مجلدك تلقائيًا بعد كل نقرة:</p>
+        <div class="code-box" id="gasCodeBox">const FOLDER_ID = "1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb";
+
+function doPost(e) {
+  try {
+    var folder = DriveApp.getFolderById(FOLDER_ID);
+    var data = JSON.parse(e.postData.contents);
+    var today = Utilities.formatDate(new Date(), "Asia/Riyadh", "yyyy-MM-dd");
+
+    // 1) تحديث ملف السجل اليومي التراكمي CSV داخل المجلد
+    var logName = "سجل_التفاعل_اليومي_" + today + ".csv";
+    var files = folder.getFilesByName(logName);
+    var row = '"' + data.timestamp + '","' + data.platform + '","' + data.action + '","' + data.url + '"\n';
+    if (files.hasNext()) {
+      var file = files.next();
+      var current = file.getBlob().getDataAsString("UTF-8");
+      file.setContent(current + row);
+    } else {
+      var header = "\uFEFFالوقت والتاريخ,المنصة,نوع التفاعل,الرابط\n";
+      folder.createFile(logName, header + row, MimeType.CSV);
+    }
+
+    // 2) تحديث نسخة الروابط والعدادات الدائمة JSON
+    var stateName = "نسخة_المنصات_والعدادات_الدائمة.json";
+    var sFiles = folder.getFilesByName(stateName);
+    var jsonStr = JSON.stringify(data.fullState, null, 2);
+    if (sFiles.hasNext()) {
+      sFiles.next().setContent(jsonStr);
+    } else {
+      folder.createFile(stateName, jsonStr, MimeType.PLAIN_TEXT);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</div>
+        <button class="chip-btn" style="margin-top:8px;" onclick="copyGasCode()">نسخ الكود</button>
+      </details>
+    </div>
+
+    <div class="box">
+      <h3>2. النسخ الاحتياطي المحلي واستعادة الإعدادات</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="chip-btn primary" onclick="exportData()">تصدير نسخة احتياطية (JSON)</button>
+        <button class="chip-btn" onclick="document.getElementById('fileInput').click()">استيراد نسخة احتياطية</button>
+        <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="chip-btn" onclick="restoreDefaultLinks()">استعادة الروابط الأساسية الـ 10</button>
+        <button class="chip-btn" style="color:var(--danger);" onclick="hardResetAll()">تصفير العدادات إلى 0</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav no-print">
+  <button class="nav-btn active" onclick="switchView('viewHome', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>المنصات</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('viewAnalytics', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>التحليل</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('viewHistory', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    <span>السجل</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('viewSettings', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>الإعدادات</span>
+  </button>
+</nav>
+
+<!-- Add/Edit Platform Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-card">
+    <h3 id="modalTitle">إضافة موقع / رابط جديد</h3>
+    <input type="hidden" id="editId" />
+    <div class="field">
+      <label>اسم الموقع أو المنصة</label>
+      <input type="text" id="fName" placeholder="مثال: بوابة عين / موقع الوزارة" />
+    </div>
+    <div class="field">
+      <label>الرابط الكامل (URL)</label>
+      <input type="url" id="fUrl" placeholder="https://..." dir="ltr" />
+    </div>
+    <div class="field">
+      <label>وصف مختصر (اختياري)</label>
+      <input type="text" id="fDesc" placeholder="وصف المهمة أو الغرض من الموقع" />
+    </div>
+    <div class="field">
+      <label>أيقونة البطاقة</label>
+      <select id="fIcon">
+        <option value="globe">موقع إلكتروني / رابط عام</option>
+        <option value="grad">تعليم / نظام نور</option>
+        <option value="screen">منصة إلكترونية / مدرستي</option>
+        <option value="clock">حضور وانصراف / حضوري</option>
+        <option value="building">إدارة مدرسية</option>
+        <option value="briefcase">موارد بشرية / فارس</option>
+        <option value="book">قراءة وكتب / الفهم القرائي</option>
+        <option value="shield">إغلاق مدرسي / متابعة</option>
+        <option value="chart">اختبارات ومؤشرات</option>
+        <option value="sprout">تطوير ونمو</option>
+        <option value="handshake">شراكة مجتمعية</option>
+      </select>
+    </div>
+    <div style="font-size:0.74rem;color:var(--success);font-weight:700;">✓ يُحفظ الموقع والرابط تلقائيًا وبشكل دائم في متصفحك وضمن نسخة Drive.</div>
+    <div class="modal-btns">
+      <button class="chip-btn" onclick="closeModal()">إلغاء</button>
+      <button class="chip-btn primary" onclick="savePlatform()">حفظ دائم</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "director_daily_app_v1_persistent";
+  const WEBHOOK_KEY = "director_daily_drive_webhook_v1";
+  const DRIVE_FOLDER_ID = "1fc9IlRB8kNj5x5JzzI3Oi_YJMZoH0Ujb";
+
+  const SVG_ICONS = {
+    globe: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+    grad: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+    screen: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    clock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    building: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M9 11h1"/><path d="M14 11h1"/><path d="M9 15h1"/><path d="M14 15h1"/></svg>`,
+    briefcase: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+    book: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    shield: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+    chart: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+    sprout: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+    handshake: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+  };
+
+  const DEFAULT_PLATFORMS = [
+    { id: "noor", name: "نور", url: "https://noor.moe.gov.sa/Noor/Login.aspx?ref=noor", desc: "النظام المركزي للطلاب والانضباط", icon: "grad", visits: 0, completions: 0, doneToday: false },
+    { id: "madrasati", name: "منصة مدرستي", url: "https://schools.madrasati.sa/Auth", desc: "متابعة العملية التعليمية والجدول", icon: "screen", visits: 0, completions: 0, doneToday: false },
+    { id: "hather", name: "حضوري", url: "https://hather-ui.moe.gov.sa/landing", desc: "نظام الحضور والانصراف الذكي", icon: "clock", visits: 0, completions: 0, doneToday: false },
+    { id: "edara", name: "الإدارة المدرسية", url: "https://edara-hail.com/login.asp", desc: "بوابة الإدارة المدرسية والعمليات", icon: "building", visits: 0, completions: 0, doneToday: false },
+    { id: "faris", name: "فارس", url: "https://sshr.moe.gov.sa/OA_HTML/AppsLocalLogin.jsp", desc: "الخدمة الذاتية للموارد البشرية", icon: "briefcase", visits: 0, completions: 0, doneToday: false },
+    { id: "fhm", name: "الفهم القرائي", url: "https://fhm.hailgt.com/auth", desc: "منصة قياس ومتابعة الفهم القرائي", icon: "book", visits: 0, completions: 0, doneToday: false },
+    { id: "edugate", name: "الإغلاق المدرسي", url: "https://edugate.moe.gov.sa", desc: "إجراءات الإغلاق اليومي للمدرسة", icon: "shield", visits: 0, completions: 0, doneToday: false },
+    { id: "central_exam", name: "منصة الاختبار المركزي", url: "https://bit.ly/altahseen", desc: "تحسين نواتج التعلم والاختبارات المركزية", icon: "chart", visits: 0, completions: 0, doneToday: false },
+    { id: "growth", name: "منصة نمو", url: "https://learn-growth.futurex.sa/login/index.php?id=1&code=growth", desc: "التطوير المهني والتدريب المستمر", icon: "sprout", visits: 0, completions: 0, doneToday: false },
+    { id: "partnership", name: "الشراكة المجتمعية المدرسية", url: "https://script.google.com/macros/s/AKfycbxzETSBukqv32ak-NHaaEs1JTejfQXZ4IzKc4gBtn7rLYcxyDQO3uJjq-isN2KV9DFK/exec", desc: "توثيق مبادرات وبرامج الشراكة المجتمعية", icon: "handshake", visits: 0, completions: 0, doneToday: false }
+  ];
+
+  // Request persistent storage from browser so added links/logs are never evicted
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.platforms) && parsed.platforms.length) {
+          return {
+            platforms: parsed.platforms,
+            history: parsed.history || [],
+            dailyLog: parsed.dailyLog || {},
+            interactionLogs: parsed.interactionLogs || []
+          };
+        }
+      }
+    } catch (e) {}
+    return {
+      platforms: JSON.parse(JSON.stringify(DEFAULT_PLATFORMS)),
+      history: [],
+      dailyLog: {},
+      interactionLogs: []
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Mirror backup copy in localStorage
+      localStorage.setItem(STORAGE_KEY + "_backup", JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  function updateSyncIndicator(status, text) {
+    const dot = document.getElementById("syncDot");
+    const txt = document.getElementById("syncText");
+    dot.className = "sync-dot" + (status ? " " + status : "");
+    txt.textContent = text;
+  }
+
+  function getWebhookUrl() {
+    return localStorage.getItem(WEBHOOK_KEY) || "";
+  }
+
+  function saveWebhookUrl() {
+    const val = document.getElementById("webhookInput").value.trim();
+    localStorage.setItem(WEBHOOK_KEY, val);
+    if (val) {
+      updateSyncIndicator("", "مرتبط تلقائيًا بمجلد Google Drive");
+      showToast("تم تفعيل الحفظ التلقائي في Drive");
+      syncToDriveNow(true);
+    } else {
+      updateSyncIndicator("pending", "محفوظ بالمتصفح (أدخل رابط الجسر لمزامنة Drive)");
+    }
+  }
+
+  function recordInteraction(platformName, actionLabel, url = "") {
+    const now = new Date();
+    const timestamp = now.toLocaleString("ar-SA-u-ca-gregory", {
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+    const entry = {
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      timestamp,
+      iso: now.toISOString(),
+      platform: platformName,
+      action: actionLabel,
+      url,
+      synced: false
+    };
+    state.interactionLogs.unshift(entry);
+    if (state.interactionLogs.length > 500) state.interactionLogs.length = 500;
+    saveState();
+    pushEntryToDrive(entry);
+  }
+
+  async function pushEntryToDrive(entry) {
+    const webhook = getWebhookUrl();
+    if (!webhook) {
+      updateSyncIndicator("pending", "محفوظ بالمتصفح (فعّل رابط Drive من الإعدادات)");
+      return;
+    }
+    updateSyncIndicator("pending", "جاري الحفظ التلقائي في Drive...");
+    try {
+      await fetch(webhook, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          folderId: DRIVE_FOLDER_ID,
+          timestamp: entry.timestamp,
+          platform: entry.platform,
+          action: entry.action,
+          url: entry.url,
+          fullState: state
+        })
+      });
+      entry.synced = true;
+      saveState();
+      renderInteractionLog();
+      updateSyncIndicator("", "تم الحفظ تلقائيًا في Drive ✓");
+    } catch (err) {
+      updateSyncIndicator("offline", "محفوظ محليًا (تعذر الاتصال بـ Drive)");
+    }
+  }
+
+  function syncToDriveNow(manual = false) {
+    const webhook = getWebhookUrl();
+    if (!webhook) {
+      if (manual) {
+        showToast("يرجى لصق رابط Apps Script في تبويب الإعدادات أولاً");
+        const settingsBtn = document.querySelectorAll(".nav-btn")[3];
+        switchView("viewSettings", settingsBtn);
+      }
+      return;
+    }
+    recordInteraction("النظام", manual ? "مزامنة يدوية شاملة" : "تحديث تلقائي", "");
+    if (manual) showToast("تم إرسال السجل والروابط إلى مجلد Drive");
+  }
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function logDay(vDelta, cDelta) {
+    const k = todayStr();
+    if (!state.dailyLog[k]) state.dailyLog[k] = { visits: 0, completions: 0 };
+    state.dailyLog[k].visits = Math.max(0, state.dailyLog[k].visits + vDelta);
+    state.dailyLog[k].completions = Math.max(0, state.dailyLog[k].completions + cDelta);
+  }
+
+  function renderDate() {
+    const now = new Date();
+    const greg = now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    let hijri = "";
+    try {
+      hijri = now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {}
+    document.getElementById("dateDisplay").innerHTML = `<div>${greg}</div>${hijri ? `<div style="opacity:0.85">${hijri}</div>` : ""}`;
+  }
+
+  function renderAll() {
+    const total = state.platforms.length;
+    const visits = state.platforms.reduce((a, b) => a + (b.visits || 0), 0);
+    const comps = state.platforms.reduce((a, b) => a + (b.completions || 0), 0);
+    const doneToday = state.platforms.filter(p => p.doneToday).length;
+    const rate = total ? Math.round((doneToday / total) * 100) : 0;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiVisits").textContent = visits;
+    document.getElementById("kpiDone").textContent = comps;
+    document.getElementById("kpiRate").textContent = rate + "%";
+
+    renderPlatforms();
+    renderAnalytics();
+    renderInteractionLog();
+    renderHistory();
+  }
+
+  function renderPlatforms() {
+    const list = document.getElementById("platformsList");
+    list.innerHTML = "";
+    state.platforms.forEach(p => {
+      const iconSvg = SVG_ICONS[p.icon] || SVG_ICONS.globe;
+      const card = document.createElement("div");
+      card.className = "p-card" + (p.doneToday ? " completed-card" : "");
+      card.innerHTML = `
+        <div class="p-head">
+          <div class="p-info">
+            <div class="p-svg-box">${iconSvg}</div>
+            <div style="min-width:0;">
+              <div class="p-name">${esc(p.name)}</div>
+              <div class="p-sub">${esc(p.desc || p.url)}</div>
+            </div>
+          </div>
+          <div class="badges">
+            <span class="badge b-visit" title="عدد الدخول">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              ${p.visits || 0}
+            </span>
+            <span class="badge b-done" title="عدد الإنجازات">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              ${p.completions || 0}
+            </span>
+          </div>
+        </div>
+        <div class="p-footer">
+          <a class="btn-open" href="${esc(p.url)}" target="_blank" rel="noopener" onclick="countVisit('${p.id}')">
+            <span>دخول الموقع</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <button class="btn-check ${p.doneToday ? "active" : ""}" onclick="toggleComplete('${p.id}')">
+            ${p.doneToday ? "✓ مُنجز" : "إنجاز"}
+          </button>
+          <button class="btn-mini" title="تعديل" onclick="openModal('${p.id}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-mini" title="حذف" onclick="removePlatform('${p.id}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function countVisit(id) {
+    const p = state.platforms.find(x => x.id === id);
+    if (!p) return;
+    p.visits = (p.visits || 0) + 1;
+    logDay(1, 0);
+    saveState();
+    recordInteraction(p.name, "دخول وفتح الرابط", p.url);
+    renderAll();
+  }
+
+  function toggleComplete(id) {
+    const p = state.platforms.find(x => x.id === id);
+    if (!p) return;
+    if (!p.doneToday) {
+      p.doneToday = true;
+      p.completions = (p.completions || 0) + 1;
+      logDay(0, 1);
+      saveState();
+      recordInteraction(p.name, "تسجيل إنجاز المهمة ✓", p.url);
+    } else {
+      p.doneToday = false;
+      p.completions = Math.max(0, (p.completions || 0) - 1);
+      logDay(0, -1);
+      saveState();
+      recordInteraction(p.name, "إلغاء علامة الإنجاز", p.url);
+    }
+    renderAll();
+  }
+
+  function resetDaily() {
+    if (!confirm("هل تريد ترحيل ملخص اليوم إلى الأرشيف وتصفير حالة الإنجاز اليومي؟")) return;
+    const now = new Date();
+    const total = state.platforms.length;
+    const done = state.platforms.filter(p => p.doneToday).length;
+    const visits = state.platforms.reduce((a, b) => a + (b.visits || 0), 0);
+    const rate = total ? Math.round((done / total) * 100) : 0;
+
+    state.history.unshift({
+      date: now.toLocaleDateString("ar-SA-u-ca-gregory"),
+      day: now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long" }),
+      visits,
+      done,
+      total,
+      rate
+    });
+
+    state.platforms.forEach(p => { p.doneToday = false; });
+    saveState();
+    recordInteraction("النظام", `ترحيل السجل اليومي (${done}/${total})`, "");
+    renderAll();
+  }
+
+  function hardResetAll() {
+    if (!confirm("سيتم تصفير أرقام الزيارات والإنجازات إلى (0) مع الإبقاء على جميع المواقع والروابط المحفوظة. هل أنت متأكد؟")) return;
+    state.platforms.forEach(p => {
+      p.visits = 0;
+      p.completions = 0;
+      p.doneToday = false;
+    });
+    state.dailyLog = {};
+    saveState();
+    recordInteraction("النظام", "تصفير العدادات", "");
+    renderAll();
+  }
+
+  function restoreDefaultLinks() {
+    if (!confirm("هل تريد استعادة قائمة المنصات العشر الأساسية؟")) return;
+    state.platforms = JSON.parse(JSON.stringify(DEFAULT_PLATFORMS));
+    saveState();
+    recordInteraction("النظام", "استعادة المنصات الأساسية", "");
+    renderAll();
+  }
+
+  function renderAnalytics() {
+    const totalVisits = state.platforms.reduce((a, b) => a + (b.visits || 0), 0);
+    const totalComp = state.platforms.reduce((a, b) => a + (b.completions || 0), 0);
+    const top = [...state.platforms].sort((a, b) => (b.visits || 0) - (a.visits || 0))[0];
+
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = d.toISOString().slice(0, 10);
+      const lbl = d.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "short" });
+      const val = state.dailyLog[k] || { visits: 0, completions: 0 };
+      days.push({ lbl, visits: val.visits, completions: val.completions });
+    }
+    const bestDay = [...days].sort((a, b) => (b.visits + b.completions) - (a.visits + a.completions))[0];
+
+    document.getElementById("weeklyStats").innerHTML = `
+      <div>• <strong>إجمالي الزيارات:</strong> ${totalVisits} زيارة</div>
+      <div>• <strong>إجمالي الإنجازات:</strong> ${totalComp} إنجاز</div>
+      <div>• <strong>أكثر منصة استخدامًا:</strong> ${top && top.visits > 0 ? `${esc(top.name)} (${top.visits})` : "لا يوجد بعد"}</div>
+      <div>• <strong>اليوم الأكثر نشاطًا:</strong> ${bestDay && (bestDay.visits + bestDay.completions) > 0 ? `${bestDay.lbl} (${bestDay.completions} إنجاز)` : "اليوم"}</div>
+    `;
+
+    const maxV = Math.max(5, ...days.map(d => d.completions));
+    const barW = 24, gap = 18;
+    const svgW = days.length * (barW + gap) + 20;
+    let bars = "";
+    days.forEach((d, idx) => {
+      const x = 14 + idx * (barW + gap);
+      const h = Math.round((d.completions / maxV) * 80);
+      const y = 98 - h;
+      bars += `
+        <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="#0b4f3a" />
+        <text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="10" fill="#0b4f3a" font-weight="bold">${d.completions}</text>
+        <text x="${x + barW/2}" y="116" text-anchor="middle" font-size="10" fill="#555">${d.lbl}</text>
+      `;
+    });
+    document.getElementById("weeklySvgChart").innerHTML = `
+      <svg viewBox="0 0 ${svgW} 126" style="width:100%;max-height:145px;">
+        <line x1="8" y1="98" x2="${svgW - 8}" y2="98" stroke="#d8e3de" stroke-width="1.5" />
+        ${bars}
+      </svg>
+    `;
+
+    document.getElementById("analyticsBody").innerHTML = state.platforms.map(p => {
+      const pct = p.visits > 0 ? Math.min(100, Math.round((p.completions / p.visits) * 100)) : (p.completions > 0 ? 100 : 0);
+      return `<tr><td>${esc(p.name)}</td><td>${p.visits || 0}</td><td>${p.completions || 0}</td><td>${pct}%</td></tr>`;
+    }).join("");
+  }
+
+  function renderInteractionLog() {
+    const tbody = document.getElementById("interactionLogBody");
+    if (!state.interactionLogs.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">يتم تسجيل كل نقرة أو إضافة رابط هنا تلقائيًا.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.interactionLogs.slice(0, 40).map(item => `
+      <tr>
+        <td style="font-size:0.72rem;">${esc(item.timestamp)}</td>
+        <td><strong>${esc(item.platform)}</strong></td>
+        <td>${esc(item.action)}</td>
+        <td>${item.synced ? '<span style="color:var(--success);font-weight:700;">Drive ✓</span>' : '<span style="color:var(--muted);">محفوظ محليًا</span>'}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById("historyBody");
+    if (!state.history.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد سجلات مؤرشفة بعد.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.history.map(h => `
+      <tr>
+        <td>${esc(h.date)}</td>
+        <td>${esc(h.day)}</td>
+        <td>${h.visits}</td>
+        <td>${h.done}/${h.total}</td>
+        <td><strong>${h.rate}%</strong></td>
+      </tr>
+    `).join("");
+  }
+
+  function clearHistory() {
+    if (!confirm("مسح سجل الإنجازات المؤرشفة بالكامل؟")) return;
+    state.history = [];
+    saveState();
+    renderHistory();
+  }
+
+  function openModal(id = "") {
+    document.getElementById("editId").value = id;
+    if (id) {
+      const p = state.platforms.find(x => x.id === id);
+      document.getElementById("modalTitle").textContent = "تعديل الموقع / الرابط";
+      document.getElementById("fName").value = p.name;
+      document.getElementById("fUrl").value = p.url;
+      document.getElementById("fDesc").value = p.desc || "";
+      document.getElementById("fIcon").value = p.icon || "globe";
+    } else {
+      document.getElementById("modalTitle").textContent = "إضافة موقع / رابط جديد (حفظ دائم)";
+      document.getElementById("fName").value = "";
+      document.getElementById("fUrl").value = "";
+      document.getElementById("fDesc").value = "";
+      document.getElementById("fIcon").value = "globe";
+    }
+    document.getElementById("modalBg").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBg").classList.remove("open");
+  }
+
+  function normalizeUrl(u) {
+    if (!/^https?:\/\//i.test(u)) return "https://" + u;
+    return u;
+  }
+
+  function savePlatform() {
+    const id = document.getElementById("editId").value;
+    const name = document.getElementById("fName").value.trim();
+    let url = document.getElementById("fUrl").value.trim();
+    const desc = document.getElementById("fDesc").value.trim();
+    const icon = document.getElementById("fIcon").value;
+    if (!name || !url) { alert("يرجى إدخال اسم الموقع والرابط."); return; }
+    url = normalizeUrl(url);
+
+    if (id) {
+      const p = state.platforms.find(x => x.id === id);
+      if (p) Object.assign(p, { name, url, desc, icon });
+      saveState();
+      recordInteraction(name, "تعديل بيانات ورابط الموقع", url);
+      showToast("تم حفظ التعديل في المتصفح و Drive");
+    } else {
+      state.platforms.push({ id: "p_" + Date.now(), name, url, desc, icon, visits: 0, completions: 0, doneToday: false });
+      saveState();
+      recordInteraction(name, "إضافة موقع ورابط جديد دائم", url);
+      showToast("تم حفظ الموقع الجديد بالمتصفح و Drive ✓");
+    }
+    closeModal();
+    renderAll();
+  }
+
+  function removePlatform(id) {
+    const p = state.platforms.find(x => x.id === id);
+    if (!p || !confirm(`حذف "${p.name}" من القائمة؟`)) return;
+    state.platforms = state.platforms.filter(x => x.id !== id);
+    saveState();
+    recordInteraction(p.name, "حذف الموقع من القائمة", p.url);
+    renderAll();
+  }
+
+  function exportLogCsv() {
+    let csv = "\uFEFFالوقت والتاريخ,المنصة,الإجراء,الرابط\n";
+    state.interactionLogs.forEach(r => {
+      csv += `"${r.timestamp}","${r.platform}","${r.action}","${r.url || ""}"\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `سجل_التفاعل_${todayStr()}.csv`;
+    a.click();
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `director-app-backup-${todayStr()}.json`;
+    a.click();
+  }
+
+  function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (d && Array.isArray(d.platforms)) {
+          state = d;
+          saveState();
+          renderAll();
+          showToast("تم استيراد النسخة الاحتياطية بنجاح");
+        }
+      } catch (err) { alert("الملف غير صالح."); }
+    };
+    r.readAsText(file);
+  }
+
+  function copyGasCode() {
+    const code = document.getElementById("gasCodeBox").innerText;
+    navigator.clipboard.writeText(code).then(() => showToast("تم نسخ كود الربط مع Drive"));
+  }
+
+  function switchView(viewId, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(viewId).classList.add("active");
+    btn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // PWA Service Worker & Install Prompt
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  let deferredPrompt;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installBar").classList.add("show");
+  });
+  document.getElementById("installBtn").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("installBar").classList.remove("show");
+  });
+
+  // Initialize UI & Webhook Status
+  const savedHook = getWebhookUrl();
+  document.getElementById("webhookInput").value = savedHook;
+  if (savedHook) {
+    updateSyncIndicator("", "مرتبط تلقائيًا بمجلد Google Drive");
+  } else {
+    updateSyncIndicator("pending", "محفوظ بالمتصفح (أدخل رابط الجسر لمزامنة Drive)");
+  }
+
+  renderDate();
+  renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#083d2d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="منصات دخول المدير" />
+  <title>منصات دخول المدير</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --primary: #083d2d;
+      --primary-mid: #0f5c44;
+      --primary-light: #e6f3ee;
+      --gold: #c69727;
+      --gold-soft: #fdf7e6;
+      --bg: #eef3f0;
+      --card: #ffffff;
+      --text: #13221d;
+      --muted: #5b6e67;
+      --border: #d5e2dc;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --shadow: 0 2px 8px rgba(8, 61, 45, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      gap: 7px;
+    }
+
+    @media (min-width: 900px) {
+      .app-shell {
+        height: 100dvh;
+        min-height: 620px;
+        overflow: hidden;
+      }
+    }
+
+    .top-bar {
+      background: linear-gradient(125deg, #05291e, var(--primary) 58%, var(--primary-mid));
+      color: #fff;
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(5, 41, 30, 0.16);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand span {
+      font-size: 0.7rem;
+      opacity: 0.88;
+      display: block;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .date-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 0.69rem;
+      line-height: 1.25;
+      text-align: right;
+    }
+
+    /* End-of-day Closure Reminder Banner */
+    .closure-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-right: 4px solid #ea580c;
+      color: var(--warn-text);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .closure-alert.show {
+      display: flex;
+    }
+
+    .closure-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-alert {
+      background: #ea580c;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-alert-sub {
+      background: #fff;
+      color: #9a3412;
+      border: 1px solid var(--warn-border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .kpis {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-chip strong {
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .filter-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 210px;
+      max-width: 440px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary-mid);
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: #e2ece7;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-sm.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-sm.gold {
+      background: var(--gold-soft);
+      color: #7a5800;
+      border-color: #ebd082;
+    }
+
+    .platforms-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    @media (max-width: 1050px) {
+      .platforms-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .platforms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .platforms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      min-height: 0;
+    }
+
+    .p-card:hover {
+      border-color: #9ec2b3;
+      box-shadow: 0 5px 14px rgba(8, 61, 45, 0.1);
+    }
+
+    .p-card.done {
+      border-right: 4px solid var(--success);
+      background: linear-gradient(to left, #f0fbf5, #ffffff 32%);
+    }
+
+    .p-card.urgent-closure {
+      border-color: #fb923c;
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+      background: linear-gradient(to left, #fff7ed, #ffffff 42%);
+    }
+
+    .p-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .p-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .p-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .p-card.done .p-icon {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .p-card.urgent-closure .p-icon {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .p-titles {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .p-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-desc {
+      font-size: 0.67rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .pill-v {
+      background: #eef4ff;
+      color: #1d4ed8;
+    }
+
+    .pill-d {
+      background: #ecfdf5;
+      color: var(--success);
+    }
+
+    .p-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-go {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-go:hover {
+      background: var(--primary-mid);
+    }
+
+    .btn-done {
+      background: #ecfdf5;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 5px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-done.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .btn-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-ico:hover {
+      color: var(--text);
+      background: #eef3f0;
+    }
+
+    .credits-margin {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 2.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.69rem;
+      flex-shrink: 0;
+    }
+
+    .credits-people {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .credit-pair strong {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .credit-pair span {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .credits-dept {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.68rem;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      place-items: center;
+      padding: 14px;
+      z-index: 120;
+    }
+
+    .modal-bg.open {
+      display: grid;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      font-size: 0.95rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .close-x {
+      border: none;
+      background: #f1f5f3;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .field {
+      margin-bottom: 9px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+
+    th, td {
+      padding: 6px 5px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+
+    .designer-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(120deg, #fdf7e6, #fff);
+      border: 1px solid #e5c66b;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.69rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .designer-trigger:hover {
+      background: #fdf2d2;
+      box-shadow: 0 2px 8px rgba(198, 151, 39, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .designer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .contact-hero {
+      background: linear-gradient(135deg, #063325, var(--primary-mid));
+      color: #fff;
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .contact-hero h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .contact-hero p {
+      font-size: 0.75rem;
+      opacity: 0.88;
+    }
+
+    .contact-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .contact-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 460px) {
+      .contact-actions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .c-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #f8fbf9;
+      color: var(--primary);
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .c-action-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .c-action-btn.wa {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+
+    .c-action-btn.wa:hover {
+      background: #166534;
+    }
+
+    .c-action-btn.call {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .c-action-btn.call:hover {
+      background: var(--primary-mid);
+    }
+
+    .quick-msg-box {
+      background: #f7faf8;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .quick-msg-box label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--primary);
+    }
+
+    .quick-msg-box textarea {
+      width: 100%;
+      min-height: 62px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      resize: vertical;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10201a;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      z-index: 150;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>منصات دخول المدير</h1>
+          <span>بوابة الوصول السريع والإنجاز اليومي — شاشة واحدة</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="date-box" id="dateBox">...</div>
+        <button class="btn-sm primary" onclick="openAddModal()">+ إضافة رابط</button>
+        <button class="btn-sm gold" onclick="resetDaily()">ترحيل وتصفير اليوم</button>
+        <button class="btn-sm" onclick="openDrawer('logModal')">السجل</button>
+        <button class="btn-sm" onclick="openDrawer('toolsModal')">أدوات ونسخ</button>
+      </div>
+    </header>
+
+    <!-- End-of-Day Closure Alert -->
+    <div class="closure-alert" id="closureAlert">
+      <span id="closureAlertText">⏰ تنبيه نهاية الدوام: لم يُسجَّل إنجاز «الاغلاق المدرسي» لليوم بعد.</span>
+      <div class="closure-alert-actions">
+        <a class="btn-alert" href="https://edugate.moe.gov.sa" target="_blank" rel="noopener" onclick="onVisit('closure')">فتح الاغلاق المدرسي ↗</a>
+        <button class="btn-alert-sub" onclick="onToggle('closure')">تسجيل الإنجاز ✓</button>
+        <button class="btn-alert-sub" onclick="dismissClosureAlert()">إخفاء</button>
+      </div>
+    </div>
+
+    <!-- Compact Toolbar: KPIs + Search + Filter -->
+    <div class="toolbar">
+      <div class="kpis">
+        <div class="kpi-chip"><span>المنصات</span><strong id="kpiTotal">12</strong></div>
+        <div class="kpi-chip"><span>الزيارات</span><strong id="kpiVisits">0</strong></div>
+        <div class="kpi-chip"><span>منجز اليوم</span><strong id="kpiDoneToday">0/12</strong></div>
+        <div class="kpi-chip"><span>النسبة</span><strong id="kpiRate">0%</strong></div>
+      </div>
+
+      <div class="filter-search">
+        <input id="searchInput" class="search-input" type="search" placeholder="بحث سريع باسم المنصة أو المهمة..." oninput="renderGrid()" />
+        <div class="seg-tabs">
+          <button id="fAll" class="seg-btn active" onclick="setFilter('all')">الكل</button>
+          <button id="fPending" class="seg-btn" onclick="setFilter('pending')">المتبقي</button>
+          <button id="fDone" class="seg-btn" onclick="setFilter('done')">المُنجز</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single-Screen Grid -->
+    <main class="platforms-grid" id="platformsGrid"></main>
+
+    <!-- Margin Credits Footer -->
+    <footer class="credits-margin">
+      <div class="credits-people">
+        <div class="credit-pair"><strong>إعداد وتصميم مدير متوسطة أسبطر:</strong> <button type="button" class="designer-trigger" onclick="openDesignerModal()" title="بطاقة التواصل المباشر مع المصمم"><span class="designer-dot"></span><span>أ. عياش الأسمر عياش العنزي</span><span>• تواصل مباشر</span></button></div>
+        <div class="credit-pair"><strong>مساعد رئيس الفريق التنفيذي:</strong> <span>أ. سالم عبيد العنزي</span></div>
+        <div class="credit-pair"><strong>مشرف الإدارة المدرسية:</strong> <button type="button" class="designer-trigger" onclick="openSupervisorModal()" title="بطاقة التواصل المباشر مع مشرف الإدارة المدرسية"><span class="designer-dot"></span><span>د. كاتب فهد البراك</span><span>• تواصل مباشر</span></button></div>
+      </div>
+      <div class="credits-dept">الإدارة المدرسية - قطاع الشملي | الإدارة العامة للتعليم بمنطقة حائل</div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Link Modal -->
+  <div class="modal-bg" id="linkModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="linkModalTitle">إضافة منصة / رابط جديد</h2>
+        <button class="close-x" onclick="closeModal('linkModal')">✕</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label>اسم المنصة أو الموقع</label>
+        <input type="text" id="fName" placeholder="مثال: بوابة عين" />
+      </div>
+      <div class="field">
+        <label>الرابط (URL)</label>
+        <input type="url" id="fUrl" placeholder="https://..." dir="ltr" />
+      </div>
+      <div class="field">
+        <label>وصف مختصر</label>
+        <input type="text" id="fDesc" placeholder="غرض الدخول أو المتابعة اليومية" />
+      </div>
+      <div class="field">
+        <label>الأيقونة</label>
+        <select id="fIcon">
+          <option value="grad">نظام نور</option>
+          <option value="shield">الإغلاق المدرسي</option>
+          <option value="screen">منصة مدرستي</option>
+          <option value="clock">حضوري</option>
+          <option value="briefcase">فارس</option>
+          <option value="building">الإدارة المدرسية</option>
+          <option value="key">الدعم الموحد</option>
+          <option value="book">الفهم القرائي</option>
+          <option value="handshake">الشراكة المجتمعية</option>
+          <option value="chart">الاختبار المركزي</option>
+          <option value="layers">منصة أبعاد</option>
+          <option value="sprout">منصة نمو</option>
+          <option value="globe">رابط عام</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn-sm" onclick="closeModal('linkModal')">إلغاء</button>
+        <button class="btn-sm primary" onclick="savePlatform()">حفظ دائم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log & Archive Modal -->
+  <div class="modal-bg" id="logModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>سجل التفاعل والأرشيف اليومي</h2>
+        <button class="close-x" onclick="closeModal('logModal')">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:0.8rem;color:var(--primary);">آخر التفاعلات</strong>
+        <button class="btn-sm primary" onclick="exportCsv()">تصدير CSV</button>
+      </div>
+      <div style="margin-bottom:14px;overflow-x:auto;">
+        <table>
+          <thead><tr><th>الوقت</th><th>المنصة</th><th>الإجراء</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:0.8rem;color:var(--primary);">الأرشيف اليومي</strong>
+        <button class="btn-sm" style="color:var(--danger);" onclick="clearArchive()">مسح الأرشيف</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>التاريخ</th><th>اليوم</th><th>الزيارات</th><th>المنجز</th><th>النسبة</th></tr></thead>
+          <tbody id="archiveBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tools & Backup Modal -->
+  <div class="modal-bg" id="toolsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>إدارة الروابط وتنبيه الإغلاق اليومي</h2>
+        <button class="close-x" onclick="closeModal('toolsModal')">✕</button>
+      </div>
+
+      <div class="field" style="background:#f7faf8;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;">
+        <label>موعد تنبيه «الاغلاق المدرسي» اليومي (أيام الدراسة الأحد - الخميس)</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:5px;">
+          <input type="time" id="reminderTimeInput" style="max-width:140px;" />
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:700;">
+            <input type="checkbox" id="reminderEnabledInput" style="width:auto;" /> تفعيل التنبيه الذكي
+          </label>
+          <button class="btn-sm primary" onclick="saveReminderSettings()">حفظ</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+        جميع التعديلات والإضافات تُحفظ تلقائيًا في ذاكرة المتصفح على جهازك.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button class="btn-sm primary" onclick="exportJson()">تصدير نسخة JSON</button>
+        <button class="btn-sm" onclick="document.getElementById('jsonInput').click()">استيراد نسخة JSON</button>
+        <input type="file" id="jsonInput" accept=".json" style="display:none" onchange="importJson(event)" />
+        <button class="btn-sm" onclick="restoreDefaults()">استعادة المنصات الـ 12</button>
+        <button class="btn-sm" style="color:var(--danger);" onclick="resetCounters()">تصفير العدادات إلى 0</button>
+      </div>
+      <div style="background:#f7faf8;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:0.75rem;line-height:1.7;">
+        <div><strong>تثبيت على الجوال:</strong> من متصفح Safari في الآيفون اضغط المشاركة ← «إضافة إلى الصفحة الرئيسية»، ومن Chrome في الأندرويد اضغط القائمة ⋮ ← «تثبيت التطبيق».</div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Creative Designer Contact Modal (Number kept encoded & hidden from screen) -->
+  <div class="modal-bg" id="designerModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>بطاقة التواصل الإبداعية مع المصمم</h2>
+        <button class="close-x" onclick="closeModal('designerModal')">✕</button>
+      </div>
+      <div class="contact-hero">
+        <div>
+          <h3>أ. عياش الأسمر عياش العنزي</h3>
+          <p>مدير متوسطة أسبطر — مصمم ومطور البوابات الإدارية والتعليمية</p>
+        </div>
+        <span class="contact-badge">قناة تواصل محمية</span>
+      </div>
+
+      <div class="contact-actions-grid">
+        <button type="button" class="c-action-btn wa" onclick="sendDesignerWhatsApp()">💬 مراسلة عبر واتساب</button>
+        <button type="button" class="c-action-btn call" onclick="triggerDesignerCall()">📞 اتصال هاتفي مباشر</button>
+        <button type="button" class="c-action-btn" onclick="copyDesignerLine()">📋 نسخ خط التواصل</button>
+        <button type="button" class="c-action-btn" onclick="fillTemplateMsg()">✨ رسالة مقترحة للتطوير</button>
+      </div>
+
+      <div class="quick-msg-box">
+        <label for="designerMsgInput">رسالة فورية للمصمم (تُرسل مباشرة عبر واتساب)</label>
+        <textarea id="designerMsgInput" placeholder="اكتب ملاحظتك أو مقترح التطوير هنا...">السلام عليكم أ. عياش، تحية طيبة وبعد؛ بخصوص منصة «منصات دخول المدير»...</textarea>
+      </div>
+    </div>
+  </div>
+
+    <!-- Creative Supervisor Contact Modal (Number kept encoded & hidden from screen) -->
+  <div class="modal-bg" id="supervisorModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>بطاقة التواصل الإبداعية مع مشرف الإدارة المدرسية</h2>
+        <button class="close-x" onclick="closeModal('supervisorModal')">✕</button>
+      </div>
+      <div class="contact-hero">
+        <div>
+          <h3>د. كاتب فهد البراك</h3>
+          <p>مشرف الإدارة المدرسية — قطاع الشملي | وزارة التعليم</p>
+        </div>
+        <span class="contact-badge">قناة تواصل محمية</span>
+      </div>
+
+      <div class="contact-actions-grid">
+        <button type="button" class="c-action-btn wa" onclick="sendSupervisorWhatsApp()">💬 مراسلة عبر واتساب</button>
+        <button type="button" class="c-action-btn call" onclick="triggerSupervisorCall()">📞 اتصال هاتفي مباشر</button>
+        <button type="button" class="c-action-btn" onclick="copySupervisorLine()">📋 نسخ خط التواصل</button>
+        <button type="button" class="c-action-btn" onclick="fillSupervisorTemplateMsg()">✨ رسالة مقترحة للإشراف</button>
+      </div>
+
+      <div class="quick-msg-box">
+        <label for="supervisorMsgInput">رسالة فورية لمشرف الإدارة المدرسية (تُرسل مباشرة عبر واتساب)</label>
+        <textarea id="supervisorMsgInput" placeholder="اكتب رسالتك أو استفسارك الإشرافي هنا...">السلام عليكم د. كاتب فهد البراك، تحية طيبة وبعد؛ نرفق لكم إفادتنا بخصوص متابعة «منصات دخول المدير»...</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "director_platforms_single_screen_v5";
+    let currentFilter = "all";
+    let alertDismissedDate = "";
+
+    const ICONS = {
+      grad: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+      shield: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+      screen: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+      clock: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      briefcase: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+      building: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h1"/><path d="M14 7h1"/><path d="M9 11h1"/><path d="M14 11h1"/></svg>`,
+      key: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>`,
+      book: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      handshake: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      chart: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+      layers: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+      sprout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+      globe: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    };
+
+    const DEFAULT_PLATFORMS = [
+      { id: "noor", name: "نور", url: "https://noor.moe.gov.sa/Noor/Login.aspx?ref=noor", desc: "النظام المركزي للطلاب والانضباط", icon: "grad", visits: 0, completions: 0, doneToday: false },
+      { id: "closure", name: "الاغلاق المدرسي", url: "https://edugate.moe.gov.sa", desc: "إجراءات الإغلاق اليومي للمدرسة", icon: "shield", visits: 0, completions: 0, doneToday: false },
+      { id: "madrasati", name: "منصة مدرستي", url: "https://schools.madrasati.sa/Auth", desc: "متابعة العملية التعليمية والجدول", icon: "screen", visits: 0, completions: 0, doneToday: false },
+      { id: "hather", name: "حضوري", url: "https://hather-ui.moe.gov.sa/landing", desc: "نظام الحضور والانصراف الذكي", icon: "clock", visits: 0, completions: 0, doneToday: false },
+      { id: "faris", name: "فارس", url: "https://sshr.moe.gov.sa/OA_HTML/AppsLocalLogin.jsp", desc: "الخدمة الذاتية للموارد البشرية", icon: "briefcase", visits: 0, completions: 0, doneToday: false },
+      { id: "edara", name: "الادارة المدرسية", url: "https://edara-hail.com/login.asp", desc: "بوابة الإدارة المدرسية والعمليات", icon: "building", visits: 0, completions: 0, doneToday: false },
+      { id: "support", name: "الدعم الموحد", url: "https://iam.moe.gov.sa/mga/sps/authsvc?TransactionId=9274f20f-fe92-49c2-b083-bf6de9eede06", desc: "الهوية والدعم الفني الموحد", icon: "key", visits: 0, completions: 0, doneToday: false },
+      { id: "fhm", name: "الفهم القرائي", url: "https://fhm.hailgt.com/auth", desc: "قياس ومتابعة الفهم القرائي", icon: "book", visits: 0, completions: 0, doneToday: false },
+      { id: "partnership", name: "الشراكة المجتمعية المدرسية", url: "https://script.google.com/macros/s/AKfycbxzETSBukqv32ak-NHaaEs1JTejfQXZ4IzKc4gBtn7rLYcxyDQO3uJjq-isN2KV9DFK/exec", desc: "توثيق مبادرات وبرامج الشراكة", icon: "handshake", visits: 0, completions: 0, doneToday: false },
+      { id: "central_exam", name: "منصة الاختبار المركزي", url: "https://bit.ly/altahseen", desc: "تحسين نواتج التعلم والاختبارات", icon: "chart", visits: 0, completions: 0, doneToday: false },
+      { id: "abaad", name: "منصة ابعاد", url: "https://moe.futurex.sa", desc: "منصة التقويم والأداء المدرسي", icon: "layers", visits: 0, completions: 0, doneToday: false },
+      { id: "growth", name: "منصة نمو", url: "https://learn-growth.futurex.sa/login/index.php?id=1&code=growth", desc: "التطوير المهني والتدريب المستمر", icon: "sprout", visits: 0, completions: 0, doneToday: false }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.platforms) && parsed.platforms.length) {
+            return {
+              platforms: parsed.platforms,
+              logs: parsed.logs || [],
+              archive: parsed.archive || [],
+              reminderEnabled: parsed.reminderEnabled !== undefined ? parsed.reminderEnabled : true,
+              reminderTime: parsed.reminderTime || "12:15"
+            };
+          }
+        }
+      } catch (e) {}
+      return {
+        platforms: JSON.parse(JSON.stringify(DEFAULT_PLATFORMS)),
+        logs: [],
+        archive: [],
+        reminderEnabled: true,
+        reminderTime: "12:15"
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function logAction(platform, action) {
+      const ts = new Date().toLocaleString("ar-SA-u-ca-gregory", {
+        month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+      state.logs.unshift({ ts, platform, action });
+      if (state.logs.length > 200) state.logs.length = 200;
+      saveState();
+    }
+
+    function renderDate() {
+      const now = new Date();
+      const greg = now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      let hijri = "";
+      try {
+        hijri = now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "short", year: "numeric" });
+      } catch (e) {}
+      document.getElementById("dateBox").innerHTML = `<div>${greg}</div>${hijri ? `<div style="opacity:.82">${hijri}</div>` : ""}`;
+    }
+
+    function isClosureUrgent() {
+      if (!state.reminderEnabled) return false;
+      const now = new Date();
+      const day = now.getDay(); // 0 Sun .. 4 Thu
+      if (day === 5 || day === 6) return false;
+      const closure = state.platforms.find(p => p.id === "closure" || (p.name && p.name.includes("الاغلاق")));
+      if (!closure || closure.doneToday) return false;
+
+      const [hh, mm] = (state.reminderTime || "12:15").split(":").map(Number);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const targetMins = (hh || 12) * 60 + (mm || 15);
+      return nowMins >= targetMins;
+    }
+
+    function checkClosureAlert() {
+      const banner = document.getElementById("closureAlert");
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const urgent = isClosureUrgent();
+      if (urgent && alertDismissedDate !== todayKey) {
+        const doneCount = state.platforms.filter(p => p.doneToday).length;
+        const total = state.platforms.length;
+        document.getElementById("closureAlertText").textContent =
+          `⏰ تنبيه نهاية الدوام (${state.reminderTime}): لم يُسجَّل إنجاز «الاغلاق المدرسي» بعد — الإنجاز الكلي اليوم ${doneCount}/${total}.`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function dismissClosureAlert() {
+      alertDismissedDate = new Date().toISOString().slice(0, 10);
+      document.getElementById("closureAlert").classList.remove("show");
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ["all", "pending", "done"].forEach(k => {
+        document.getElementById("f" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === f);
+      });
+      renderGrid();
+    }
+
+    function updateKpis() {
+      const total = state.platforms.length;
+      const visits = state.platforms.reduce((s, p) => s + (p.visits || 0), 0);
+      const doneCount = state.platforms.filter(p => p.doneToday).length;
+      const rate = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiVisits").textContent = visits;
+      document.getElementById("kpiDoneToday").textContent = `${doneCount}/${total}`;
+      document.getElementById("kpiRate").textContent = `${rate}%`;
+    }
+
+    function renderGrid() {
+      updateKpis();
+      checkClosureAlert();
+      const urgent = isClosureUrgent();
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const grid = document.getElementById("platformsGrid");
+      grid.innerHTML = "";
+
+      const list = state.platforms.filter(p => {
+        if (currentFilter === "pending" && p.doneToday) return false;
+        if (currentFilter === "done" && !p.doneToday) return false;
+        if (!q) return true;
+        return (p.name || "").toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
+      });
+
+      list.forEach(p => {
+        const isClosureCard = (p.id === "closure" || (p.name && p.name.includes("الاغلاق")));
+        const highlightUrgent = urgent && isClosureCard && !p.doneToday;
+        const card = document.createElement("div");
+        card.className = "p-card" + (p.doneToday ? " done" : "") + (highlightUrgent ? " urgent-closure" : "");
+        card.innerHTML = `
+          <div class="p-top">
+            <div class="p-meta">
+              <div class="p-icon">${ICONS[p.icon] || ICONS.globe}</div>
+              <div class="p-titles">
+                <div class="p-name">${esc(p.name)} ${highlightUrgent ? "⏰" : ""}</div>
+                <div class="p-desc">${esc(p.desc || p.url)}</div>
+              </div>
+            </div>
+            <div class="p-stats">
+              <span class="pill pill-v" title="عدد الدخول">👁 ${p.visits || 0}</span>
+              <span class="pill pill-d" title="إجمالي الإنجازات">✓ ${p.completions || 0}</span>
+            </div>
+          </div>
+          <div class="p-actions">
+            <a class="btn-go" href="${esc(p.url)}" target="_blank" rel="noopener" onclick="onVisit('${p.id}')">دخول المنصة ↗</a>
+            <button class="btn-done ${p.doneToday ? "active" : ""}" onclick="onToggle('${p.id}')">${p.doneToday ? "✓ منجز" : "إنجاز"}</button>
+            <button class="btn-ico" title="تعديل" onclick="openEditModal('${p.id}')">✎</button>
+            <button class="btn-ico" title="حذف" onclick="onDelete('${p.id}')">🗑</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function onVisit(id) {
+      const p = state.platforms.find(x => x.id === id);
+      if (!p) return;
+      p.visits = (p.visits || 0) + 1;
+      saveState();
+      logAction(p.name, "دخول المنصة");
+      renderGrid();
+    }
+
+    function onToggle(id) {
+      const p = state.platforms.find(x => x.id === id);
+      if (!p) return;
+      if (!p.doneToday) {
+        p.doneToday = true;
+        p.completions = (p.completions || 0) + 1;
+        logAction(p.name, "تسجيل إنجاز اليوم ✓");
+      } else {
+        p.doneToday = false;
+        p.completions = Math.max(0, (p.completions || 0) - 1);
+        logAction(p.name, "إلغاء إنجاز اليوم");
+      }
+      saveState();
+      renderGrid();
+    }
+
+    function resetDaily() {
+      if (!confirm("ترحيل ملخص اليوم إلى الأرشيف وتصفير حالة الإنجاز اليومي؟")) return;
+      const now = new Date();
+      const total = state.platforms.length;
+      const done = state.platforms.filter(p => p.doneToday).length;
+      const visits = state.platforms.reduce((s, p) => s + (p.visits || 0), 0);
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      state.archive.unshift({
+        date: now.toLocaleDateString("ar-SA-u-ca-gregory"),
+        day: now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long" }),
+        visits, done, total, rate
+      });
+      state.platforms.forEach(p => { p.doneToday = false; });
+      saveState();
+      logAction("النظام", `ترحيل اليوم (${done}/${total})`);
+      renderGrid();
+      toast("تم ترحيل ملخص اليوم وتصفير الإنجاز ✓");
+    }
+
+    function openAddModal() {
+      document.getElementById("editId").value = "";
+      document.getElementById("linkModalTitle").textContent = "إضافة منصة / رابط جديد";
+      document.getElementById("fName").value = "";
+      document.getElementById("fUrl").value = "";
+      document.getElementById("fDesc").value = "";
+      document.getElementById("fIcon").value = "globe";
+      document.getElementById("linkModal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const p = state.platforms.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editId").value = p.id;
+      document.getElementById("linkModalTitle").textContent = "تعديل بيانات المنصة";
+      document.getElementById("fName").value = p.name;
+      document.getElementById("fUrl").value = p.url;
+      document.getElementById("fDesc").value = p.desc || "";
+      document.getElementById("fIcon").value = p.icon || "globe";
+      document.getElementById("linkModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function savePlatform() {
+      const id = document.getElementById("editId").value;
+      const name = document.getElementById("fName").value.trim();
+      let url = document.getElementById("fUrl").value.trim();
+      const desc = document.getElementById("fDesc").value.trim();
+      const icon = document.getElementById("fIcon").value;
+      if (!name || !url) { alert("يرجى إدخال اسم المنصة والرابط."); return; }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      if (id) {
+        const p = state.platforms.find(x => x.id === id);
+        if (p) Object.assign(p, { name, url, desc, icon });
+        logAction(name, "تعديل المنصة");
+        toast("تم حفظ التعديل ✓");
+      } else {
+        state.platforms.push({ id: "p_" + Date.now(), name, url, desc, icon, visits: 0, completions: 0, doneToday: false });
+        logAction(name, "إضافة منصة جديدة");
+        toast("تمت إضافة المنصة ✓");
+      }
+      saveState();
+      closeModal("linkModal");
+      renderGrid();
+    }
+
+    function onDelete(id) {
+      const p = state.platforms.find(x => x.id === id);
+      if (!p || !confirm(`حذف "${p.name}"؟`)) return;
+      state.platforms = state.platforms.filter(x => x.id !== id);
+      saveState();
+      logAction(p.name, "حذف المنصة");
+      renderGrid();
+    }
+
+    function openDrawer(id) {
+      if (id === "logModal") {
+        document.getElementById("logBody").innerHTML = state.logs.length
+          ? state.logs.slice(0, 40).map(r => `<tr><td>${esc(r.ts)}</td><td><strong>${esc(r.platform)}</strong></td><td>${esc(r.action)}</td></tr>`).join("")
+          : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">لا توجد سجلات بعد.</td></tr>`;
+
+        document.getElementById("archiveBody").innerHTML = state.archive.length
+          ? state.archive.map(a => `<tr><td>${esc(a.date)}</td><td>${esc(a.day)}</td><td>${a.visits}</td><td>${a.done}/${a.total}</td><td><strong>${a.rate}%</strong></td></tr>`).join("")
+          : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا يوجد أرشيف بعد.</td></tr>`;
+      } else if (id === "toolsModal") {
+        document.getElementById("reminderTimeInput").value = state.reminderTime || "12:15";
+        document.getElementById("reminderEnabledInput").checked = state.reminderEnabled !== false;
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function saveReminderSettings() {
+      state.reminderTime = document.getElementById("reminderTimeInput").value || "12:15";
+      state.reminderEnabled = document.getElementById("reminderEnabledInput").checked;
+      alertDismissedDate = "";
+      saveState();
+      renderGrid();
+      toast("تم حفظ إعدادات تنبيه الإغلاق ✓");
+    }
+
+    function clearArchive() {
+      if (!confirm("مسح الأرشيف اليومي؟")) return;
+      state.archive = [];
+      saveState();
+      openDrawer("logModal");
+    }
+
+    function exportCsv() {
+      let csv = "\uFEFFالوقت,المنصة,الإجراء\n";
+      state.logs.forEach(r => { csv += `"${r.ts}","${r.platform}","${r.action}"\n`; });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "سجل_منصات_دخول_المدير.csv";
+      a.click();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "director-platforms-backup.json";
+      a.click();
+    }
+
+    function importJson(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d && Array.isArray(d.platforms)) {
+            state = d;
+            saveState();
+            renderGrid();
+            toast("تم استيراد النسخة بنجاح ✓");
+          }
+        } catch (err) { alert("ملف غير صالح."); }
+      };
+      r.readAsText(f);
+    }
+
+    function restoreDefaults() {
+      if (!confirm("استعادة القائمة الأساسية للمنصات الـ 12؟")) return;
+      state.platforms = JSON.parse(JSON.stringify(DEFAULT_PLATFORMS));
+      saveState();
+      renderGrid();
+      toast("تمت استعادة المنصات الـ 12 ✓");
+    }
+
+    function resetCounters() {
+      if (!confirm("تصفير عدادات الزيارات والإنجازات إلى 0؟")) return;
+      state.platforms.forEach(p => { p.visits = 0; p.completions = 0; p.doneToday = false; });
+      saveState();
+      renderGrid();
+      toast("تم تصفير العدادات ✓");
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+
+    // Number is not rendered in UI; reconstructed only upon explicit user action
+    function _getDesignerLine() {
+      const _p = ["050", "032", "4324"];
+      return _p.join("");
+    }
+    function _getIntlDesignerLine() {
+      return "966" + _getDesignerLine().slice(1);
+    }
+    function openDesignerModal() {
+      document.getElementById("designerModal").classList.add("open");
+      logAction("المصمم", "فتح بطاقة التواصل المباشر");
+    }
+    function fillTemplateMsg() {
+      document.getElementById("designerMsgInput").value =
+        "السلام عليكم أ. عياش، يعطيكم العافية على تصميم «منصات دخول المدير». لدي مقترح تطويري لتسهيل المتابعة اليومية:";
+      toast("تم إدراج رسالة مقترحة ✓");
+    }
+    function sendDesignerWhatsApp() {
+      const customText = (document.getElementById("designerMsgInput").value || "").trim() ||
+        "السلام عليكم أ. عياش، بخصوص منصات دخول المدير.";
+      const url = "https://wa.me/" + _getIntlDesignerLine() + "?text=" + encodeURIComponent(customText);
+      logAction("المصمم", "فتح محادثة واتساب");
+      window.open(url, "_blank", "noopener");
+    }
+    function triggerDesignerCall() {
+      logAction("المصمم", "بدء اتصال هاتفي");
+      window.location.href = "tel:" + _getDesignerLine();
+    }
+    function copyDesignerLine() {
+      const num = _getDesignerLine();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          toast("تم نسخ خط التواصل للمصمم ✓");
+        }).catch(() => {
+          _fallbackCopy(num);
+        });
+      } else {
+        _fallbackCopy(num);
+      }
+      logAction("المصمم", "نسخ خط التواصل");
+    }
+    function _fallbackCopy(val) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("تم نسخ خط التواصل للمصمم ✓"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+
+    // Number is not rendered in UI; reconstructed only upon explicit user action
+    function _getSupervisorIntlLine() {
+      const _s = ["966", "566", "060", "659"];
+      return _s.join("");
+    }
+    function _getSupervisorLocalLine() {
+      return "0" + _getSupervisorIntlLine().slice(3);
+    }
+    function openSupervisorModal() {
+      document.getElementById("supervisorModal").classList.add("open");
+      logAction("د. كاتب فهد البراك", "فتح بطاقة التواصل المباشر");
+    }
+    function fillSupervisorTemplateMsg() {
+      document.getElementById("supervisorMsgInput").value =
+        "السلام عليكم د. كاتب فهد البراك، أسعد الله أوقاتكم بكل خير. نفيدكم بمتابعة «منصات دخول المدير» وإنجاز المهام اليومية للمدرسة.";
+      toast("تم إدراج رسالة مقترحة ✓");
+    }
+    function sendSupervisorWhatsApp() {
+      const customText = (document.getElementById("supervisorMsgInput").value || "").trim() ||
+        "السلام عليكم د. كاتب فهد البراك، تحية طيبة وبعد.";
+      const url = "https://wa.me/" + _getSupervisorIntlLine() + "?text=" + encodeURIComponent(customText);
+      logAction("د. كاتب فهد البراك", "فتح محادثة واتساب");
+      window.open(url, "_blank", "noopener");
+    }
+    function triggerSupervisorCall() {
+      logAction("د. كاتب فهد البراك", "بدء اتصال هاتفي");
+      window.location.href = "tel:+" + _getSupervisorIntlLine();
+    }
+    function copySupervisorLine() {
+      const num = "+" + _getSupervisorIntlLine();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          toast("تم نسخ خط التواصل لمشرف الإدارة المدرسية ✓");
+        }).catch(() => {
+          _fallbackCopy(num);
+        });
+      } else {
+        _fallbackCopy(num);
+      }
+      logAction("د. كاتب فهد البراك", "نسخ خط التواصل");
+    }
+
+    renderDate();
+    renderGrid();
+    setInterval(checkClosureAlert, 60000);
+  </script>
+</body>
+</html>

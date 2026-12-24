@@ -77,6 +77,14 @@ footer{display:none}
 .tabbar button{flex:1;background:transparent;border:0;color:#bcd6cb;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 2px;border-radius:12px;cursor:pointer;line-height:1.35}
 .tabbar button .ic{display:block;font-size:18px;line-height:1.2}
 .tabbar button.active{background:#d8b45a;color:#17302b}
+.statement{background:#fff;border:2px solid #d8b45a;border-radius:16px;margin-bottom:10px;overflow:hidden}
+.statement summary{cursor:pointer;list-style:none;background:linear-gradient(135deg,#0c3b34,#12594c);color:#f7ead0;font-weight:900;font-size:17px;padding:12px 14px;text-align:center}
+.statement summary::-webkit-details-marker{display:none}
+.statement .st-body{padding:14px 16px;line-height:2;font-size:15.5px;color:#17302b;text-align:justify}
+.statement .st-body p{margin:0 0 8px}
+.statement .st-sign{text-align:left;font-weight:900;color:#0c3b34;line-height:1.8}
+.statement .st-actions{display:flex;gap:8px;padding:0 14px 14px}
+.statement .st-actions .btn{flex:1}
 .toast{position:fixed;bottom:86px;right:50%;transform:translateX(50%);background:#0c3b34;color:#eafff8;padding:10px 22px;border-radius:999px;display:none;z-index:80;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.catbox{background:#f2f8f5;border:1px solid #d9e6e0;border-radius:13px;padding:10px;text-align:center}.catbox b{display:block;font-size:20px;color:#0c4a40}.catbox span{font-size:12.5px;color:#5d7a72}.warnbox{background:#fff7dd;border:1px solid #e0b84f;border-radius:11px;padding:11px;font-weight:700}pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:11px;border-radius:11px;overflow:auto;font-size:11.5px}
 .verse,.badge{display:none}.hero{padding:8px 12px}.hero h1{font-size:18px}.hero .sub{font-size:13px}
@@ -118,6 +126,22 @@ footer{display:none}
 </nav>
 <main class="wrap">
 <section class="simple" data-tab="home">
+<details class="statement" id="statementBox">
+<summary>📜 بيان عشيرة القراوعة — اضغط للقراءة</summary>
+<div class="st-body" id="statementText">
+<p>الحمد لله رب العالمين، والصلاة والسلام على أشرف الأنبياء والمرسلين، نبينا محمد وعلى آله وصحبه أجمعين.</p>
+<p>قال الله تعالى: ﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾.</p>
+<p>إخواني أبناء عشيرة القراوعة الكرام، السلام عليكم ورحمة الله وبركاته.</p>
+<p>إن فزعتكم اليوم في حملة دية أخينا حامد مفلح العواجي العنزي ليست بغريبة عليكم، فأنتم أهل المواقف المشرفة، وأهل النخوة والشهامة، تقفون مع أخيكم في الشدة كما عُهد عنكم دائماً. هذه وقفة رجال، وفزعة تبيّض الوجه، وتُسجل لكم في الدنيا والآخرة بإذن الله.</p>
+<p>وقد تقرر أن يكون المفروض على كل شخص <b>800 ريال</b>، فبادروا بالسداد، وأرسلوا إيصالات التحويل إلى لجنة عشيرة القراوعة لتسجيلها وإثباتها، فبالتكاتف والتعاون يكتمل المبلغ وتُقضى الحاجة وتُفك كربة أخينا.</p>
+<p>جزى الله خيراً كل من ساهم وشارك وفزع، وكتب أجره، وبارك له في ماله وأهله، وجعل ما قدمه في ميزان حسناته. والله لا يضيع أجر المحسنين.</p>
+<p class="st-sign">معرّف قبيلة عشيرة القراوعة<br>سمير عبدالعزيز السمير</p>
+</div>
+<div class="st-actions">
+<button class="btn" type="button" id="copyStatement">نسخ البيان</button>
+<button class="btn gold" type="button" id="shareStatement">مشاركة واتساب</button>
+</div>
+</details>
 <div class="simple-counters">
 <div><b id="spPeople">0</b><span>مشارك</span></div>
 <div><b id="spGoal">0</b><span>الهدف (ريال)</span></div>
@@ -1085,6 +1109,10 @@ renderAll();
   document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el&&el.getAttribute('data-tab')){e.preventDefault();go(el.getAttribute('data-tab'));}});});
   window.__goTab=go;
 })();
+
+function statementPlain(){var el=document.getElementById('statementText');if(!el)return '';var ps=el.querySelectorAll('p'),out=[];for(var i=0;i<ps.length;i++){out.push(ps[i].textContent.replace(/\s+/g,' ').trim())}return 'بيان عشيرة القراوعة\n\n'+out.join('\n\n')}
+document.getElementById('copyStatement').addEventListener('click',function(){copyText(statementPlain(),'تم نسخ البيان')});
+document.getElementById('shareStatement').addEventListener('click',function(){window.open('https://wa.me/?text='+encodeURIComponent(statementPlain()),'_blank')});
 </script>
 </body>
 </html>

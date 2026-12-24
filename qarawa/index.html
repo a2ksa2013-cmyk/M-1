@@ -28,6 +28,7 @@ header{flex:0 0 auto;padding:10px 18px 0}
 .bell{position:relative;background:none;border:0;cursor:pointer;padding:6px;color:#0b3d2e}
 .bell:after{content:"";position:absolute;top:4px;left:5px;width:8px;height:8px;border-radius:50%;background:#c99b3f;border:1.5px solid #fdfbf6}
 .bell.no-dot:after{display:none}
+.bell-badge{position:absolute;top:-2px;inset-inline-start:-2px;min-width:19px;height:19px;border-radius:999px;background:#c0392b;color:#fff;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fdfbf6;z-index:2}
 .strip{height:15px;margin:10px -18px 0;background-color:#f1e8d2;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px);border-top:1px solid #e3d3a8;border-bottom:1px solid #e3d3a8}
 /* المحتوى: شاشة واحدة بلا تمرير */
 main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:12px 18px 10px;gap:10px}
@@ -144,7 +145,7 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
     <button type="button" class="bell no-dot" aria-label="الإعدادات والتخزين السحابي" title="الإعدادات والتخزين السحابي والنسخ الاحتياطي" onclick="openSheet('settingsSheet')">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
     </button>
-    <button type="button" class="bell" aria-label="التنويهات" onclick="openSheet('noticesSheet')">
+    <button type="button" class="bell" aria-label="التنويهات" onclick="openSheet('noticesSheet')"><span class="bell-badge" id="bellBadge">0</span>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
     </button>
     </span>
@@ -412,7 +413,7 @@ create policy "anon update" on public.campaign_state
 <div class="toast" id="toast"></div>
 
 <script>
-var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2', NOTIF_KEY='qarawaa_notif_v2', AUDIT_KEY='qarawaa_audit_v2', ROLE_KEY='qarawaa_role_v2', PIN_KEY='qarawaa_pin_hash_v2';
+var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2', NOTIF_KEY='qarawaa_notif_v2', READ_KEY='qarawaa_notif_read_v2', AUDIT_KEY='qarawaa_audit_v2', ROLE_KEY='qarawaa_role_v2', PIN_KEY='qarawaa_pin_hash_v2';
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
@@ -680,17 +681,38 @@ function showWaAlert(d){
   window._waAlertMsg=msg;
   document.getElementById('waAlertText').textContent=msg;
   var notifs=load(NOTIF_KEY,[]);
-  notifs.unshift({ts:new Date().toISOString(),text:msg});
-  save(NOTIF_KEY,notifs.slice(0,50));
+  var nid=uid();
+  notifs.unshift({id:nid,ts:new Date().toISOString(),text:msg,member:d.member});
+  save(NOTIF_KEY,notifs.slice(0,100));
+  markNotifRead([nid]);updateBellBadge();scheduleSync();
   openSheet('waAlertSheet');
 }
 function sendWaAlert(){
   var msg=window._waAlertMsg||'';
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
+
+function unreadNotifs(){
+  var read=load(READ_KEY,[]),readSet={};
+  read.forEach(function(id){readSet[id]=1});
+  return load(NOTIF_KEY,[]).filter(function(n){return n.id&&!readSet[n.id]});
+}
+function updateBellBadge(){
+  var badge=document.getElementById('bellBadge');if(!badge)return;
+  var n=unreadNotifs().length;
+  badge.textContent=n>99?'99+':String(n);
+  badge.style.display=n>0?'flex':'none';
+}
+function markNotifRead(ids){
+  var read=load(READ_KEY,[]);
+  ids.forEach(function(id){if(read.indexOf(id)<0)read.push(id)});
+  save(READ_KEY,read.slice(-300));
+}
 function renderInAppNotices(){
   var el=document.getElementById('inAppNotices');if(!el)return;
-  var notifs=load(NOTIF_KEY,[]).slice(0,10);
+  var notifs=load(NOTIF_KEY,[]).slice(0,20);
+  markNotifRead(notifs.map(function(n){return n.id}).filter(Boolean));
+  updateBellBadge();
   el.innerHTML=notifs.map(function(n){
     var d=new Date(n.ts);
     return '<section class="notice" style="margin-bottom:10px"><h3>إشعار إيصال</h3><p style="white-space:pre-line">'+esc(n.text)+'</p><div class="row"><span>'+esc(d.toLocaleString('ar-SA'))+'</span><span class="approved">داخل التطبيق</span></div></section>';
@@ -824,7 +846,7 @@ function updateNetState(){
   if(d)d.className='net-dot'+(on?' on':'');
   if(t)t.textContent=on?'متصل بالإنترنت':'دون اتصال — يعمل التطبيق محلياً وتُزامَن البيانات عند عودة الاتصال';
 }
-function localState(){return{names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[]),updatedAt:new Date().toISOString()}}
+function localState(){return{names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[]),notifications:load(NOTIF_KEY,[]),updatedAt:new Date().toISOString()}}
 function mergeState(remote){
   if(!remote)return;
   var all=namesRaw(),byKey={},i;
@@ -853,6 +875,19 @@ function mergeState(remote){
     remote.audit.forEach(function(e){var k=e.ts+'|'+e.action+'|'+e.details;if(!seen[k]){seen[k]=1;log.push(e)}});
     log.sort(function(a,b){return String(b.ts).localeCompare(String(a.ts))});
     save(AUDIT_KEY,log.slice(0,500));
+  }
+  if(remote.notifications&&remote.notifications.length){
+    var notifs=load(NOTIF_KEY,[]),nseen={},fresh=[];
+    notifs.forEach(function(n){if(n.id)nseen[n.id]=1});
+    remote.notifications.forEach(function(n){
+      if(n&&n.id&&!nseen[n.id]){nseen[n.id]=1;notifs.push(n);fresh.push(n)}
+    });
+    notifs.sort(function(a,b){return String(b.ts).localeCompare(String(a.ts))});
+    save(NOTIF_KEY,notifs.slice(0,100));
+    updateBellBadge();
+    if(fresh.length&&window._notifReady){
+      toast('🔔 إشعار جديد: '+String(fresh[0].text||'').split('\n')[0]);
+    }
   }
   refreshStats();
 }
@@ -894,7 +929,7 @@ function downloadFile(name,content,type){
 }
 function exportBackup(){
   if(!requireRole('committee'))return;
-  var data={app:'qarawaa',version:2,exportedAt:new Date().toISOString(),names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[])};audit('تصدير نسخة احتياطية','');
+  var data={app:'qarawaa',version:2,exportedAt:new Date().toISOString(),names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[]),notifications:load(NOTIF_KEY,[])};audit('تصدير نسخة احتياطية','');
   downloadFile('نسخة-احتياطية-القراوعة.json',JSON.stringify(data,null,2),'application/json');
   toast('تم تنزيل النسخة الاحتياطية ✓');
 }
@@ -928,7 +963,12 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }
 
-refreshStats();updateNetState();cloudSync(false);
+refreshStats();updateNetState();updateBellBadge();
+cloudSync(false).then(function(){window._notifReady=true;updateBellBadge()});
+setInterval(function(){
+  var c=cloudCfg();
+  if(c.url&&c.key&&navigator.onLine&&!document.hidden)cloudSync(false);
+},60000);
 </script>
 </body>
 </html>

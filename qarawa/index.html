@@ -116,6 +116,10 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
 .switch-row input{width:22px;height:22px;accent-color:#0b6e5d}
 .net-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b;margin-inline-end:6px}
 .net-dot.on{background:#177245}
+.del-btn{background:#fdf0ec;border:1px solid #e0a08d;color:#9b2c12;border-radius:999px;width:34px;height:34px;cursor:pointer;flex:0 0 auto;font-size:15px}
+.audit-row{background:#fff;border:1px solid #eee5d2;border-radius:12px;padding:9px 12px;margin:7px 0;font-size:13.5px;line-height:1.7}
+.audit-row span{color:#7a8a82;display:block;font-size:12px}
+.fp{font-family:monospace;direction:ltr;unicode-bidi:embed;font-size:11px;color:#7a8a82;word-break:break-all}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#0b3d2e;color:#fff;padding:11px 24px;border-radius:999px;display:none;z-index:200;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 @media(max-height:640px){
   header{padding-top:6px}.strip{height:11px;margin-top:6px}
@@ -365,6 +369,20 @@ create policy "anon update" on public.campaign_state
     <button type="button" class="btn gold" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
     <div class="field"><label for="backupFile">استيراد نسخة احتياطية</label><input type="file" id="backupFile" accept=".json,application/json" onchange="importBackup(this)"></div>
     <button type="button" class="btn light" onclick="exportCsv()">تصدير الأسماء والإيصالات (CSV)</button>
+    <h3 style="color:#0b3d2e;margin:18px 0 4px">🔐 الصلاحيات</h3>
+    <div class="field"><label for="roleSelect">دور هذا الجهاز</label>
+      <select id="roleSelect" onchange="changeRole(this)" style="width:100%;padding:12px;border:1.5px solid #d8cba6;border-radius:12px;font-size:16px;background:#fff">
+        <option value="viewer">عرض فقط</option>
+        <option value="committee">لجنة (رفع وحذف ناعم وتصدير)</option>
+        <option value="admin">مسؤول (كل الصلاحيات + حذف نهائي)</option>
+      </select>
+    </div>
+    <p style="line-height:1.9;color:#7a8a82;font-size:13.5px;margin:4px 0">الرمز الافتراضي للجنة/المسؤول: <b>800800</b> — غيّره من الأسفل ولا تنشره خارج اللجنة. هذه حماية واجهة في الجهاز وليست أمان خادم.</p>
+    <button type="button" class="btn light" onclick="changePin()">تغيير رمز الصلاحيات</button>
+    <h3 style="color:#0b3d2e;margin:18px 0 4px">🗑️ سلة المحذوفات (حذف ناعم)</h3>
+    <div id="trashList"></div>
+    <h3 style="color:#0b3d2e;margin:18px 0 4px">🧾 سجل التدقيق</h3>
+    <div id="auditList"></div>
     <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">إعداد عياش الأسمر العياش — لجنة شؤون القراوعة</p>
   </div>
 </div>
@@ -372,7 +390,7 @@ create policy "anon update" on public.campaign_state
 <div class="toast" id="toast"></div>
 
 <script>
-var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2';
+var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2', AUDIT_KEY='qarawaa_audit_v2', ROLE_KEY='qarawaa_role_v2', PIN_KEY='qarawaa_pin_hash_v2';
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
@@ -385,7 +403,7 @@ function openSheet(id,btn){
   if(btn)setNav(btn);
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
-  if(id==='settingsSheet')fillCloudSettings();
+  if(id==='settingsSheet'){fillCloudSettings();renderSettingsExtras()}
 }
 function closeSheets(keepNav){
   var ov=document.querySelectorAll('.overlay');
@@ -399,8 +417,11 @@ function copyText(txt){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}else fallback();
   function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast(txt)}document.body.removeChild(ta)}
 }
-function receipts(){return load(RC_KEY,[])}
-function namesList(){return load(NAMES_KEY,[])}
+function receiptsRaw(){return load(RC_KEY,[])}
+function receipts(){return receiptsRaw().filter(function(r){return !r.deleted})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function namesRaw(){return load(NAMES_KEY,[])}
+function namesList(){return namesRaw().filter(function(n){return !n.deleted})}
 function refreshStats(){
   var list=receipts(),paidPeople=0,i;
   for(i=0;i<list.length;i++)paidPeople+=Number(list[i].count||1);
@@ -427,16 +448,27 @@ function receiptData(){
   };
 }
 function saveReceipt(){
+  if(!requireRole('committee'))return;
   var d=receiptData();
   if(!d.name){toast('اكتب الاسم الكامل أولاً');document.getElementById('rcName').focus();return}
   if(d.amount<=0){toast('اكتب المبلغ المسدد');document.getElementById('rcAmount').focus();return}
-  var list=receipts();
-  for(var i=0;i<list.length;i++){
-    if(list[i].name===d.name&&Number(list[i].amount)===d.amount&&d.file&&list[i].file===d.file){toast('هذا الإيصال مسجل من قبل');return}
+  var file=document.getElementById('rcFile').files[0];
+  var fpPromise;
+  if(file&&file.arrayBuffer){
+    fpPromise=file.arrayBuffer().then(sha256Hex).catch(function(){return ''});
+  }else{
+    fpPromise=textFingerprint(d.name+'|'+d.amount+'|'+d.count+'|'+new Date().toISOString().slice(0,10));
   }
-  d.date=new Date().toISOString();
-  list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
-  closeSheets();toast('تم تسجيل الإيصال ✓ أرسله للجنة واتساب للإثبات');
+  fpPromise.then(function(fp){
+    var list=receiptsRaw();
+    for(var i=0;i<list.length;i++){
+      if(fp&&list[i].fingerprint===fp&&!list[i].deleted){toast('هذا الإيصال مسجل من قبل (نفس البصمة)');return}
+    }
+    d.id=uid();d.fingerprint=fp||'';d.date=new Date().toISOString();
+    list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
+    audit('تسجيل إيصال',d.name+' — بصمة '+(fp||'').slice(0,12));
+    closeSheets();toast('تم تسجيل الإيصال وبصمته ✓ أرسله للجنة واتساب للإثبات');
+  });
 }
 function sendReceiptWhatsApp(){
   var d=receiptData();
@@ -447,7 +479,7 @@ function sendReceiptWhatsApp(){
 function rcRow(r){
   var d=r.date?new Date(r.date):null;
   var when=d?d.toLocaleDateString('ar-SA')+' — '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
-  return '<div class="rc-row"><div><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+'</span></div><div class="rc-amt">'+fmt(r.amount)+' ريال</div></div>';
+  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button></div>';
 }
 function renderContributors(){
   var q=(document.getElementById('contribQ').value||'').trim();
@@ -455,7 +487,7 @@ function renderContributors(){
   document.getElementById('contribCount').textContent=all.length?'('+fmt(all.length)+' اسم)':'';
   var list=all.filter(function(r){return !q||r.name.indexOf(q)>-1});
   document.getElementById('contribList').innerHTML=list.length?list.map(function(r,i){
-    return '<div class="name-row"><div class="name-no">'+(i+1)+'</div><div><b>'+esc(r.name)+'</b>'+(r.family?'<span>'+esc(r.family)+'</span>':'')+'</div></div>';
+    return '<div class="name-row"><div class="name-no">'+(i+1)+'</div><div style="flex:1"><b>'+esc(r.name)+'</b>'+(r.family?'<span>'+esc(r.family)+'</span>':'')+'</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteName(\''+(r.id||'')+'\')">🗑</button></div>';
   }).join(''):
     '<div class="empty">لا توجد أسماء مرفوعة بعد.<br>اضغط أيقونة الرفع ⬆ لرفع قائمة الأسماء PDF أو صورة أو Excel.</div>';
 }
@@ -527,16 +559,17 @@ function updateImportStats(){
   document.getElementById('impTotal').textContent=fmt(total);
 }
 function approveNames(){
+  if(!requireRole('committee'))return;
   var lines=document.getElementById('namesText').value.split(/\r?\n/);
-  var all=namesList(),existing={},i,name,key,added=0,dup=0;
+  var all=namesRaw(),existing={},i,name,key,added=0,dup=0;
   for(i=0;i<all.length;i++)existing[normName(all[i].name)]=1;
   for(i=0;i<lines.length;i++){
     name=cleanNameLine(lines[i]);if(!name)continue;
     key=normName(name);
     if(existing[key]){dup++;continue}
-    existing[key]=1;all.push({name:name,family:''});added++;
+    existing[key]=1;all.push({id:uid(),name:name,family:''});added++;
   }
-  save(NAMES_KEY,all);refreshStats();scheduleSync();
+  save(NAMES_KEY,all);refreshStats();scheduleSync();audit('إضافة أسماء','أُضيف '+added+' واستُبعد '+dup+' مكرر');
   document.getElementById('namesPreview').style.display='none';
   document.getElementById('namesFile').value='';
   namesStatus('');
@@ -544,6 +577,7 @@ function approveNames(){
   openSheet('contributorsSheet');
 }
 function handleNamesFile(input){
+  if(!requireRole('committee')){input.value='';return}
   var f=input.files&&input.files[0];
   if(!f)return;
   var ext=(f.name.split('.').pop()||'').toLowerCase();
@@ -614,6 +648,109 @@ function handleNamesFile(input){
   }
 }
 
+
+/* ===== حفظ قوي: تدقيق وصلاحيات وحذف ناعم وبصمة إيصال ===== */
+function audit(action,details){
+  var log=load(AUDIT_KEY,[]);
+  log.unshift({ts:new Date().toISOString(),action:action,details:details||'',role:currentRole()});
+  if(log.length>500)log=log.slice(0,500);
+  save(AUDIT_KEY,log);
+}
+function pinHash(pin){var h=5381,i;pin=String(pin);for(i=0;i<pin.length;i++)h=((h<<5)+h+pin.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+function currentRole(){return load(ROLE_KEY,'committee')}
+function roleRank(r){return r==='admin'?3:r==='committee'?2:1}
+function requireRole(min,label){
+  if(roleRank(currentRole())>=roleRank(min))return true;
+  toast('هذا الإجراء يحتاج صلاحية '+(min==='admin'?'مسؤول':'لجنة')+' — غيّر الدور من الإعدادات ⚙');
+  return false;
+}
+function askPin(){
+  var pin=prompt('أدخل رمز اللجنة/المسؤول');
+  if(pin===null)return false;
+  var stored=load(PIN_KEY,'')||pinHash('800800');
+  if(pinHash(pin)!==stored){toast('رمز غير صحيح');return false}
+  return true;
+}
+function changeRole(sel){
+  var role=sel.value;
+  if(role!=='viewer'&&!askPin()){sel.value=currentRole();return}
+  save(ROLE_KEY,role);audit('تغيير الدور','أصبح دور الجهاز: '+role);
+  toast('تم تعيين الدور: '+sel.options[sel.selectedIndex].text);
+  renderSettingsExtras();
+}
+function changePin(){
+  if(!requireRole('admin','تغيير الرمز')&&currentRole()!=='committee'){toast('غيّر الدور إلى لجنة أو مسؤول أولاً');return}
+  if(!askPin())return;
+  var nw=prompt('الرمز الجديد (4 أرقام على الأقل)');
+  if(!nw||nw.length<4){toast('رمز قصير');return}
+  if(prompt('أعد إدخال الرمز الجديد للتأكيد')!==nw){toast('الرمزان غير متطابقين');return}
+  save(PIN_KEY,pinHash(nw));audit('تغيير رمز الصلاحيات','');
+  toast('تم تغيير الرمز ✓');
+}
+function sha256Hex(buffer){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest('SHA-256',buffer).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('');
+    });
+  }
+  return Promise.resolve('');
+}
+function textFingerprint(text){
+  var enc=new TextEncoder().encode(text);
+  return sha256Hex(enc.buffer);
+}
+function softDeleteName(id){
+  if(!requireRole('committee'))return;
+  var all=namesRaw(),i;
+  for(i=0;i<all.length;i++)if(all[i].id===id){all[i].deleted=true;all[i].deletedAt=new Date().toISOString();audit('حذف ناعم لاسم',all[i].name)}
+  save(NAMES_KEY,all);refreshStats();renderContributors();scheduleSync();
+  toast('حُذف الاسم حذفاً ناعماً — يمكن استعادته من الإعدادات');
+}
+function softDeleteReceipt(id){
+  if(!requireRole('committee'))return;
+  var all=receiptsRaw(),i;
+  for(i=0;i<all.length;i++)if(all[i].id===id){all[i].deleted=true;all[i].deletedAt=new Date().toISOString();audit('حذف ناعم لإيصال',all[i].name+' — '+(all[i].fingerprint||'').slice(0,12))}
+  save(RC_KEY,all);refreshStats();renderMyReceipts();scheduleSync();
+  toast('حُذف الإيصال حذفاً ناعماً — يمكن استعادته من الإعدادات');
+}
+function restoreItem(kind,id){
+  if(!requireRole('committee'))return;
+  var key=kind==='name'?NAMES_KEY:RC_KEY,all=load(key,[]),i;
+  for(i=0;i<all.length;i++)if(all[i].id===id){delete all[i].deleted;delete all[i].deletedAt;audit('استعادة '+(kind==='name'?'اسم':'إيصال'),all[i].name)}
+  save(key,all);refreshStats();renderSettingsExtras();scheduleSync();
+  toast('تمت الاستعادة ✓');
+}
+function purgeItem(kind,id){
+  if(!requireRole('admin'))return;
+  if(!confirm('حذف نهائي لا يمكن التراجع عنه؟'))return;
+  var key=kind==='name'?NAMES_KEY:RC_KEY,all=load(key,[]),gone=null;
+  all=all.filter(function(x){if(x.id===id){gone=x;return false}return true});
+  save(key,all);audit('حذف نهائي '+(kind==='name'?'لاسم':'لإيصال'),gone?gone.name:'');
+  refreshStats();renderSettingsExtras();scheduleSync();
+  toast('تم الحذف النهائي');
+}
+function renderSettingsExtras(){
+  var sel=document.getElementById('roleSelect');
+  if(sel)sel.value=currentRole();
+  var trash=document.getElementById('trashList');
+  if(trash){
+    var dn=namesRaw().filter(function(n){return n.deleted});
+    var dr=receiptsRaw().filter(function(r){return r.deleted});
+    var html='';
+    dn.forEach(function(n){html+='<div class="rc-row"><div><b>'+esc(n.name)+'</b><span>اسم محذوف ناعماً</span></div><div style="display:flex;gap:6px"><button type="button" class="copy" onclick="restoreItem(\'name\',\''+n.id+'\')">استعادة</button><button type="button" class="del-btn" title="حذف نهائي (مسؤول)" onclick="purgeItem(\'name\',\''+n.id+'\')">✕</button></div></div>'});
+    dr.forEach(function(r){html+='<div class="rc-row"><div><b>'+esc(r.name)+'</b><span>إيصال محذوف ناعماً</span></div><div style="display:flex;gap:6px"><button type="button" class="copy" onclick="restoreItem(\'receipt\',\''+r.id+'\')">استعادة</button><button type="button" class="del-btn" title="حذف نهائي (مسؤول)" onclick="purgeItem(\'receipt\',\''+r.id+'\')">✕</button></div></div>'});
+    trash.innerHTML=html||'<div class="empty" style="padding:14px">سلة المحذوفات فارغة.</div>';
+  }
+  var al=document.getElementById('auditList');
+  if(al){
+    var log=load(AUDIT_KEY,[]).slice(0,30);
+    al.innerHTML=log.length?log.map(function(e){
+      var d=new Date(e.ts);
+      return '<div class="audit-row"><b>'+esc(e.action)+'</b>'+(e.details?' — '+esc(e.details):'')+'<span>'+esc(d.toLocaleString('ar-SA'))+' • الدور: '+esc(e.role||'')+'</span></div>';
+    }).join(''):'<div class="empty" style="padding:14px">لا توجد عمليات مسجلة بعد.</div>';
+  }
+}
+
 /* ===== التخزين السحابي الدائم Supabase + نسخ احتياطي + عمل دون اتصال ===== */
 function cloudCfg(){return load(CLOUD_KEY,{url:'',key:'',auto:true})}
 function fillCloudSettings(){
@@ -624,6 +761,7 @@ function fillCloudSettings(){
   updateNetState();
 }
 function saveCloudSettings(){
+  if(!requireRole('admin'))return;
   var c={url:document.getElementById('sbUrl').value.trim().replace(/\/+$/,''),
          key:document.getElementById('sbKey').value.trim(),
          auto:document.getElementById('sbAuto').checked};
@@ -638,23 +776,37 @@ function updateNetState(){
   if(d)d.className='net-dot'+(on?' on':'');
   if(t)t.textContent=on?'متصل بالإنترنت':'دون اتصال — يعمل التطبيق محلياً وتُزامَن البيانات عند عودة الاتصال';
 }
-function localState(){return{names:namesList(),receipts:receipts(),updatedAt:new Date().toISOString()}}
+function localState(){return{names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[]),updatedAt:new Date().toISOString()}}
 function mergeState(remote){
   if(!remote)return;
-  var all=namesList(),seen={},i;
-  for(i=0;i<all.length;i++)seen[normName(all[i].name)]=1;
+  var all=namesRaw(),byKey={},i;
+  for(i=0;i<all.length;i++){if(!all[i].id)all[i].id=uid();byKey[normName(all[i].name)]=all[i]}
   (remote.names||[]).forEach(function(n){
-    if(n&&n.name&&!seen[normName(n.name)]){seen[normName(n.name)]=1;all.push({name:n.name,family:n.family||''})}
+    if(!n||!n.name)return;
+    var ex=byKey[normName(n.name)];
+    if(!ex){var nn={id:n.id||uid(),name:n.name,family:n.family||''};if(n.deleted){nn.deleted=true;nn.deletedAt=n.deletedAt}all.push(nn);byKey[normName(n.name)]=nn}
+    else if(n.deleted&&!ex.deleted){ex.deleted=true;ex.deletedAt=n.deletedAt}
   });
   save(NAMES_KEY,all);
-  var list=receipts(),rseen={};
-  function rkey(r){return normName(r.name)+'|'+Number(r.amount||0)+'|'+(r.date||'')+'|'+(r.file||'')}
-  for(i=0;i<list.length;i++)rseen[rkey(list[i])]=1;
+  var list=receiptsRaw(),rby={};
+  function rkey(r){return r.fingerprint?('fp:'+r.fingerprint):(normName(r.name)+'|'+Number(r.amount||0)+'|'+(r.date||'')+'|'+(r.file||''))}
+  for(i=0;i<list.length;i++){if(!list[i].id)list[i].id=uid();rby[rkey(list[i])]=list[i]}
   (remote.receipts||[]).forEach(function(r){
-    if(r&&r.name&&!rseen[rkey(r)]){rseen[rkey(r)]=1;list.push(r)}
+    if(!r||!r.name)return;
+    var ex=rby[rkey(r)];
+    if(!ex){if(!r.id)r.id=uid();list.push(r);rby[rkey(r)]=r}
+    else if(r.deleted&&!ex.deleted){ex.deleted=true;ex.deletedAt=r.deletedAt}
   });
   list.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
-  save(RC_KEY,list);refreshStats();
+  save(RC_KEY,list);
+  if(remote.audit&&remote.audit.length){
+    var log=load(AUDIT_KEY,[]),seen={};
+    log.forEach(function(e){seen[e.ts+'|'+e.action+'|'+e.details]=1});
+    remote.audit.forEach(function(e){var k=e.ts+'|'+e.action+'|'+e.details;if(!seen[k]){seen[k]=1;log.push(e)}});
+    log.sort(function(a,b){return String(b.ts).localeCompare(String(a.ts))});
+    save(AUDIT_KEY,log.slice(0,500));
+  }
+  refreshStats();
 }
 function cloudHeaders(c){return{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json'}}
 function cloudSync(manual){
@@ -693,18 +845,20 @@ function downloadFile(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},400);
 }
 function exportBackup(){
-  var data={app:'qarawaa',version:2,exportedAt:new Date().toISOString(),names:namesList(),receipts:receipts()};
+  if(!requireRole('committee'))return;
+  var data={app:'qarawaa',version:2,exportedAt:new Date().toISOString(),names:namesRaw(),receipts:receiptsRaw(),audit:load(AUDIT_KEY,[])};audit('تصدير نسخة احتياطية','');
   downloadFile('نسخة-احتياطية-القراوعة.json',JSON.stringify(data,null,2),'application/json');
   toast('تم تنزيل النسخة الاحتياطية ✓');
 }
 function importBackup(input){
+  if(!requireRole('committee')){input.value='';return}
   var f=input.files&&input.files[0];if(!f)return;
   var r=new FileReader();
   r.onload=function(){
     try{
       var data=JSON.parse(String(r.result||''));
       if(!data||(!data.names&&!data.receipts))throw new Error('bad');
-      mergeState(data);scheduleSync();
+      mergeState(data);scheduleSync();audit('استيراد نسخة احتياطية','');
       toast('تم استيراد النسخة الاحتياطية ودمجها دون تكرار ✓');
     }catch(e){toast('ملف نسخة احتياطية غير صالح')}
     input.value='';
@@ -712,6 +866,7 @@ function importBackup(input){
   r.readAsText(f,'UTF-8');
 }
 function exportCsv(){
+  if(!requireRole('committee'))return;
   function cell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
   var lines=['\uFEFFالنوع,الاسم,الأسرة/العدد,المبلغ,التاريخ,الملف'];
   namesList().forEach(function(n){lines.push(['اسم',cell(n.name),cell(n.family||''),'','',''].join(','))});

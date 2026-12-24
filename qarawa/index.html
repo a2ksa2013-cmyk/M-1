@@ -87,6 +87,20 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
 .rc-row b{color:#0b3d2e}
 .rc-row span{color:#5d6f66;font-size:13px;display:block}
 .rc-amt{font-weight:900;color:#177245;white-space:nowrap}
+.svc-wrap{position:relative;display:flex}
+.svc-wrap .svc{flex:1;width:100%}
+.upload-ic{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:1.5px solid #c9a24b;background:#fdf6e0;color:#0b3d2e;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(90,70,20,.18);z-index:2}
+.upload-ic:active{transform:scale(.94)}
+.upload-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.name-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eee5d2;border-radius:14px;padding:10px 14px;margin:8px 0}
+.name-no{flex:0 0 40px;text-align:center;background:#e2f2e7;color:#0b6e5d;font-weight:900;border-radius:999px;padding:2px 0;font-size:13px}
+.name-row b{color:#17302b}
+.name-row span{color:#7a8a82;font-size:13px;display:block}
+textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid #d8cba6;border-radius:12px;font-size:15.5px;line-height:1.9;background:#fff;resize:vertical}
+.import-stats{display:flex;gap:8px;margin:10px 0}
+.import-stats div{flex:1;background:#fff;border:1px solid #eee5d2;border-radius:13px;padding:8px 4px;text-align:center}
+.import-stats b{display:block;font-size:19px;color:#0b3d2e}
+.import-stats span{font-size:12px;color:#7a8a82;font-weight:700}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#0b3d2e;color:#fff;padding:11px 24px;border-radius:999px;display:none;z-index:200;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 @media(max-height:640px){
   header{padding-top:6px}.strip{height:11px;margin-top:6px}
@@ -121,7 +135,7 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
     <p class="per">المساهمة المقررة: 800 ريال لكل فرد</p>
     <p class="camp-pct">نسبة الإنجاز: <span id="campPct">—</span></p>
     <div class="camp-bar"><i id="campBar"></i></div>
-    <div class="camp-meta"><span>عدد المسجلين: <b id="campPeople">0</b> فرد</span><span>•</span><span>المتبقي: <b id="campRemain">—</b></span></div>
+    <div class="camp-meta"><span>عدد المسجلين: <b id="campPeople">0</b> فرد</span><span>•</span><span>المسدد: <b id="campPaidPeople">0</b> فرد</span><span>•</span><span>المتبقي: <b id="campRemain">—</b></span></div>
     <button type="button" class="camp-upload" onclick="openSheet('receiptSheet')">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
       رفع إيصال السداد
@@ -134,10 +148,15 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
       <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/><path d="m9.5 16 2 2 3.5-3.5"/></svg>
       رفع الإيصالات
     </button>
-    <button type="button" class="svc" onclick="openSheet('contributorsSheet')">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>
-      كشف المساهمين
-    </button>
+    <div class="svc-wrap">
+      <button type="button" class="svc" onclick="openSheet('contributorsSheet')">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>
+        كشف المساهمين
+      </button>
+      <button type="button" class="upload-ic" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
+      </button>
+    </div>
     <button type="button" class="svc" onclick="openSheet('statementSheet')">
       <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>
       البيانات الرسمية
@@ -197,7 +216,7 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
 <!-- كشف المساهمين -->
 <div class="overlay" id="contributorsSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>كشف المساهمين</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="sheet-head"><h2>كشف المساهمين <span id="contribCount" style="font-size:14px;color:#7a8a82"></span></h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="upload-ic" style="position:static" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg></button><button type="button" class="close" onclick="closeSheets()">✕</button></div></div>
     <div class="field"><input type="search" id="contribQ" placeholder="ابحث عن اسم…" oninput="renderContributors()"></div>
     <div id="contribList"></div>
   </div>
@@ -245,8 +264,6 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
       <div class="row"><span class="num">118000010006080954930</span><button type="button" class="copy" onclick="copyText('118000010006080954930')">نسخ</button></div>
       <div class="row"><span class="num">SA4980000118608010954930</span><button type="button" class="copy" onclick="copyText('SA4980000118608010954930')">نسخ</button></div>
     </div>
-    <div class="field"><label for="goalInput">هدف الحملة (ريال) — تحدّده اللجنة لحساب نسبة الإنجاز</label><input type="number" id="goalInput" min="0" step="1" inputmode="numeric" placeholder="اكتب هدف الحملة بالريال"></div>
-    <button type="button" class="btn light" onclick="saveGoal()">حفظ الهدف</button>
     <button type="button" class="btn gold" onclick="openSheet('receiptSheet')">رفع إيصال السداد</button>
   </div>
 </div>
@@ -273,10 +290,31 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
   </div>
 </div>
 
+<!-- رفع الأسماء -->
+<div class="overlay" id="namesUploadSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>رفع الأسماء</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <p style="line-height:1.9;margin:0 0 4px;color:#43584f">ارفع قائمة الأسماء بأي وقت: <b>PDF</b> أو <b>صورة</b> أو <b>Excel</b> أو CSV، وسيتم استخراج الأسماء وعرضها للمعاينة والتحرير قبل الإضافة، مع منع التكرار تلقائياً.</p>
+    <div class="field"><label for="namesFile">ملف الأسماء</label><input type="file" id="namesFile" accept=".pdf,.xlsx,.xls,.csv,image/*" onchange="handleNamesFile(this)"></div>
+    <p id="namesStatus" style="font-weight:800;color:#0b3d2e;margin:6px 0"></p>
+    <div id="namesPreview" style="display:none">
+      <div class="import-stats">
+        <div><b id="impNew">0</b><span>اسم جديد</span></div>
+        <div><b id="impDup">0</b><span>مكرر سيُستبعد</span></div>
+        <div><b id="impTotal">0</b><span>المستخرج</span></div>
+      </div>
+      <div class="field"><label for="namesText">معاينة الأسماء المستخرجة — راجعها وحرّرها (اسم في كل سطر)</label><textarea id="namesText" oninput="updateImportStats()"></textarea></div>
+      <button type="button" class="btn gold" onclick="approveNames()">اعتماد وإضافة الأسماء</button>
+    </div>
+    <div class="field"><label for="namesPaste">أو الصق الأسماء نصاً</label><textarea id="namesPaste" style="min-height:90px" placeholder="اسم في كل سطر…"></textarea></div>
+    <button type="button" class="btn light" onclick="previewPastedNames()">معاينة النص الملصق</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-var RC_KEY='qarawaa_receipts_v2', GOAL_KEY='qarawaa_goal_v2';
+var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2';
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
@@ -289,7 +327,6 @@ function openSheet(id,btn){
   if(btn)setNav(btn);
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
-  if(id==='campaignSheet'){var g=load(GOAL_KEY,0);document.getElementById('goalInput').value=g||''}
 }
 function closeSheets(keepNav){
   var ov=document.querySelectorAll('.overlay');
@@ -304,25 +341,23 @@ function copyText(txt){
   function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast(txt)}document.body.removeChild(ta)}
 }
 function receipts(){return load(RC_KEY,[])}
+function namesList(){return load(NAMES_KEY,[])}
 function refreshStats(){
-  var list=receipts(),people=0,paid=0,i;
-  for(i=0;i<list.length;i++){people+=Number(list[i].count||1);paid+=Number(list[i].amount||0)}
-  document.getElementById('campPeople').textContent=fmt(people);
-  var goal=Number(load(GOAL_KEY,0))||0;
-  if(goal>0){
-    var pct=Math.min(100,Math.round(paid/goal*100));
+  var list=receipts(),paidPeople=0,i;
+  for(i=0;i<list.length;i++)paidPeople+=Number(list[i].count||1);
+  var total=namesList().length;
+  document.getElementById('campPeople').textContent=fmt(total);
+  document.getElementById('campPaidPeople').textContent=fmt(paidPeople);
+  if(total>0){
+    var pct=Math.min(100,Math.round(paidPeople/total*100));
     document.getElementById('campPct').textContent=pct+'٪';
     document.getElementById('campBar').style.width=pct+'%';
-    document.getElementById('campRemain').textContent=fmt(Math.max(0,goal-paid))+' ريال';
+    document.getElementById('campRemain').textContent=fmt(Math.max(0,total-paidPeople))+' فرد';
   }else{
     document.getElementById('campPct').textContent='—';
     document.getElementById('campBar').style.width='0';
     document.getElementById('campRemain').textContent='—';
   }
-}
-function saveGoal(){
-  var g=Number(document.getElementById('goalInput').value)||0;
-  save(GOAL_KEY,g);refreshStats();toast(g>0?'تم حفظ هدف الحملة ✓':'تم مسح الهدف');
 }
 function receiptData(){
   return{
@@ -357,15 +392,169 @@ function rcRow(r){
 }
 function renderContributors(){
   var q=(document.getElementById('contribQ').value||'').trim();
-  var list=receipts().filter(function(r){return !q||r.name.indexOf(q)>-1});
-  document.getElementById('contribList').innerHTML=list.length?list.map(rcRow).join(''):
-    '<div class="empty">لا توجد مساهمات مسجلة بعد.<br>ارفع إيصال السداد ليظهر الاسم هنا.</div>';
+  var all=namesList();
+  document.getElementById('contribCount').textContent=all.length?'('+fmt(all.length)+' اسم)':'';
+  var list=all.filter(function(r){return !q||r.name.indexOf(q)>-1});
+  document.getElementById('contribList').innerHTML=list.length?list.map(function(r,i){
+    return '<div class="name-row"><div class="name-no">'+(i+1)+'</div><div><b>'+esc(r.name)+'</b>'+(r.family?'<span>'+esc(r.family)+'</span>':'')+'</div></div>';
+  }).join(''):
+    '<div class="empty">لا توجد أسماء مرفوعة بعد.<br>اضغط أيقونة الرفع ⬆ لرفع قائمة الأسماء PDF أو صورة أو Excel.</div>';
 }
 function renderMyReceipts(){
   var list=receipts();
   document.getElementById('myReceiptsList').innerHTML=list.length?list.map(rcRow).join(''):
     '<div class="empty">لا توجد إيصالات مسجلة في هذا الجهاز بعد.</div>';
 }
+/* ===== رفع الأسماء: استخراج ومعاينة ومنع تكرار ===== */
+function normName(n){
+  return String(n||'').replace(/[ً-ٰٟـ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+}
+function cleanNameLine(line){
+  var t=String(line||'').replace(/^[\s\-•·*]+/,'').replace(/^\d+\s*[-–—.)\]]?\s*/,'').trim();
+  t=t.replace(/\s{2,}/g,' ');
+  if(!/[\u0600-\u06FF]/.test(t))return '';
+  if(t.length<4)return '';
+  if(/^(الاسم|الأسماء|اسم|المشارك|المشاركون|المساهم|المساهمون|الأسرة|العائلة|المبلغ|رقم|م|ت|العدد|الإجمالي|المجموع|بيان|كشف|قائمة)$/.test(t))return '';
+  if(/(ريال|حساب|آيبان|ايبان|تحويل|مصرف|الراجحي|هاتف|جوال|واتساب)/.test(t))return '';
+  if(/^[\d\s.,/-]+$/.test(t))return '';
+  return t;
+}
+function extractNamesFromText(text){
+  var out=[],seen={},lines=String(text||'').split(/\r?\n/),i,j,parts,name,key;
+  for(i=0;i<lines.length;i++){
+    parts=lines[i].split(/[,،;\t|]/);
+    for(j=0;j<parts.length;j++){
+      name=cleanNameLine(parts[j]);
+      if(!name)continue;
+      /* تجاهل الأسطر الطويلة جداً (فقرات) */
+      if(name.split(' ').length>7)continue;
+      key=normName(name);
+      if(key&&!seen[key]){seen[key]=1;out.push(name)}
+    }
+  }
+  return out;
+}
+function loadScript(src){
+  return new Promise(function(res,rej){
+    var sc=document.createElement('script');sc.src=src;
+    sc.onload=res;sc.onerror=function(){rej(new Error('load'))};
+    document.head.appendChild(sc);
+  });
+}
+function namesStatus(msg){document.getElementById('namesStatus').textContent=msg||''}
+function showNamesPreview(names){
+  document.getElementById('namesText').value=names.join('\n');
+  document.getElementById('namesPreview').style.display='block';
+  updateImportStats();
+  namesStatus(names.length?'تم الاستخراج ✓ راجع المعاينة ثم اعتمد الإضافة':'لم يتم العثور على أسماء في الملف');
+}
+function previewPastedNames(){
+  var t=document.getElementById('namesPaste').value;
+  if(!t.trim()){toast('الصق الأسماء أولاً');return}
+  showNamesPreview(extractNamesFromText(t));
+}
+function updateImportStats(){
+  var lines=document.getElementById('namesText').value.split(/\r?\n/);
+  var existing={},all=namesList(),i,name,key,seen={},nw=0,dup=0,total=0;
+  for(i=0;i<all.length;i++)existing[normName(all[i].name)]=1;
+  for(i=0;i<lines.length;i++){
+    name=cleanNameLine(lines[i]);if(!name)continue;
+    total++;key=normName(name);
+    if(existing[key]||seen[key])dup++;else{nw++;seen[key]=1}
+  }
+  document.getElementById('impNew').textContent=fmt(nw);
+  document.getElementById('impDup').textContent=fmt(dup);
+  document.getElementById('impTotal').textContent=fmt(total);
+}
+function approveNames(){
+  var lines=document.getElementById('namesText').value.split(/\r?\n/);
+  var all=namesList(),existing={},i,name,key,added=0,dup=0;
+  for(i=0;i<all.length;i++)existing[normName(all[i].name)]=1;
+  for(i=0;i<lines.length;i++){
+    name=cleanNameLine(lines[i]);if(!name)continue;
+    key=normName(name);
+    if(existing[key]){dup++;continue}
+    existing[key]=1;all.push({name:name,family:''});added++;
+  }
+  save(NAMES_KEY,all);refreshStats();
+  document.getElementById('namesPreview').style.display='none';
+  document.getElementById('namesFile').value='';
+  namesStatus('');
+  toast('تمت إضافة '+fmt(added)+' اسم'+(dup?' • استُبعد '+fmt(dup)+' مكرر':'')+' ✓');
+  openSheet('contributorsSheet');
+}
+function handleNamesFile(input){
+  var f=input.files&&input.files[0];
+  if(!f)return;
+  var ext=(f.name.split('.').pop()||'').toLowerCase();
+  namesStatus('جارٍ استخراج الأسماء من «'+f.name+'»…');
+  document.getElementById('namesPreview').style.display='none';
+  var done=function(names){showNamesPreview(names)};
+  var fail=function(){namesStatus('تعذر قراءة الملف. تأكد من الاتصال بالإنترنت ومن صيغة الملف (PDF أو صورة أو Excel).')};
+  if(ext==='csv'||ext==='txt'){
+    var r=new FileReader();
+    r.onload=function(){done(extractNamesFromText(String(r.result||'')))};
+    r.onerror=fail;r.readAsText(f,'UTF-8');
+  }else if(ext==='xlsx'||ext==='xls'){
+    loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').then(function(){
+      var r=new FileReader();
+      r.onload=function(){
+        try{
+          var wb=XLSX.read(new Uint8Array(r.result),{type:'array'}),names=[],seen={};
+          wb.SheetNames.forEach(function(sn){
+            var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+            var nameCol=-1,i,j;
+            for(i=0;i<Math.min(rows.length,5)&&nameCol<0;i++)
+              for(j=0;j<rows[i].length;j++)
+                if(/(الاسم|اسم المشارك|المشارك|المساهم)/.test(String(rows[i][j]))){nameCol=j;break}
+            for(i=0;i<rows.length;i++){
+              var cells=nameCol>=0?[rows[i][nameCol]]:rows[i];
+              for(j=0;j<cells.length;j++){
+                var nm=cleanNameLine(cells[j]);
+                if(nm&&nm.split(' ').length<=7&&!seen[normName(nm)]){seen[normName(nm)]=1;names.push(nm)}
+                if(nameCol>=0)break;
+              }
+            }
+          });
+          done(names);
+        }catch(e){fail()}
+      };
+      r.onerror=fail;r.readAsArrayBuffer(f);
+    },fail);
+  }else if(ext==='pdf'){
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(function(){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      var r=new FileReader();
+      r.onload=function(){
+        pdfjsLib.getDocument({data:new Uint8Array(r.result)}).promise.then(function(pdf){
+          var pages=[],i;
+          for(i=1;i<=pdf.numPages;i++)pages.push(pdf.getPage(i).then(function(pg){
+            return pg.getTextContent().then(function(tc){
+              return tc.items.map(function(it){return it.str}).join('\n');
+            });
+          }));
+          Promise.all(pages).then(function(texts){
+            var names=extractNamesFromText(texts.join('\n'));
+            if(names.length)done(names);
+            else namesStatus('هذا PDF مصوّر بلا نص. ارفعه كصور أو الصق الأسماء نصاً.');
+          },fail);
+        },fail);
+      };
+      r.onerror=fail;r.readAsArrayBuffer(f);
+    },fail);
+  }else if(f.type.indexOf('image/')===0){
+    namesStatus('جارٍ قراءة الصورة واستخراج الأسماء… قد يستغرق قليلاً');
+    loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
+      Tesseract.recognize(f,'ara+eng').then(function(res){
+        done(extractNamesFromText(res&&res.data?res.data.text:''));
+      },fail);
+    },fail);
+  }else{
+    namesStatus('صيغة غير مدعومة. ارفع PDF أو صورة أو Excel أو CSV.');
+  }
+}
+
 refreshStats();
 </script>
 </body>

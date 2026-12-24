@@ -111,21 +111,86 @@ footer{display:none}
 .tabbar button{font-size:14px;padding:9px 2px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(4,1fr)}.stat b{font-size:14.5px}.hero h1{font-size:17px}.verse{display:none}.members{grid-template-columns:1fr}.card{padding:12px}}
 @media print{body{height:auto;overflow:visible;display:block}.tabbar,.toolbar,.btn,.payrow,.import-box,.members .iconbtn{display:none!important}.panel{display:block!important;overflow:visible}.card,details.fam{box-shadow:none;break-inside:avoid}}
+
+/* ===== تصميم لجنة شؤون القراوعة (مطابق للصورة) ===== */
+body{background:#f7f3ea;color:#17302b}
+.hero{background:#fdfbf6;color:#0b3d2e;text-align:right;padding:12px 16px 0;border-bottom:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:900;color:#0b3d2e}
+.brand .logo{width:34px;height:34px;border:2px solid #b98a2e;color:#b98a2e;display:flex;align-items:center;justify-content:center;font-size:17px;transform:rotate(45deg);border-radius:7px;background:#fff}
+.brand .logo i{transform:rotate(-45deg);font-style:normal}
+.bell{position:relative;font-size:21px;color:#0b3d2e;background:none;border:0;cursor:pointer}
+.bell:after{content:"";position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#c99b3f}
+.strip{height:16px;margin:10px -16px 0;background-color:#f1e8d2;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px);border-top:1px solid #e3d3a8;border-bottom:1px solid #e3d3a8}
+.campaign{background:#0b3d2e;background-image:linear-gradient(150deg,#0e4a37,#082e23);color:#fff;border:2px solid #c9a24b;border-radius:20px;padding:18px 18px 16px;margin:4px 0 18px;box-shadow:0 8px 22px rgba(11,61,46,.25);position:relative;overflow:hidden}
+.campaign:before,.campaign:after{content:"◆";position:absolute;color:rgba(201,162,75,.35);font-size:64px;line-height:1}
+.campaign:before{top:-14px;left:-8px}.campaign:after{bottom:-22px;left:-8px}
+.camp-badge{display:inline-block;background:#c9a24b;color:#17302b;font-weight:900;font-size:13px;border-radius:999px;padding:3px 14px}
+.campaign h1{font-size:23px;margin:10px 0 2px;line-height:1.4}
+.campaign .per{color:#e8dfc4;margin:0;font-size:15px}
+.camp-pct{font-weight:900;margin:14px 0 5px;font-size:16px}
+.camp-bar{height:9px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
+.camp-bar i{display:block;height:100%;width:0;background:#d9b45c;border-radius:999px;transition:width .8s ease}
+.camp-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:9px 0 14px;color:#f2ead2;font-size:14.5px}
+.camp-meta b{color:#fff}
+.camp-upload{background:#d9b45c;color:#17302b;border:0;border-radius:13px;padding:13px 26px;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+.sec-head h2{font-size:19px;margin:0;color:#17302b}
+.sec-head button{background:none;border:0;color:#0b6e5d;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+.svc{background:#fff;border:1px solid #eee5d2;border-radius:18px;padding:20px 8px 16px;text-align:center;font-family:inherit;font-size:17px;font-weight:900;color:#17302b;cursor:pointer;box-shadow:0 4px 14px rgba(90,70,20,.08)}
+.svc .ic{display:block;font-size:30px;color:#b98a2e;margin-bottom:7px;line-height:1.2}
+.svc:active{transform:scale(.98)}
+.notice{background:#fff;border:1px solid #eee5d2;border-radius:18px;padding:15px 17px;box-shadow:0 4px 14px rgba(90,70,20,.08);margin:0 0 18px}
+.notice h3{margin:0 0 4px;font-size:16.5px}
+.notice p{margin:0;color:#43584f;font-size:14.5px}
+.notice .row{display:flex;justify-content:space-between;align-items:center;margin-top:9px;color:#7a8a82;font-size:13px}
+.approved{background:#e2f2e7;color:#177245;font-weight:900;border-radius:999px;padding:2px 13px}
+.tabbar{background:#fff;border-top:1px solid #e8dfc9;box-shadow:0 -4px 16px rgba(90,70,20,.10);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{color:#5d6f66;font-size:13px;border-radius:0;border-top:3px solid transparent}
+.tabbar button .ic{display:block;font-size:20px;line-height:1.25}
+.tabbar button.active{background:none;color:#0b3d2e;border-top-color:#0b6e5d}
+.simple-counters div,.names-list,.card,.stat{border-color:#eee5d2}
+.committee a{color:#0b6e5d;text-decoration:none;font-weight:900}
+@media(max-width:480px){.campaign h1{font-size:20px}.brand{font-size:18px}.svc{font-size:15.5px;padding:16px 6px 13px}}
 </style>
 </head>
 <body>
 <header class="hero">
-<p class="verse">﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾</p>
-<h1>حملة دية حامد مفلح العواجي العنزي</h1>
-<p class="sub">مشروع عشيرة القراوعة</p>
-<span class="badge">المفروض على كل شخص: 800 ريال</span>
-<span class="badge">هدف عشيرة القراوعة: <b id="goalBadge">—</b> ريال</span>
+<div class="topbar">
+<div class="brand"><span class="logo"><i>◆</i></span> لجنة شؤون القراوعة</div>
+<button type="button" class="bell" aria-label="التنويهات" onclick="document.getElementById('notices').scrollIntoView({behavior:'smooth'})">🔔</button>
+</div>
+<div class="strip"></div>
 </header>
 <nav class="nav">
 <a href="#dashboard">العدادات</a><a href="#transfer">التحويل</a><a href="#committee">اللجنة</a><a href="#manage">إدارة الأسماء</a><a href="#families">الأسر</a><a href="#group">جروب اللجنة</a><a href="#cloud">الربط السحابي</a><a href="#receipts">الإيصالات</a>
 </nav>
 <main class="wrap">
 <section class="simple" data-tab="home">
+<div class="campaign">
+<span class="camp-badge">الحملة النشطة</span>
+<h1>حملة سداد دية حامد مفلح العواجي العنزي</h1>
+<p class="per">المساهمة المقررة: 800 ريال لكل فرد</p>
+<p class="camp-pct">نسبة الإنجاز: <span id="campPct">0٪</span></p>
+<div class="camp-bar"><i id="campBar"></i></div>
+<div class="camp-meta"><span>عدد المسجلين: <b id="campPeople">0</b> فرد</span><span>•</span><span>المسدد: <b id="campPaid">0</b> ريال</span><span>•</span><span>المتبقي: <b id="campRemain">0</b> ريال</span><span>•</span><span>الهدف: <b id="goalBadge">—</b> ريال</span></div>
+<button type="button" class="camp-upload" onclick="document.getElementById('showAddReceipt').click();document.getElementById('simpleReceiptForm').scrollIntoView({behavior:'smooth'})">⬆ رفع إيصال السداد</button>
+</div>
+<div class="sec-head"><h2>الخدمات السريعة</h2></div>
+<div class="services">
+<button type="button" class="svc" onclick="document.getElementById('showAddReceipt').click();document.getElementById('simpleReceiptForm').scrollIntoView({behavior:'smooth'})"><span class="ic">🧾</span>رفع الإيصالات</button>
+<button type="button" class="svc" onclick="document.getElementById('simpleQ').scrollIntoView({behavior:'smooth'});document.getElementById('simpleQ').focus()"><span class="ic">👥</span>كشف المساهمين</button>
+<button type="button" class="svc" onclick="var b=document.getElementById('statementBox');b.open=true;b.scrollIntoView({behavior:'smooth'})"><span class="ic">📜</span>البيانات الرسمية</button>
+<button type="button" class="svc" onclick="window.__goTab&&window.__goTab('more');setTimeout(function(){document.getElementById('committee').scrollIntoView({behavior:'smooth'})},60)"><span class="ic">📞</span>أعضاء اللجنة</button>
+</div>
+<div class="sec-head" id="notices"><h2>آخر التنويهات والبيانات</h2><button type="button" onclick="var b=document.getElementById('statementBox');b.open=true;b.scrollIntoView({behavior:'smooth'})">عرض الكل</button></div>
+<div class="notice">
+<h3>بدء استقبال إيصالات الحملة</h3>
+<p>يرجى إرفاق صورة الإيصال مع الاسم الكامل (القروعي) والعدد، وإرسالها إلى أحد أعضاء لجنة عشيرة القراوعة لتسجيلها وإثباتها.</p>
+<div class="row"><span>اليوم، 09:00 ص</span><span class="approved">✓ معتمد</span></div>
+</div>
+
 <details class="statement" id="statementBox">
 <summary>📜 بيان عشيرة القراوعة — اضغط للقراءة</summary>
 <div class="st-body" id="statementText">
@@ -207,7 +272,11 @@ footer{display:none}
 </section>
 <section class="card" id="committee" data-tab="more">
 <h2>لجنة عشيرة القراوعة</h2>
-<div class="committee"><div>تركي صالح الهولة</div><div>راضي عودة حضيري</div><div>عياش الأسمر العياش</div></div>
+<div class="committee">
+<div>تركي الهولا<br><a dir="ltr" href="tel:0509295566">0509295566</a><br><a target="_blank" rel="noopener" href="https://wa.me/966509295566">واتساب</a></div>
+<div>راضي العودة<br><a dir="ltr" href="tel:0504235650">0504235650</a><br><a target="_blank" rel="noopener" href="https://wa.me/966504235650">واتساب</a></div>
+<div>عياش الأسمر<br><a dir="ltr" href="tel:0500324324">0500324324</a><br><a target="_blank" rel="noopener" href="https://wa.me/966500324324">واتساب</a></div>
+</div>
 <div class="btnrow" style="margin-top:16px">
 <button class="btn gold" type="button" id="dlExcel">تحميل إكسل محدث بالأسماء الحالية</button>
 <button class="btn light" type="button" id="dlJson">تصدير نسخة مرجعية JSON</button>
@@ -334,8 +403,10 @@ create policy "anon update" on public.campaign_state for update to anon using (t
 </main>
 <footer>حملة دية حامد مفلح العواجي العنزي — مشروع عشيرة القراوعة<br>جزى الله كل من ساهم وشارك خير الجزاء</footer>
 <nav class="tabbar" aria-label="أقسام التطبيق">
-<button type="button" data-goto="home" class="active">الرئيسية</button>
-<button type="button" data-goto="more">المزيد</button>
+<button type="button" data-goto="home" class="active"><span class="ic">⌂</span>الرئيسية</button>
+<button type="button" data-goto="more" data-target="dashboard"><span class="ic">💼</span>الحملات</button>
+<button type="button" data-goto="more" data-target="receipts"><span class="ic">🧾</span>إيصالاتي</button>
+<button type="button" data-goto="more" data-target="committee"><span class="ic">📞</span>التواصل</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -524,6 +595,12 @@ function renderSimple(){
   document.getElementById('spGoal').textContent=fmt(t.goal);
   document.getElementById('spPaid').textContent=fmt(t.paid);
   document.getElementById('spRemain').textContent=fmt(t.remain);
+  var _pct=t.goal?Math.min(100,Math.round(t.paid/t.goal*100)):0;
+  var _e;_e=document.getElementById('campPct');if(_e)_e.textContent=_pct+'٪';
+  _e=document.getElementById('campBar');if(_e)_e.style.width=_pct+'%';
+  _e=document.getElementById('campPeople');if(_e)_e.textContent=fmt(t.people);
+  _e=document.getElementById('campPaid');if(_e)_e.textContent=fmt(t.paid);
+  _e=document.getElementById('campRemain');if(_e)_e.textContent=fmt(t.remain);
   var sf=document.getElementById('simpleFam'),cur=sf.value;
   sf.innerHTML=families.map(function(f){return '<option value="'+f.seq+'">'+esc(f.family)+'</option>'}).join('')+'<option value="__new">+ أسرة جديدة…</option>';
   if(cur)sf.value=cur;
@@ -1107,6 +1184,7 @@ renderAll();
     panels[t].scrollTop=0;
   }
   document.querySelectorAll('.tabbar button').forEach(function(b){b.addEventListener('click',function(){go(b.getAttribute('data-goto'));});});
+  document.querySelectorAll('.tabbar button[data-target]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-target');setTimeout(function(){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});},60);});});
   document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var el=document.querySelector(a.getAttribute('href'));if(el&&el.getAttribute('data-tab')){e.preventDefault();go(el.getAttribute('data-tab'));}});});
   window.__goTab=go;
 })();

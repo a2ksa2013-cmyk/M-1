@@ -79,6 +79,28 @@ footer{display:none}
 .tabbar button.active{background:#d8b45a;color:#17302b}
 .toast{position:fixed;bottom:86px;right:50%;transform:translateX(50%);background:#0c3b34;color:#eafff8;padding:10px 22px;border-radius:999px;display:none;z-index:80;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.catbox{background:#f2f8f5;border:1px solid #d9e6e0;border-radius:13px;padding:10px;text-align:center}.catbox b{display:block;font-size:20px;color:#0c4a40}.catbox span{font-size:12.5px;color:#5d7a72}.warnbox{background:#fff7dd;border:1px solid #e0b84f;border-radius:11px;padding:11px;font-weight:700}pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:11px;border-radius:11px;overflow:auto;font-size:11.5px}
+.verse,.badge{display:none}.hero{padding:8px 12px}.hero h1{font-size:18px}.hero .sub{font-size:13px}
+.simple{padding:4px 2px}.simple-counters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}
+.simple-counters div{background:#fff;border:1px solid #d9e6e0;border-radius:12px;padding:7px 2px;text-align:center}
+.simple-counters b{display:block;font-size:16px;color:#0c4a40;font-variant-numeric:tabular-nums;line-height:1.3}
+.simple-counters span{font-size:11px;color:#5d7a72;font-weight:700}
+.big-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.big-actions button{border:0;border-radius:16px;padding:16px 8px;font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;color:#fff;background:#0b6e5d;box-shadow:0 3px 10px rgba(12,59,52,.18)}
+.big-actions button.gold{background:#d8b45a;color:#2b2103}
+.big-actions button:active{transform:scale(.98)}
+.simple-form{display:none;background:#fff;border:1.5px solid #bcd6cb;border-radius:16px;padding:12px;margin:0 0 10px}
+.simple-form.show{display:block}
+.simple-form input[type=text],.simple-form input[type=number],.simple-form input[type=file],.simple-form select{width:100%;padding:11px;border:1.5px solid #bcd6cb;border-radius:11px;font-size:16px;font-family:inherit;background:#fff;margin:4px 0 8px}
+.simple-search{width:100%;padding:11px 16px;border:1.5px solid #bcd6cb;border-radius:999px;font-size:16px;font-family:inherit;background:#fff;margin:0 0 8px}
+.names-list{background:#fff;border:1px solid #d9e6e0;border-radius:16px;overflow:hidden}
+.name-row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #eef4f1}
+.name-row:last-child{border-bottom:0}
+.name-no{flex:0 0 42px;text-align:center;background:#e3efe9;color:#0b6e5d;font-weight:900;border-radius:999px;padding:2px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.name-main{flex:1;min-width:0}.name-main b{display:block;color:#17302b;font-size:15.5px;line-height:1.4}
+.name-main span{font-size:12px;color:#5d7a72}
+.name-status{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;background:#fdf3d7;color:#7a5b00}
+.name-status.done{background:#dcf2df;color:#0d5c2e}.name-status.part{background:#fdeeda;color:#8a5200}
+.tabbar button{font-size:14px;padding:9px 2px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(4,1fr)}.stat b{font-size:14.5px}.hero h1{font-size:17px}.verse{display:none}.members{grid-template-columns:1fr}.card{padding:12px}}
 @media print{body{height:auto;overflow:visible;display:block}.tabbar,.toolbar,.btn,.payrow,.import-box,.members .iconbtn{display:none!important}.panel{display:block!important;overflow:visible}.card,details.fam{box-shadow:none;break-inside:avoid}}
 </style>
@@ -95,7 +117,34 @@ footer{display:none}
 <a href="#dashboard">العدادات</a><a href="#transfer">التحويل</a><a href="#committee">اللجنة</a><a href="#manage">إدارة الأسماء</a><a href="#families">الأسر</a><a href="#group">جروب اللجنة</a><a href="#cloud">الربط السحابي</a><a href="#receipts">الإيصالات</a>
 </nav>
 <main class="wrap">
-<section class="stats" id="dashboard" data-tab="home">
+<section class="simple" data-tab="home">
+<div class="simple-counters">
+<div><b id="spPeople">0</b><span>مشارك</span></div>
+<div><b id="spGoal">0</b><span>الهدف (ريال)</span></div>
+<div><b id="spPaid">0</b><span>المسدد (ريال)</span></div>
+<div><b id="spRemain">0</b><span>المتبقي (ريال)</span></div>
+</div>
+<div class="big-actions">
+<button type="button" id="showAddName">+ إضافة اسم</button>
+<button type="button" class="gold" id="showAddReceipt">+ إضافة إيصال</button>
+</div>
+<div class="simple-form" id="simpleNameForm">
+<input type="text" id="simpleName" placeholder="اسم المشارك">
+<select id="simpleFam"></select>
+<input type="text" id="simpleFamNew" placeholder="اسم الأسرة الجديدة" style="display:none">
+<button class="btn" type="button" id="simpleAddBtn" style="width:100%">إضافة الاسم</button>
+</div>
+<div class="simple-form" id="simpleReceiptForm">
+<select id="simpleRcFam"></select>
+<input type="number" id="simpleRcAmount" min="0" step="1" inputmode="numeric" placeholder="المبلغ المسدد (ريال)">
+<input type="file" id="simpleRcFile" accept="image/*,.pdf">
+<button class="btn gold" type="button" id="simpleRcBtn" style="width:100%">تسجيل الإيصال</button>
+</div>
+<input type="search" class="simple-search" id="simpleQ" placeholder="ابحث عن اسم…">
+<p class="small" id="simpleShown" style="margin:0 2px 6px"></p>
+<div class="names-list" id="namesList"></div>
+</section>
+<section class="stats" id="dashboard" data-tab="more">
 <div class="stat"><b id="stFams">0</b><span>أسرة من القراوعة</span></div>
 <div class="stat"><b id="stPeople">0</b><span>مشارك من القراوعة</span></div>
 <div class="stat"><b>800</b><span>ريال على كل شخص</span></div>
@@ -104,20 +153,20 @@ footer{display:none}
 <div class="stat"><b id="stRemain">0</b><span>المتبقي (ريال)</span></div>
 <div class="stat"><b id="stPct">0٪</b><span>نسبة الإنجاز</span></div>
 </section>
-<section class="card" data-tab="home">
+<section class="card" data-tab="more">
 <h2>تقدم عشيرة القراوعة</h2>
 <div class="progress"><i id="bar"></i></div>
 <p id="progressText" style="margin:4px 0;font-weight:700"></p>
 <p class="note">إجمالي مبلغ الحملة <b>20 مليون ريال</b> بمشاركة قبائل أخرى، وليس على عشيرة القراوعة وحدها. نصيب القراوعة المصنّفين صراحة في الملف هو <b id="goalNote">—</b> ريال (عدد مشاركي القراوعة × 800 ريال). حُذفت أسر المريحم والهبادين المصنفة صراحة لأن لهم لجاناً أخرى، وبقيت الأسر غير المصنفة في قسم «بانتظار التصنيف» ولا تُحسب في هدف القراوعة حتى تصنّفها اللجنة أو تحذفها. الحصر الحالي قابل للتحديث: أي اسم يُضاف أو يُستبعد ينعكس فوراً على العدادات والمستحقات.</p>
 </section>
-<section class="card" id="categories" data-tab="home">
+<section class="card" id="categories" data-tab="more">
 <h2>تصنيف الأسر حسب الانتماء</h2>
 <p class="note">التصنيف الآلي يعتمد فقط على ذكر الانتماء صراحة في اسم الأسرة أو ممثلها أو أسماء أفرادها (قراوعة/قروعي). أسر المريحم والهبادين المصنفة صراحة حُذفت نهائياً لأن لهم لجاناً أخرى. ما لم يُذكر انتماؤه يبقى «بانتظار التصنيف» منفصلاً خارج عدادات القراوعة، ويمكن للجنة تصنيفه قراوعة يدوياً من بطاقته أو حذفه.</p>
 <div class="catgrid" id="catStats"></div>
 <p class="warnbox" id="unknownWarn" style="display:none"></p>
 <p class="small" id="fileTotal"></p>
 </section>
-<section class="card" id="transfer" data-tab="home">
+<section class="card" id="transfer" data-tab="more">
 <h2>بيانات التحويل</h2>
 <p style="margin:2px 0">إمارة منطقة حائل — تبرعات دية عبدالإله رحمه الله — مصرف الراجحي</p>
 <div class="bank"><span>رقم الحساب:</span><span class="num">118000010006080954930</span><button class="btn gold" type="button" onclick="copyText('118000010006080954930','تم نسخ رقم الحساب')">نسخ</button></div>
@@ -131,7 +180,7 @@ footer{display:none}
 <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/966555239658">إرسال إيصال 0555239658</a>
 </div>
 </section>
-<section class="card" id="committee" data-tab="committee">
+<section class="card" id="committee" data-tab="more">
 <h2>لجنة عشيرة القراوعة</h2>
 <div class="committee"><div>تركي صالح الهولة</div><div>راضي عودة حضيري</div><div>عياش الأسمر العياش</div></div>
 <div class="btnrow" style="margin-top:16px">
@@ -140,7 +189,7 @@ footer{display:none}
 <button class="btn light" type="button" onclick="printAll()">طباعة</button>
 </div>
 </section>
-<section class="card" id="manage" data-tab="families">
+<section class="card" id="manage" data-tab="more">
 <h2>إدارة الأسماء والاستيراد التلقائي</h2>
 <p class="note">الأسماء الحالية هي مرجع التطبيق وتُحفظ في هذا الجهاز. عند وصول أسماء جديدة أضفها يدوياً أو استوردها من إكسل أو PDF أو صورة، وستظهر معاينة قبل الاعتماد، ويُمنع تكرار الاسم داخل الأسرة نفسها. ومن لن يشارك يُستبعد من بطاقة أسرته ويمكن إعادته من قائمة المستبعدين.</p>
 <h3>إضافة اسم يدوياً</h3>
@@ -181,7 +230,7 @@ footer{display:none}
 <h3>المستبعدون (لن يشاركوا)</h3>
 <div id="excludedList"></div>
 </section>
-<section class="card" id="families" data-tab="families">
+<section class="card" id="families" data-tab="more">
 <h2>الأسر والمشاركون والمبالغ</h2>
 <p class="small">المبلغ المستحق على كل أسرة = عدد أفرادها الحالي × 800 ريال. من داخل كل أسرة: عدّل أي اسم أو استبعده، وسجّل المبلغ المدفوع.</p>
 <div class="toolbar">
@@ -192,7 +241,7 @@ footer{display:none}
 <p class="small" id="shown"></p>
 <div id="fams"></div>
 </section>
-<section class="card" id="group" data-tab="committee">
+<section class="card" id="group" data-tab="more">
 <h2>جروب اللجنة الخاص</h2>
 <p class="note"><b>بصراحة:</b> السحب التلقائي المباشر من جروب واتساب غير متاح لأي تطبيق خارجي دون ربط رسمي من واتساب، ولا يمكن قراءة رسائل الجروب أو ملفاته تلقائياً. المتاح عملياً هنا: حفظ رابط الجروب وفتحه، ثم استيراد ما يصلك منه — ملفات أو صور أو نصوص منسوخة من الجروب — وسيعالجها التطبيق مع <b>منع تكرار</b> الأسماء والإيصالات ببصمة لكل عنصر، والتنبيه بالمكرر دون إضافته.</p>
 <div class="grid2">
@@ -214,7 +263,7 @@ footer{display:none}
 <button class="btn light" type="button" id="grpTextBtn">معاينة أسماء النص المنسوخ</button>
 <p class="small">بصمة منع التكرار: الاسم = الاسم المطبّع + الأسرة. الإيصال = اسم الملف + الحجم + تاريخ الملف + بصمة محتوى (SHA-256 عند توفرها). المكرر يُنبَّه عنه ولا يُضاف مرة أخرى.</p>
 </section>
-<section class="card" id="cloud" data-tab="settings">
+<section class="card" id="cloud" data-tab="more">
 <h2>الربط السحابي — Supabase (اختياري)</h2>
 <p class="note">التطبيق يعمل محلياً بالكامل دون ربط. عند إدخال بيانات مشروع Supabase تُحفظ في هذا الجهاز فقط، ويمكن مزامنة الأسماء والتصنيفات والمدفوعات والإيصالات بين أجهزة اللجنة. لا توجد أي مفاتيح حقيقية داخل التطبيق.</p>
 <div class="grid2">
@@ -248,7 +297,7 @@ create policy "anon update" on public.campaign_state for update to anon using (t
 <li>تنبيه أمني: مفتاح anon عام بطبيعته، والسياسات أعلاه تسمح لمن يعرف الرابط والمفتاح بالقراءة والكتابة؛ لا تنشرهما خارج اللجنة، ويمكن لاحقاً تشديد الصلاحيات بحسابات أعضاء.</li>
 </ol>
 </section>
-<section class="card" id="receipts" data-tab="receipts">
+<section class="card" id="receipts" data-tab="more">
 <h2>إرفاق الإيصالات</h2>
 <p class="note">اختر الأسرة وأرفق صورة أو ملف الإيصال لتسجيله هنا في جهازك، ثم أرسل الإيصال رسمياً عبر واتساب الأرقام المعلنة أعلاه.</p>
 <div class="field"><label for="rcFam">الأسرة</label><select id="rcFam"></select></div>
@@ -260,11 +309,8 @@ create policy "anon update" on public.campaign_state for update to anon using (t
 </main>
 <footer>حملة دية حامد مفلح العواجي العنزي — مشروع عشيرة القراوعة<br>جزى الله كل من ساهم وشارك خير الجزاء</footer>
 <nav class="tabbar" aria-label="أقسام التطبيق">
-<button type="button" data-goto="home" class="active"><span class="ic">⌂</span>الرئيسية</button>
-<button type="button" data-goto="families"><span class="ic">☰</span>الأسر</button>
-<button type="button" data-goto="receipts"><span class="ic">▣</span>الإيصالات</button>
-<button type="button" data-goto="committee"><span class="ic">⚑</span>اللجنة</button>
-<button type="button" data-goto="settings"><span class="ic">⚙</span>الإعدادات</button>
+<button type="button" data-goto="home" class="active">الرئيسية</button>
+<button type="button" data-goto="more">المزيد</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -429,7 +475,40 @@ function renderReceipts(){
       +'<button class="btn light small" type="button" onclick="delReceipt('+i+')">حذف</button></div>';
   }).join('');
 }
-function renderAll(){persist();renderStats();renderSelectors();renderFams();renderExcluded();renderReceipts();if(window.scheduleCloudSync)scheduleCloudSync()}
+
+function renderNamesList(){
+  var q=norm(document.getElementById('simpleQ').value);
+  var rows=[];
+  families.forEach(function(f){
+    var st=statusOf(f);
+    f.members.forEach(function(m){
+      if(q&&norm(m+' '+f.family).indexOf(q)===-1)return;
+      rows.push({name:m,family:f.family,st:st,cat:detectCategory(f)});
+    });
+  });
+  rows.sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),'ar')});
+  document.getElementById('namesList').innerHTML=rows.map(function(r,i){
+    var lbl=r.st==='done'?'مسدد ✓':(r.st==='part'?'سداد جزئي':'لم يسدد');
+    return '<div class="name-row"><span class="name-no">'+(i+1)+'</span><span class="name-main"><b>'+esc(r.name)+'</b><span>'+esc(r.family)+(r.cat==='unknown'?' — بانتظار التصنيف':'')+' — '+fmt(PER)+' ريال</span></span><span class="name-status '+(r.st==='done'?'done':(r.st==='part'?'part':''))+'">'+lbl+'</span></div>';
+  }).join('')||'<p class="note" style="margin:10px">لا توجد أسماء مطابقة.</p>';
+  document.getElementById('simpleShown').textContent='الأسماء: '+fmt(rows.length)+' — مرتبة أبجدياً ومرقمة تسلسلياً';
+}
+function renderSimple(){
+  var t=totals();
+  document.getElementById('spPeople').textContent=fmt(t.people);
+  document.getElementById('spGoal').textContent=fmt(t.goal);
+  document.getElementById('spPaid').textContent=fmt(t.paid);
+  document.getElementById('spRemain').textContent=fmt(t.remain);
+  var sf=document.getElementById('simpleFam'),cur=sf.value;
+  sf.innerHTML=families.map(function(f){return '<option value="'+f.seq+'">'+esc(f.family)+'</option>'}).join('')+'<option value="__new">+ أسرة جديدة…</option>';
+  if(cur)sf.value=cur;
+  var rf=document.getElementById('simpleRcFam'),rcur=rf.value;
+  rf.innerHTML=families.map(function(f){return '<option value="'+f.seq+'">'+esc(f.family)+'</option>'}).join('');
+  if(rcur)rf.value=rcur;
+  document.getElementById('simpleFamNew').style.display=sf.value==='__new'?'block':'none';
+  renderNamesList();
+}
+function renderAll(){persist();renderStats();renderSelectors();renderFams();renderExcluded();renderReceipts();renderSimple();if(window.scheduleCloudSync)scheduleCloudSync()}
 function famBySeq(seq){return families.filter(function(f){return f.seq===seq})[0]}
 function nextSeq(){var m=0;families.forEach(function(f){if(f.seq>m)m=f.seq});return m+1}
 function findOrCreateFamily(name,rep){
@@ -513,6 +592,51 @@ document.getElementById('rcAdd').addEventListener('click',function(){
   }
   document.getElementById('rcFiles').value='';document.getElementById('rcNote').value='';
   renderAll();toast('سُجّل '+fmt(addedR)+' إيصال'+(dupR?' — وتجاوزنا '+fmt(dupR)+' مكرراً':'')+' — أرسله رسمياً عبر واتساب');
+});
+
+document.getElementById('simpleQ').addEventListener('input',renderNamesList);
+document.getElementById('showAddName').addEventListener('click',function(){
+  document.getElementById('simpleReceiptForm').classList.remove('show');
+  document.getElementById('simpleNameForm').classList.toggle('show');
+  document.getElementById('simpleName').focus();
+});
+document.getElementById('showAddReceipt').addEventListener('click',function(){
+  document.getElementById('simpleNameForm').classList.remove('show');
+  document.getElementById('simpleReceiptForm').classList.toggle('show');
+});
+document.getElementById('simpleFam').addEventListener('change',function(){
+  document.getElementById('simpleFamNew').style.display=this.value==='__new'?'block':'none';
+});
+document.getElementById('simpleAddBtn').addEventListener('click',function(){
+  var name=document.getElementById('simpleName').value.trim();
+  if(!name){toast('اكتب اسم المشارك أولاً');return}
+  var sel=document.getElementById('simpleFam').value,fam;
+  if(sel==='__new'){
+    var fn=document.getElementById('simpleFamNew').value.trim();
+    if(!fn){toast('اكتب اسم الأسرة الجديدة');return}
+    fam=findOrCreateFamily(fn,'');
+  }else fam=famBySeq(Number(sel));
+  if(addNameToFamily(fam,name)){
+    document.getElementById('simpleName').value='';
+    document.getElementById('simpleQ').value='';
+    renderAll();toast('أُضيف «'+name+'» إلى القائمة');
+  }else toast('الاسم موجود أصلاً في هذه الأسرة');
+});
+document.getElementById('simpleRcBtn').addEventListener('click',function(){
+  var seq=Number(document.getElementById('simpleRcFam').value);
+  var fam=famBySeq(seq);if(!fam){toast('اختر الأسرة أولاً');return}
+  var amount=Number(document.getElementById('simpleRcAmount').value||0);
+  var file=document.getElementById('simpleRcFile').files[0];
+  if(amount<=0&&!file){toast('اكتب المبلغ أو أرفق صورة الإيصال');return}
+  if(file){
+    var fp=receiptFingerprint(file);
+    if(receiptExists(fp,file)){toast('هذا الإيصال مسجل من قبل — لم يُضف مرة أخرى');return}
+    receipts.unshift({name:file.name,size:file.size,family:fam.family,seq:seq,amount:amount,note:'',date:new Date().toLocaleDateString('ar-SA-u-ca-gregory'),fingerprint:fp,source:'بسيط'});
+  }
+  if(amount>0)paid[seq]=Number(paid[seq]||0)+amount;
+  document.getElementById('simpleRcAmount').value='';
+  document.getElementById('simpleRcFile').value='';
+  renderAll();toast('سُجّل الإيصال وتحدثت حالة السداد والعدادات');
 });
 /* ===== الاستيراد والمعاينة ===== */
 function cleanLine(s){
@@ -948,7 +1072,7 @@ renderAll();
 <script>
 (function(){
   var main=document.querySelector('.wrap');
-  var tabs=['home','families','receipts','committee','settings'];
+  var tabs=['home','more'];
   var panels={};
   tabs.forEach(function(t){var d=document.createElement('div');d.className='panel'+(t==='home'?' active':'');d.id='panel-'+t;main.appendChild(d);panels[t]=d;});
   Array.prototype.slice.call(main.querySelectorAll('[data-tab]')).forEach(function(el){panels[el.getAttribute('data-tab')].appendChild(el);});

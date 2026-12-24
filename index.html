@@ -513,8 +513,8 @@
     }
 
     .p-desc {
-      font-size: 0.8rem;
-      color: var(--muted);
+      font-size: 0.82rem;
+      color: #475569;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -589,12 +589,13 @@
     }
 
     .btn-ico {
-      width: 26px;
-      height: 26px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: #f8faf9;
-      color: var(--muted);
+      color: #334155;
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -604,6 +605,27 @@
     .btn-ico:hover {
       color: var(--text);
       background: #eef3f0;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      color: #475569;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .empty-state button {
+      margin-top: 10px;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .credits-margin {
@@ -2634,9 +2656,9 @@
 
     <!-- End-of-Day Closure Alert -->
     <div class="closure-alert" id="closureAlert">
-      <span id="closureAlertText">⏰ تنبيه نهاية الدوام: لم يُسجَّل إنجاز «الاغلاق المدرسي» لليوم بعد.</span>
+      <span id="closureAlertText">⏰ تنبيه نهاية الدوام: لم يُسجَّل إنجاز «الإغلاق المدرسي» لليوم بعد.</span>
       <div class="closure-alert-actions">
-        <a class="btn-alert" href="https://edugate.moe.gov.sa/" target="_blank" rel="noopener" onclick="onVisit('closure')">فتح الاغلاق المدرسي ↗</a>
+        <a class="btn-alert" href="https://edugate.moe.gov.sa/" target="_blank" rel="noopener noreferrer" onclick="onVisit('closure')">فتح الإغلاق المدرسي ↗</a>
         <button type="button" class="btn-alert-sub" onclick="onToggle('closure')">تسجيل الإنجاز ✓</button>
         <button type="button" class="btn-alert-sub" onclick="previewClosureChime()" title="إعادة تشغيل نغمة التنبيه">🔊 صوت</button>
         <button type="button" class="btn-alert-sub" onclick="dismissClosureAlert()">إخفاء</button>
@@ -2801,7 +2823,7 @@
       </div>
 
       <div class="field" style="background:#f7faf8;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;">
-        <label>موعد تنبيه «الاغلاق المدرسي» اليومي (أيام الدراسة الأحد - الخميس)</label>
+        <label>موعد تنبيه «الإغلاق المدرسي» اليومي (أيام الدراسة الأحد - الخميس)</label>
         <div style="display:flex;gap:8px;align-items:center;margin-top:5px;flex-wrap:wrap;">
           <input type="time" id="reminderTimeInput" style="max-width:140px;" />
           <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:700;">
@@ -2915,16 +2937,16 @@
 
     const DEFAULT_PLATFORMS = [
       { id: "noor", name: "نظام نور", url: "https://noor.moe.gov.sa/Noor/Login.aspx?ref=noor", desc: "النظام المركزي للطلاب والانضباط", icon: "grad", pinned: true, visits: 0, completions: 0, doneToday: false },
-      { id: "closure", name: "الاغلاق المدرسي", url: "https://edugate.moe.gov.sa/", desc: "إجراءات الإغلاق اليومي للمدرسة", icon: "shield", pinned: true, visits: 0, completions: 0, doneToday: false },
+      { id: "closure", name: "الإغلاق المدرسي", url: "https://edugate.moe.gov.sa/", desc: "إجراءات الإغلاق اليومي للمدرسة", icon: "shield", pinned: true, visits: 0, completions: 0, doneToday: false },
       { id: "madrasati", name: "منصة مدرستي", url: "https://schools.madrasati.sa/Auth", desc: "متابعة العملية التعليمية والجدول", icon: "screen", pinned: true, visits: 0, completions: 0, doneToday: false },
       { id: "hather", name: "حضوري", url: "https://hather-ui.moe.gov.sa/landing", desc: "نظام الحضور والانصراف الذكي", icon: "clock", pinned: true, visits: 0, completions: 0, doneToday: false },
       { id: "faris", name: "فارس", url: "https://sshr.moe.gov.sa/OA_HTML/AppsLocalLogin.jsp", desc: "الخدمة الذاتية للموارد البشرية", icon: "briefcase", pinned: true, visits: 0, completions: 0, doneToday: false },
-      { id: "edara", name: "الادارة المدرسية", url: "https://edara-hail.com/login.asp", desc: "بوابة الإدارة المدرسية والعمليات", icon: "building", visits: 0, completions: 0, doneToday: false },
-      { id: "support", name: "الدعم الموحد", url: "https://iam.moe.gov.sa/mga/sps/authsvc?TransactionId=9274f20f-fe92-49c2-b083-bf6de9eede06", desc: "الهوية والدعم الفني الموحد", icon: "key", visits: 0, completions: 0, doneToday: false },
+      { id: "edara", name: "الإدارة المدرسية", url: "https://edara-hail.com/login.asp", desc: "بوابة الإدارة المدرسية والعمليات", icon: "building", visits: 0, completions: 0, doneToday: false },
+      { id: "support", name: "الدعم الموحد", url: "https://usc.moe.gov.sa/", desc: "الهوية والدعم الفني الموحد", icon: "key", visits: 0, completions: 0, doneToday: false },
       { id: "fhm", name: "الفهم القرائي", url: "https://fhm.hailgt.com/auth", desc: "قياس ومتابعة الفهم القرائي", icon: "book", pinned: false, visits: 0, completions: 0, doneToday: false },
       { id: "partnership", name: "الشراكة المجتمعية المدرسية", url: "https://script.google.com/macros/s/AKfycbxzETSBukqv32ak-NHaaEs1JTejfQXZ4IzKc4gBtn7rLYcxyDQO3uJjq-isN2KV9DFK/exec", desc: "توثيق مبادرات وبرامج الشراكة", icon: "handshake", visits: 0, completions: 0, doneToday: false },
       { id: "central_exam", name: "منصة الاختبار المركزي", url: "https://script.google.com/macros/s/AKfycbw_SOTElUJ7r8oAnMapR4Eth4UrXfYrUt690w3mMeEvSf1U53Xe0gdSuVmydZDSByMl-A/exec", desc: "تحسين نواتج التعلم والاختبارات", icon: "chart", visits: 0, completions: 0, doneToday: false },
-      { id: "abaad", name: "منصة ابعاد", url: "https://moe.futurex.sa", desc: "الدورات الإلزامية", icon: "layers", visits: 0, completions: 0, doneToday: false },
+      { id: "abaad", name: "منصة أبعاد", url: "https://moe.futurex.sa", desc: "الدورات الإلزامية", icon: "layers", visits: 0, completions: 0, doneToday: false },
       { id: "numo", name: "منصة نمو", url: "https://learn-growth.futurex.sa/login/index.php?id=1&code=growth", desc: "التطوير المهني والنمو التعليمي", icon: "sprout", visits: 0, completions: 0, doneToday: false },
       { id: "tamayuz_digital", name: "منصة تميز الرقمية", url: "https://se.etec.gov.sa/Identity/Login", desc: "منصة التقويم والأداء المدرسي", icon: "tamayuz", visits: 0, completions: 0, doneToday: false },
       { id: "stage_managers_group", name: "قروب مدراء المرحلة", url: "https://chat.whatsapp.com/", desc: "تواصل ومتابعة مدراء المرحلة عبر واتساب", icon: "handshake", isWhatsAppGroup: true, visits: 0, completions: 0, doneToday: false },
@@ -2939,8 +2961,16 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.platforms) && parsed.platforms.length) {
+            parsed.platforms.forEach(pl => {
+              if (pl.id === "support" && pl.url && pl.url.includes("TransactionId=")) pl.url = "https://usc.moe.gov.sa/";
+              if (pl.name === "الاغلاق المدرسي") pl.name = "الإغلاق المدرسي";
+              if (pl.name === "الادارة المدرسية") pl.name = "الإدارة المدرسية";
+              if (pl.name === "منصة ابعاد") pl.name = "منصة أبعاد";
+            });
+            alertDismissedDate = parsed.alertDismissedDate || "";
             return {
               platforms: parsed.platforms,
+              alertDismissedDate: parsed.alertDismissedDate || "",
               logs: parsed.logs || [],
               archive: parsed.archive || [],
               reminderEnabled: parsed.reminderEnabled !== undefined ? parsed.reminderEnabled : true,
@@ -2951,6 +2981,7 @@
         }
       } catch (e) {}
       return {
+        alertDismissedDate: "",
         platforms: JSON.parse(JSON.stringify(DEFAULT_PLATFORMS)),
         logs: [],
         archive: [],
@@ -2975,9 +3006,9 @@
     }
 
     function logAction(platform, action) {
-      const ts = new Date().toLocaleString("ar-SA-u-ca-gregory", {
-        month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
-      });
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const ts = `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       state.logs.unshift({ ts, platform, action });
       if (state.logs.length > 200) state.logs.length = 200;
       saveState();
@@ -3064,7 +3095,7 @@
         const doneCount = state.platforms.filter(p => p.doneToday).length;
         const total = state.platforms.length;
         document.getElementById("closureAlertText").textContent =
-          `⏰ تنبيه نهاية الدوام (${state.reminderTime}): لم يُسجَّل إنجاز «الاغلاق المدرسي» بعد — الإنجاز الكلي اليوم ${doneCount}/${total}.`;
+          `⏰ تنبيه نهاية الدوام (${state.reminderTime}): لم يُسجَّل إنجاز «الإغلاق المدرسي» بعد — الإنجاز الكلي اليوم ${doneCount}/${total}.`;
         banner.classList.add("show");
         const chimeStamp = `${todayKey}_${state.reminderTime}`;
         if (state.reminderSound !== false && (wasHidden || lastChimeKey !== chimeStamp)) {
@@ -3078,7 +3109,14 @@
 
     function dismissClosureAlert() {
       alertDismissedDate = new Date().toISOString().slice(0, 10);
+      state.alertDismissedDate = alertDismissedDate;
+      saveState();
       document.getElementById("closureAlert").classList.remove("show");
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      setFilter("all");
     }
 
     function setFilter(f) {
@@ -3122,6 +3160,11 @@
         if (!q) return true;
         return (p.name || "").toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q);
       });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">لا توجد نتائج مطابقة${q ? ` لبحث «${esc(q)}»` : ""}.<br><button type="button" onclick="clearSearch()">مسح البحث وعرض الكل</button></div>`;
+        return;
+      }
 
       list.forEach(p => {
         const isClosureCard = (p.id === "closure" || (p.name && p.name.includes("الاغلاق")));
@@ -3171,7 +3214,7 @@
             ${
               isWaCard
                 ? `<button type="button" class="btn-go wa-btn ${hasCustomWa ? "" : "needs-link"}" title="${hasCustomWa ? esc(p.url) : "فتح واتساب أو تخصيص رابط القروب"}" onclick="onWhatsAppGroupGo('${p.id}')">${hasCustomWa ? "دخول القروب ↗" : "واتساب القروب ↗"}</button>${!hasCustomWa ? `<button type="button" class="btn-wa-setlink" title="تخصيص رابط القروب" onclick="openEditModal('${p.id}')">رابط</button>` : ""}`
-                : `<a class="btn-go" href="${esc(p.url)}" target="_blank" rel="noopener" onclick="onVisit('${p.id}')">دخول المنصة ↗</a>`
+                : `<a class="btn-go" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" onclick="onVisit('${p.id}')">دخول المنصة ↗</a>`
             }
             <button class="btn-done ${p.doneToday ? "active" : ""}" title="${p.doneToday ? "تم الإنجاز اليوم — اضغط للتراجع" : "تسجيل إنجاز اليوم"}" onclick="onToggle('${p.id}')"><span class="done-sq-ico" aria-hidden="true">${p.doneToday ? "✓" : ""}</span><span>${p.doneToday ? "منجز" : "إنجاز"}</span></button>
             ${noteActionBtn}
@@ -3202,6 +3245,11 @@
     function onWhatsAppGroupGo(id) {
       const p = state.platforms.find(x => x.id === id);
       if (!p) return;
+      if (!isCustomWhatsAppLink(p.url)) {
+        toast("أضف رابط دعوة القروب أولاً ليفتح مباشرة");
+        openEditModal(id);
+        return;
+      }
       const targetUrl = normalizeWhatsAppUrl(p.url);
       p.url = targetUrl;
       onVisit(id);
@@ -3395,7 +3443,7 @@
     function openDrawer(id) {
       if (id === "logModal") {
         document.getElementById("logBody").innerHTML = state.logs.length
-          ? state.logs.slice(0, 40).map(r => `<tr><td>${esc(r.ts)}</td><td><strong>${esc(r.platform)}</strong></td><td>${esc(r.action)}</td></tr>`).join("")
+          ? state.logs.slice(0, 40).map(r => `<tr><td dir="ltr" style="text-align:right;unicode-bidi:isolate;">${esc(r.ts)}</td><td><strong>${esc(r.platform)}</strong></td><td>${esc(r.action)}</td></tr>`).join("")
           : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">لا توجد سجلات بعد.</td></tr>`;
 
         document.getElementById("archiveBody").innerHTML = state.archive.length
@@ -3414,6 +3462,7 @@
       state.reminderEnabled = document.getElementById("reminderEnabledInput").checked;
       state.reminderSound = document.getElementById("reminderSoundInput").checked;
       alertDismissedDate = "";
+      state.alertDismissedDate = "";
       lastChimeKey = "";
       saveState();
       renderGrid();

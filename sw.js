@@ -1,4 +1,4 @@
-const CACHE_NAME = 'director-platforms-shamli-v45';
+const CACHE_NAME = 'director-platforms-shamli-v46';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

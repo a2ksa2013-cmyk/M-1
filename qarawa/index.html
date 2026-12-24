@@ -152,6 +152,23 @@ body{background:#f7f3ea;color:#17302b}
 .tabbar button.active{background:none;color:#0b3d2e;border-top-color:#0b6e5d}
 .simple-counters div,.names-list,.card,.stat{border-color:#eee5d2}
 .committee a{color:#0b6e5d;text-decoration:none;font-weight:900}
+/* لوحة اللجنة والتصدير المصرح */
+.board-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
+.board-grid .stat b{font-size:16px}
+.board-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.board-list{background:#f7faf8;border:1px solid #e3efe9;border-radius:13px;padding:10px 12px;max-height:280px;overflow:auto}
+.board-list h3{margin-top:0}
+.board-list ul{list-style:none;margin:0;padding:0}
+.board-list li{padding:6px 0;border-bottom:1px solid #e7f0eb;font-size:14px}
+.board-list li:last-child{border-bottom:0}
+.lockbox{text-align:center;padding:18px 12px;background:#fff8e6;border:1.5px dashed #c9a24b;border-radius:15px}
+.lockbox .lockic{font-size:34px;display:block}
+.modal{display:none;position:fixed;inset:0;background:rgba(8,42,37,.62);z-index:120;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.modal-card h2{margin:4px 0;color:#0b3d2e}
+.modal-card input{width:100%;padding:13px;border:1.5px solid #bcd6cb;border-radius:12px;font-size:20px;text-align:center;letter-spacing:4px;font-family:inherit;margin:10px 0}
+@media(max-width:640px){.board-grid{grid-template-columns:repeat(2,1fr)}.board-cols{grid-template-columns:1fr}}
 @media(max-width:480px){.campaign h1{font-size:20px}.brand{font-size:18px}.svc{font-size:15.5px;padding:16px 6px 13px}}
 </style>
 </head>
@@ -183,6 +200,7 @@ body{background:#f7f3ea;color:#17302b}
 <button type="button" class="svc" onclick="document.getElementById('simpleQ').scrollIntoView({behavior:'smooth'});document.getElementById('simpleQ').focus()"><span class="ic">👥</span>كشف المساهمين</button>
 <button type="button" class="svc" onclick="var b=document.getElementById('statementBox');b.open=true;b.scrollIntoView({behavior:'smooth'})"><span class="ic">📜</span>البيانات الرسمية</button>
 <button type="button" class="svc" onclick="window.__goTab&&window.__goTab('more');setTimeout(function(){document.getElementById('committee').scrollIntoView({behavior:'smooth'})},60)"><span class="ic">📞</span>أعضاء اللجنة</button>
+<button type="button" class="svc" style="grid-column:1/-1" onclick="window.__goTab&&window.__goTab('more');setTimeout(function(){document.getElementById('committeeBoard').scrollIntoView({behavior:'smooth'})},60)"><span class="ic">🔐</span>لوحة اللجنة والتصدير المصرح</button>
 </div>
 <div class="sec-head" id="notices"><h2>آخر التنويهات والبيانات</h2><button type="button" onclick="var b=document.getElementById('statementBox');b.open=true;b.scrollIntoView({behavior:'smooth'})">عرض الكل</button></div>
 <div class="notice">
@@ -248,6 +266,57 @@ body{background:#f7f3ea;color:#17302b}
 <div class="progress"><i id="bar"></i></div>
 <p id="progressText" style="margin:4px 0;font-weight:700"></p>
 <p class="note">إجمالي مبلغ الحملة <b>20 مليون ريال</b> بمشاركة قبائل أخرى، وليس على عشيرة القراوعة وحدها. نصيب القراوعة المصنّفين صراحة في الملف هو <b id="goalNote">—</b> ريال (عدد مشاركي القراوعة × 800 ريال). حُذفت أسر المريحم والهبادين المصنفة صراحة لأن لهم لجاناً أخرى، وبقيت الأسر غير المصنفة في قسم «بانتظار التصنيف» ولا تُحسب في هدف القراوعة حتى تصنّفها اللجنة أو تحذفها. الحصر الحالي قابل للتحديث: أي اسم يُضاف أو يُستبعد ينعكس فوراً على العدادات والمستحقات.</p>
+</section>
+
+<section class="card" id="committeeBoard" data-tab="more">
+<h2>🔐 لوحة اللجنة</h2>
+<div class="lockbox" id="boardLocked">
+<span class="lockic">🔐</span>
+<p style="font-weight:900;margin:6px 0">هذه اللوحة والتصدير مصرحان للجنة فقط</p>
+<p class="small">أدخل رمز اللجنة لعرض الإحصائيات التفصيلية وتنزيل الكشوفات.</p>
+<button class="btn gold" type="button" id="boardUnlock">فتح لوحة اللجنة</button>
+</div>
+<div id="boardContent" style="display:none">
+<div class="board-grid">
+<div class="stat"><b id="bdPeople">0</b><span>مسجل (قراوعة)</span></div>
+<div class="stat"><b id="bdPaidPeople">0</b><span>معادل المسدد (فرد)</span></div>
+<div class="stat"><b id="bdRemainPeople">0</b><span>معادل المتبقي (فرد)</span></div>
+<div class="stat"><b id="bdPct">0٪</b><span>نسبة الإنجاز</span></div>
+<div class="stat"><b id="bdGoal">0</b><span>الهدف (ريال)</span></div>
+<div class="stat"><b id="bdPaid">0</b><span>المسدد (ريال)</span></div>
+<div class="stat"><b id="bdRemain">0</b><span>المتبقي (ريال)</span></div>
+<div class="stat"><b id="bdReceipts">0</b><span>إيصال مسجل</span></div>
+</div>
+<div class="progress"><i id="bdBar"></i></div>
+<p class="small" id="bdSummary" style="font-weight:700"></p>
+<div class="board-cols">
+<div class="board-list"><h3>الأسر المكتملة <span class="tag done" id="bdDoneCount">0</span></h3><ul id="bdDoneList"></ul></div>
+<div class="board-list"><h3>الأسر المتبقية <span class="tag due" id="bdLeftCount">0</span></h3><ul id="bdLeftList"></ul></div>
+</div>
+<div class="board-list" style="margin-top:10px;max-height:none"><h3>آخر الإيصالات المسجلة</h3><ul id="bdReceiptList"></ul></div>
+<h3>التصدير المصرح للجنة</h3>
+<p class="note">كل تنزيل يطلب رمز اللجنة في كل مرة، حتى لو كانت اللوحة مفتوحة. الكشف يشمل أسماء المساهمين وأسرهم وحالة سداد الأسرة ومبالغها.</p>
+<div class="field"><label for="exportScope">نطاق الكشف</label>
+<select id="exportScope">
+<option value="qarawa">القراوعة المصنّفون فقط</option>
+<option value="all">كل الملف (قراوعة + بانتظار التصنيف)</option>
+<option value="unknown">بانتظار التصنيف فقط</option>
+</select></div>
+<div class="btnrow">
+<button class="btn gold" type="button" id="expPdf">تنزيل كشف PDF</button>
+<button class="btn" type="button" id="expExcel">تنزيل كشف إكسل</button>
+<button class="btn light" type="button" id="expCsv">تنزيل كشف CSV</button>
+<button class="btn light" type="button" id="boardLock">قفل اللوحة</button>
+</div>
+<h3>إعدادات رمز اللجنة</h3>
+<div class="grid2">
+<div class="field"><label for="pinCurrent">الرمز الحالي</label><input type="password" id="pinCurrent" inputmode="numeric" autocomplete="off" placeholder="••••••"></div>
+<div class="field"><label for="pinNew">الرمز الجديد (4 أرقام فأكثر)</label><input type="password" id="pinNew" inputmode="numeric" autocomplete="off" placeholder="••••••"></div>
+<div class="field"><label for="pinConfirm">تأكيد الرمز الجديد</label><input type="password" id="pinConfirm" inputmode="numeric" autocomplete="off" placeholder="••••••"></div>
+</div>
+<button class="btn" type="button" id="pinChange">تغيير رمز اللجنة</button>
+<p class="warnbox" style="margin-top:10px">تنبيه: هذا الرمز حماية واجهة داخل هذا الجهاز/المتصفح فقط، وليس أمان خادم؛ فمن يصل إلى ملف التطبيق أو بيانات الجهاز قد يتجاوزه. لا تنشر الرمز خارج اللجنة، وغيّره عن الافتراضي، ولا تعتمد عليه وحده لحماية بيانات حساسة.</p>
+</div>
 </section>
 <section class="card" id="categories" data-tab="more">
 <h2>تصنيف الأسر حسب الانتماء</h2>
@@ -408,6 +477,19 @@ create policy "anon update" on public.campaign_state for update to anon using (t
 <button type="button" data-goto="more" data-target="receipts"><span class="ic">🧾</span>إيصالاتي</button>
 <button type="button" data-goto="more" data-target="committee"><span class="ic">📞</span>التواصل</button>
 </nav>
+<div class="modal" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+<div class="modal-card">
+<span style="font-size:34px">🔐</span>
+<h2 id="pinTitle">رمز اللجنة</h2>
+<p class="small" style="margin:0">هذا الإجراء مصرح للجنة فقط. أدخل رمز اللجنة للمتابعة.</p>
+<input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••••">
+<div class="btnrow" style="justify-content:center">
+<button class="btn gold" type="button" id="pinOk">تأكيد</button>
+<button class="btn light" type="button" id="pinCancel">إلغاء</button>
+</div>
+<p class="small">حماية واجهة في هذا الجهاز فقط، لا أمان خادم.</p>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -610,7 +692,7 @@ function renderSimple(){
   document.getElementById('simpleFamNew').style.display=sf.value==='__new'?'block':'none';
   renderNamesList();
 }
-function renderAll(){persist();renderStats();renderSelectors();renderFams();renderExcluded();renderReceipts();renderSimple();if(window.scheduleCloudSync)scheduleCloudSync()}
+function renderAll(){persist();renderStats();renderSelectors();renderFams();renderExcluded();renderReceipts();renderSimple();renderCommitteeBoard();if(window.scheduleCloudSync)scheduleCloudSync()}
 function famBySeq(seq){return families.filter(function(f){return f.seq===seq})[0]}
 function nextSeq(){var m=0;families.forEach(function(f){if(f.seq>m)m=f.seq});return m+1}
 function findOrCreateFamily(name,rep){
@@ -655,6 +737,7 @@ function savePaid(seq){var v=Number(document.getElementById('pay-'+seq).value||0
 function fullPaid(seq){var f=famBySeq(seq);paid[seq]=f.members.length*PER;renderAll();toast('تم تسجيل السداد الكامل')}
 function delReceipt(i){receipts.splice(i,1);renderAll();toast('تم حذف الإيصال')}
 function printAll(){
+  if(!window.__expOk){askCommittee(function(){window.__expOk=true;printAll();window.__expOk=false},true);return}
   var ds=document.querySelectorAll('details.fam');
   for(var i=0;i<ds.length;i++)ds[i].open=true;
   window.print();
@@ -903,6 +986,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
 }
 function exportJSON(){
+  if(!window.__expOk){askCommittee(function(){window.__expOk=true;exportJSON();window.__expOk=false},true);return}
   var data={app:'qarawaa-campaign',version:2,exportedAt:new Date().toISOString(),perPerson:PER,families:families,excluded:excluded,paid:paid,receipts:receipts};
   download('مرجع-القراوعة.json',JSON.stringify(data,null,2),'application/json;charset=utf-8');
   toast('تم تصدير النسخة المرجعية');
@@ -928,6 +1012,7 @@ document.getElementById('resetBtn').addEventListener('click',function(){
   families=clone(ORIGINAL_DATA);excluded=[];paid={};syncCounts();renderAll();toast('أُعيد الحصر الأصلي');
 });
 document.getElementById('dlExcel').addEventListener('click',function(){
+  if(!window.__expOk){askCommittee(function(){window.__expOk=true;document.getElementById('dlExcel').click();window.__expOk=false},true);return}
   var t=totals();
   if(typeof XLSX!=='undefined'){
     var wb=XLSX.utils.book_new();
@@ -957,6 +1042,147 @@ document.getElementById('dlExcel').addEventListener('click',function(){
     toast('حُمّل CSV لأن مكتبة إكسل لم تُحمّل');
   }
 });
+
+/* ===== لوحة اللجنة والتصدير المصرح ===== */
+var COMMITTEE_DEFAULT_PIN='800800';
+var _committeeUnlocked=false,_pinCallback=null;
+function pinHash(v){var h=5381,str='qarawaa-committee:'+String(v);for(var i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0}return 'h'+h.toString(36)}
+function committeePinHash(){try{return localStorage.getItem('qarawaa_committee_pin_hash_v1')||pinHash(COMMITTEE_DEFAULT_PIN)}catch(e){return pinHash(COMMITTEE_DEFAULT_PIN)}}
+function committeeUnlocked(){
+  if(_committeeUnlocked)return true;
+  try{if(sessionStorage.getItem('qarawaa_committee_unlocked')==='1'){_committeeUnlocked=true;return true}}catch(e){}
+  return false;
+}
+function setCommitteeUnlocked(v){
+  _committeeUnlocked=!!v;
+  try{if(v)sessionStorage.setItem('qarawaa_committee_unlocked','1');else sessionStorage.removeItem('qarawaa_committee_unlocked')}catch(e){}
+  renderCommitteeBoard();
+}
+function askCommittee(cb,force){
+  if(!force&&committeeUnlocked()){if(cb)cb();return}
+  _pinCallback=cb||null;
+  var m=document.getElementById('pinModal'),inp=document.getElementById('pinInput');
+  inp.value='';m.className='modal show';
+  setTimeout(function(){inp.focus()},60);
+}
+function closePinModal(){document.getElementById('pinModal').className='modal';_pinCallback=null}
+function submitPin(){
+  var v=document.getElementById('pinInput').value.trim();
+  if(pinHash(v)!==committeePinHash()){toast('رمز اللجنة غير صحيح');document.getElementById('pinInput').select();return}
+  var cb=_pinCallback;closePinModal();setCommitteeUnlocked(true);toast('تم فتح لوحة اللجنة');
+  if(cb)cb();
+}
+function boardFamilies(scope){
+  return families.filter(function(f){return scope==='all'||detectCategory(f)===scope});
+}
+function famAmounts(f){
+  var due=f.members.length*PER,p=Math.min(Number(paid[f.seq]||0),due);
+  return {due:due,paid:p,remain:due-p,st:statusOf(f)};
+}
+function statusLabel(st){return st==='done'?'مكتمل ✓':(st==='part'?'سداد جزئي':'لم يسدد')}
+function renderCommitteeBoard(){
+  var locked=document.getElementById('boardLocked'),content=document.getElementById('boardContent');
+  if(!locked||!content)return;
+  var open=committeeUnlocked();
+  locked.style.display=open?'none':'block';
+  content.style.display=open?'block':'none';
+  if(!open)return;
+  var t=totals(),ct=categoryTotals();
+  var pct=t.goal?Math.round(t.paid/t.goal*1000)/10:0;
+  document.getElementById('bdPeople').textContent=fmt(t.people);
+  document.getElementById('bdPaidPeople').textContent=fmt(Math.round(t.paid/PER*10)/10);
+  document.getElementById('bdRemainPeople').textContent=fmt(Math.round(t.remain/PER*10)/10);
+  document.getElementById('bdPct').textContent=pct+'٪';
+  document.getElementById('bdGoal').textContent=fmt(t.goal);
+  document.getElementById('bdPaid').textContent=fmt(t.paid);
+  document.getElementById('bdRemain').textContent=fmt(t.remain);
+  document.getElementById('bdReceipts').textContent=fmt(receipts.length);
+  document.getElementById('bdBar').style.width=Math.min(100,pct)+'%';
+  var qf=boardFamilies('qarawa');
+  var done=qf.filter(function(f){return statusOf(f)==='done'});
+  var part=qf.filter(function(f){return statusOf(f)==='part'});
+  var none=qf.filter(function(f){return statusOf(f)==='none'});
+  var left=part.concat(none);
+  document.getElementById('bdSummary').textContent='أسر القراوعة: '+fmt(t.fams)+' — مكتملة '+fmt(done.length)+'، جزئية '+fmt(part.length)+'، لم تسدد '+fmt(none.length)+'. بانتظار التصنيف خارج الهدف: '+fmt(ct.unknown.fams)+' أسرة ('+fmt(ct.unknown.people)+' مشاركاً، مستحقهم '+fmt(ct.unknown.goal)+' ريال). معادل المسدد/المتبقي بالأفراد محسوب من المبلغ ÷ 800 لأن السداد مسجل على مستوى الأسرة.';
+  document.getElementById('bdDoneCount').textContent=fmt(done.length);
+  document.getElementById('bdLeftCount').textContent=fmt(left.length);
+  document.getElementById('bdDoneList').innerHTML=done.length?done.map(function(f){var a=famAmounts(f);return '<li><b>'+esc(f.family)+'</b><br><span class="small">'+fmt(f.members.length)+' مشاركاً — سددت '+fmt(a.paid)+' ريال ✓</span></li>'}).join(''):'<li class="small">لا توجد أسر مكتملة السداد بعد.</li>';
+  document.getElementById('bdLeftList').innerHTML=left.length?left.map(function(f){var a=famAmounts(f);return '<li><b>'+esc(f.family)+'</b> <span class="tag '+(a.st==='part'?'part':'due')+'">'+statusLabel(a.st)+'</span><br><span class="small">'+fmt(f.members.length)+' مشاركاً — المستحق '+fmt(a.due)+'، المسدد '+fmt(a.paid)+'، المتبقي '+fmt(a.remain)+' ريال</span></li>'}).join(''):'<li class="small">لا توجد أسر متبقية — اكتمل سداد جميع أسر القراوعة ✓</li>';
+  var last=receipts.slice(0,8);
+  document.getElementById('bdReceiptList').innerHTML=last.length?last.map(function(r){return '<li><b>'+esc(r.family||'غير مذكورة')+'</b> — '+esc(r.name||'إيصال')+'<br><span class="small">'+esc(r.date||'')+(r.amount?' — '+fmt(r.amount)+' ريال':'')+(r.note?' — '+esc(r.note):'')+(r.source?' — '+esc(r.source):'')+'</span></li>'}).join(''):'<li class="small">لا توجد إيصالات مسجلة بعد في هذا الجهاز.</li>';
+}
+function exportRows(scope){
+  var rows=[],n=0;
+  boardFamilies(scope).forEach(function(f){
+    var a=famAmounts(f);
+    f.members.forEach(function(m){
+      n++;
+      rows.push([n,f.seq,f.family,f.rep||'',CATS[detectCategory(f)],m,PER,a.due,a.paid,a.remain,statusLabel(a.st)]);
+    });
+  });
+  return rows;
+}
+var EXPORT_HEAD=['م','تسلسل الأسرة','الأسرة','الممثل','الفئة','المساهم','مستحق الفرد (ريال)','مستحق الأسرة (ريال)','مسدد الأسرة (ريال)','متبقي الأسرة (ريال)','حالة الأسرة'];
+function exportScope(){var el=document.getElementById('exportScope');return el?el.value:'qarawa'}
+function scopeLabel(scope){return scope==='all'?'كل الملف':(scope==='unknown'?'بانتظار التصنيف':'القراوعة المصنّفون')}
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+function doExportCsv(){
+  var scope=exportScope(),rows=exportRows(scope);
+  var csv='\uFEFF'+EXPORT_HEAD.map(csvCell).join(',')+'\n'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\n');
+  download('كشف-مساهمي-القراوعة.csv',csv,'text/csv;charset=utf-8');
+  toast('تم تنزيل كشف CSV — '+fmt(rows.length)+' مساهماً');
+}
+function doExportExcel(){
+  var scope=exportScope(),rows=exportRows(scope),t=totals();
+  if(typeof XLSX==='undefined'){toast('مكتبة إكسل لم تُحمّل — نزلنا CSV بدلاً منها');doExportCsv();return}
+  var wb=XLSX.utils.book_new();
+  var summary=[['حملة سداد دية حامد مفلح العواجي العنزي — كشف لجنة عشيرة القراوعة'],['النطاق',scopeLabel(scope)],['تاريخ التصدير',new Date().toLocaleString('ar-SA-u-ca-gregory')],['مسجلو القراوعة',t.people],['الهدف (ريال)',t.goal],['المسدد (ريال)',t.paid],['المتبقي (ريال)',t.remain],['نسبة الإنجاز',t.goal?Math.round(t.paid/t.goal*1000)/10+'٪':'0٪'],[]];
+  summary.push(['تسلسل الأسرة','الأسرة','الممثل','الفئة','عدد المساهمين','المستحق (ريال)','المسدد (ريال)','المتبقي (ريال)','الحالة']);
+  boardFamilies(scope).forEach(function(f){var a=famAmounts(f);summary.push([f.seq,f.family,f.rep||'',CATS[detectCategory(f)],f.members.length,a.due,a.paid,a.remain,statusLabel(a.st)])});
+  var ws1=XLSX.utils.aoa_to_sheet(summary);ws1['!cols']=[{wch:14},{wch:42},{wch:28},{wch:16},{wch:15},{wch:15},{wch:15},{wch:15},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws1,'ملخص الأسر');
+  var ws2=XLSX.utils.aoa_to_sheet([EXPORT_HEAD].concat(rows));ws2['!cols']=[{wch:7},{wch:13},{wch:40},{wch:26},{wch:16},{wch:36},{wch:16},{wch:16},{wch:16},{wch:16},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws2,'المساهمون وحالاتهم');
+  XLSX.writeFile(wb,'كشف-مساهمي-القراوعة.xlsx');
+  toast('تم تنزيل كشف إكسل — '+fmt(rows.length)+' مساهماً');
+}
+function doExportPdf(){
+  var scope=exportScope(),rows=exportRows(scope),t=totals();
+  var pct=t.goal?Math.round(t.paid/t.goal*1000)/10:0;
+  var trs=rows.map(function(r){
+    return '<tr><td>'+r[0]+'</td><td>'+esc(r[5])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[4])+'</td><td>'+fmt(r[6])+'</td><td>'+fmt(r[8])+' / '+fmt(r[7])+'</td><td>'+fmt(r[9])+'</td><td>'+esc(r[10])+'</td></tr>';
+  }).join('');
+  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف مساهمي القراوعة</title>'
+    +'<style>body{font-family:Tahoma,Arial,sans-serif;color:#17302b;margin:24px}h1{color:#0b3d2e;text-align:center;font-size:22px;margin:0 0 4px}.sub{text-align:center;color:#5d7a72;margin:0 0 14px}.stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}.stats span{border:1px solid #bcd6cb;border-radius:10px;padding:6px 14px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:12.5px}th{background:#0b3d2e;color:#fff;padding:7px 6px}td{border-bottom:1px solid #d9e6e0;padding:5px 6px}tr{break-inside:avoid}thead{display:table-header-group}.foot{margin-top:16px;text-align:center;color:#5d7a72;font-size:12px}@media print{body{margin:10mm}}</style></head><body>'
+    +'<h1>كشف مساهمي عشيرة القراوعة</h1><p class="sub">حملة سداد دية حامد مفلح العواجي العنزي — النطاق: '+esc(scopeLabel(scope))+' — '+esc(new Date().toLocaleString('ar-SA-u-ca-gregory'))+'</p>'
+    +'<div class="stats"><span>المسجلون: '+fmt(t.people)+'</span><span>الهدف: '+fmt(t.goal)+' ريال</span><span>المسدد: '+fmt(t.paid)+' ريال</span><span>المتبقي: '+fmt(t.remain)+' ريال</span><span>الإنجاز: '+pct+'٪</span><span>صفوف الكشف: '+fmt(rows.length)+'</span></div>'
+    +'<table><thead><tr><th>م</th><th>المساهم</th><th>الأسرة</th><th>الفئة</th><th>مستحق الفرد</th><th>مسدد/مستحق الأسرة</th><th>متبقي الأسرة</th><th>الحالة</th></tr></thead><tbody>'+trs+'</tbody></table>'
+    +'<p class="foot">لجنة عشيرة القراوعة: تركي الهولا 0509295566 — راضي العودة 0504235650 — عياش الأسمر 0500324324</p>'
+    +'<script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script></body></html>';
+  var w=window.open('','_blank');
+  if(!w){toast('المتصفح منع نافذة الكشف — اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return}
+  w.document.open();w.document.write(html);w.document.close();
+  toast('فُتح كشف PDF — اختر «حفظ بصيغة PDF» في نافذة الطباعة');
+}
+document.getElementById('boardUnlock').addEventListener('click',function(){askCommittee(function(){document.getElementById('committeeBoard').scrollIntoView({behavior:'smooth'})})});
+document.getElementById('boardLock').addEventListener('click',function(){setCommitteeUnlocked(false);toast('قُفلت لوحة اللجنة')});
+document.getElementById('pinOk').addEventListener('click',submitPin);
+document.getElementById('pinCancel').addEventListener('click',closePinModal);
+document.getElementById('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitPin();if(e.key==='Escape')closePinModal()});
+document.getElementById('pinModal').addEventListener('click',function(e){if(e.target===this)closePinModal()});
+document.getElementById('expCsv').addEventListener('click',function(){askCommittee(doExportCsv,true)});
+document.getElementById('expExcel').addEventListener('click',function(){askCommittee(doExportExcel,true)});
+document.getElementById('expPdf').addEventListener('click',function(){askCommittee(doExportPdf,true)});
+document.getElementById('pinChange').addEventListener('click',function(){
+  var cur=document.getElementById('pinCurrent').value.trim(),nw=document.getElementById('pinNew').value.trim(),cf=document.getElementById('pinConfirm').value.trim();
+  if(pinHash(cur)!==committeePinHash()){toast('الرمز الحالي غير صحيح');return}
+  if(nw.length<4){toast('الرمز الجديد قصير — 4 خانات فأكثر');return}
+  if(nw!==cf){toast('تأكيد الرمز الجديد لا يطابقه');return}
+  try{localStorage.setItem('qarawaa_committee_pin_hash_v1',pinHash(nw))}catch(e){toast('تعذر حفظ الرمز في هذا الجهاز');return}
+  document.getElementById('pinCurrent').value='';document.getElementById('pinNew').value='';document.getElementById('pinConfirm').value='';
+  toast('تم تغيير رمز اللجنة في هذا الجهاز');
+});
+
 /* ===== جروب اللجنة ومنع التكرار ===== */
 function simpleHash(str){
   var h=5381;for(var i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0}

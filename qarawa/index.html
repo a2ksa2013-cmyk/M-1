@@ -20,43 +20,43 @@ body{margin:0;overflow:hidden;background:#efe9da;color:#17302b;font-family:"Sego
 button,input,textarea{font-family:inherit}
 .app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;background:#fdfbf6;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(60,45,10,.15)}
 /* الترويسة */
-header{flex:0 0 auto;padding:10px 18px 0}
+header{flex:0 0 auto;padding:8px 18px 0}
 .topbar{display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;font-size:clamp(18px,2.6vh,22px);font-weight:900;color:#0b3d2e}
-.logo{width:36px;height:36px;flex:0 0 36px;border:2px solid #b98a2e;color:#b98a2e;border-radius:8px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#fff}
+.logo{width:32px;height:32px;flex:0 0 32px;border:2px solid #b98a2e;color:#b98a2e;border-radius:8px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;background:#fff}
 .logo i{transform:rotate(-45deg);font-style:normal;font-size:16px}
 .bell{position:relative;background:none;border:0;cursor:pointer;padding:6px;color:#0b3d2e}
 .bell:after{content:"";position:absolute;top:4px;left:5px;width:8px;height:8px;border-radius:50%;background:#c99b3f;border:1.5px solid #fdfbf6}
 .bell.no-dot:after{display:none}
 .bell-badge{position:absolute;top:-2px;inset-inline-start:-2px;min-width:19px;height:19px;border-radius:999px;background:#c0392b;color:#fff;font-size:11.5px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fdfbf6;z-index:2}
-.strip{height:15px;margin:10px -18px 0;background-color:#f1e8d2;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px);border-top:1px solid #e3d3a8;border-bottom:1px solid #e3d3a8}
+.strip{height:11px;margin:7px -18px 0;background-color:#f1e8d2;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px);border-top:1px solid #e3d3a8;border-bottom:1px solid #e3d3a8}
 /* المحتوى: شاشة واحدة بلا تمرير */
-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:12px 18px 10px;gap:10px}
-.campaign{flex:1.25 1 0;min-height:0;background:#0b3d2e;background-image:linear-gradient(150deg,#0e4a37,#082e23);color:#fff;border:2px solid #c9a24b;border-radius:20px;padding:14px 18px;box-shadow:0 8px 22px rgba(11,61,46,.25);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:9px 16px 6px;gap:7px}
+.campaign{flex:0 1 auto;min-height:0;background:#0b3d2e;background-image:linear-gradient(150deg,#0e4a37,#082e23);color:#fff;border:2px solid #c9a24b;border-radius:20px;padding:11px 16px;box-shadow:0 8px 22px rgba(11,61,46,.25);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;flex-shrink:1}
 .campaign:before,.campaign:after{content:"◆";position:absolute;color:rgba(201,162,75,.30);font-size:64px;line-height:1;pointer-events:none}
 .campaign:before{top:-16px;left:-8px}
 .campaign:after{bottom:-24px;left:-8px}
-.camp-badge{align-self:flex-start;background:#c9a24b;color:#17302b;font-weight:900;font-size:13px;border-radius:999px;padding:2px 14px}
-.campaign h1{font-size:clamp(19px,3vh,24px);margin:8px 0 2px;line-height:1.4}
-.campaign .per{color:#e8dfc4;margin:0;font-size:clamp(13.5px,2vh,15.5px)}
-.camp-pct{font-weight:900;margin:12px 0 5px;font-size:15.5px}
+.camp-badge{align-self:flex-start;background:#c9a24b;color:#17302b;font-weight:900;font-size:12px;border-radius:999px;padding:2px 12px}
+.campaign h1{font-size:clamp(18px,2.7vh,22px);margin:6px 0 2px;line-height:1.35}
+.campaign .per{color:#e8dfc4;margin:0;font-size:clamp(13px,1.9vh,15px)}
+.camp-pct{font-weight:900;margin:8px 0 4px;font-size:15px}
 .camp-bar{height:9px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
 .camp-bar i{display:block;height:100%;width:0;background:#d9b45c;border-radius:999px;transition:width .8s ease}
-.camp-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 12px;color:#f2ead2;font-size:14.5px}
+.camp-meta{display:flex;flex-wrap:wrap;gap:3px 12px;margin:6px 0 9px;color:#f2ead2;font-size:13.5px}
 .camp-meta b{color:#fff}
-.camp-upload{align-self:flex-start;background:#d9b45c;color:#17302b;border:0;border-radius:13px;padding:11px 24px;font-size:16.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
+.camp-upload{align-self:flex-start;background:#d9b45c;color:#17302b;border:0;border-radius:13px;padding:9px 22px;font-size:15.5px;flex:0 0 auto;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
 .camp-upload:active{transform:scale(.97)}
 .sec-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between}
-.sec-head h2{font-size:clamp(16px,2.4vh,19px);margin:0}
+.sec-head h2{font-size:clamp(15.5px,2.2vh,18px);margin:0;line-height:1.3}
 .sec-head button{background:none;border:0;color:#0b6e5d;font-weight:800;font-size:14px;cursor:pointer;padding:2px}
-.services{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:11px}
-.svc{background:#fff;border:1px solid #eee5d2;border-radius:18px;text-align:center;font-size:clamp(15px,2.3vh,17.5px);font-weight:900;color:#17302b;cursor:pointer;box-shadow:0 4px 14px rgba(90,70,20,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:6px}
+.services{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.svc{background:#fff;border:1px solid #eee5d2;border-radius:18px;text-align:center;font-size:clamp(14.5px,2.1vh,17px);font-weight:900;color:#17302b;cursor:pointer;box-shadow:0 4px 14px rgba(90,70,20,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;min-height:0;min-width:0;overflow:hidden;line-height:1.3}
 .svc:active{transform:scale(.98)}
-.svc svg{width:clamp(26px,4vh,34px);height:clamp(26px,4vh,34px);stroke:#b98a2e;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.notice{flex:0 0 auto;background:#fff;border:1px solid #eee5d2;border-radius:18px;padding:12px 16px;box-shadow:0 4px 14px rgba(90,70,20,.08)}
-.notice h3{margin:0 0 3px;font-size:16px}
-.notice p{margin:0;color:#43584f;font-size:14px;line-height:1.6}
-.notice .row{display:flex;justify-content:space-between;align-items:center;margin-top:7px;color:#7a8a82;font-size:13px}
+.svc svg{width:clamp(24px,3.6vh,32px);height:clamp(24px,3.6vh,32px);flex:0 0 auto;stroke:#b98a2e;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notice{flex:0 1 auto;min-height:0;background:#fff;border:1px solid #eee5d2;border-radius:18px;padding:10px 14px;box-shadow:0 4px 14px rgba(90,70,20,.08)}
+.notice h3{margin:0 0 2px;font-size:15.5px}
+.notice p{margin:0;color:#43584f;font-size:13.5px;line-height:1.5}
+.notice .row{display:flex;justify-content:space-between;align-items:center;margin-top:5px;color:#7a8a82;font-size:13px}
 .approved{background:#e2f2e7;color:#177245;font-weight:900;border-radius:999px;padding:2px 13px}
 /* التنقل السفلي */
 nav{flex:0 0 auto;display:flex;background:#fff;border-top:1px solid #e8dfc9;box-shadow:0 -4px 16px rgba(90,70,20,.10);padding:2px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -96,7 +96,7 @@ nav button.active{color:#0b3d2e;border-top-color:#0b6e5d}
 .rc-row b{color:#0b3d2e}
 .rc-row span{color:#5d6f66;font-size:13px;display:block}
 .rc-amt{font-weight:900;color:#177245;white-space:nowrap}
-.svc-wrap{position:relative;display:flex}
+.svc-wrap{position:relative;display:flex;min-height:0;min-width:0}
 .svc-wrap .svc{flex:1;width:100%}
 .upload-ic{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:50%;border:1.5px solid #c9a24b;background:#fdf6e0;color:#0b3d2e;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(90,70,20,.18);z-index:2}
 .upload-ic:active{transform:scale(.94)}
@@ -110,8 +110,9 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid #d8cba6;bor
 .import-stats div{flex:1;background:#fff;border:1px solid #eee5d2;border-radius:13px;padding:8px 4px;text-align:center}
 .import-stats b{display:block;font-size:19px;color:#0b3d2e}
 .import-stats span{font-size:12px;color:#7a8a82;font-weight:700}
-.credit{flex:0 0 auto;text-align:center;color:#8a7a4d;font-size:12.5px;font-weight:800;padding:0 18px 6px;letter-spacing:.2px}
-.credit b{color:#0b3d2e}
+.credit{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;margin:0 16px 7px;padding:7px 14px;border-radius:999px;background:linear-gradient(90deg,#0b3d2e,#0e4a37);border:1.5px solid #c9a24b;color:#e8dfc4;font-size:13.5px;font-weight:800;box-shadow:0 4px 14px rgba(11,61,46,.25)}
+.credit .credit-ic{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#d9b45c;color:#0b3d2e;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 0 2px rgba(217,180,92,.45)}
+.credit b{color:#fff;font-weight:900}
 pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:11px;border-radius:11px;overflow:auto;font-size:11.5px;line-height:1.6}
 .switch-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #eee5d2;border-radius:14px;padding:12px 15px;margin:10px 0;font-weight:800;color:#0b3d2e}
 .switch-row input{width:22px;height:22px;accent-color:#0b6e5d}
@@ -122,13 +123,45 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
 .audit-row span{color:#7a8a82;display:block;font-size:12px}
 .fp{font-family:monospace;direction:ltr;unicode-bidi:embed;font-size:11px;color:#7a8a82;word-break:break-all}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#0b3d2e;color:#fff;padding:11px 24px;border-radius:999px;display:none;z-index:200;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.member-pick{display:flex;gap:8px}
+.member-pick button{flex:1;min-width:0;background:#fff;border:2px solid #e3d3a8;border-radius:16px;padding:10px 2px;cursor:pointer;font-weight:900;color:#43584f;font-size:13px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:5px}
+.member-pick button .avatar{width:42px;height:42px;border-radius:50%;background:#f1e8d2;color:#0b3d2e;display:flex;align-items:center;justify-content:center;font-size:19px;border:2px solid #c9a24b}
+.member-pick button.sel{border-color:#0b6e5d;background:#e9f4ee;color:#0b3d2e;box-shadow:0 4px 12px rgba(11,110,93,.18)}
+.member-pick button.sel .avatar{background:#0b3d2e;color:#d9b45c}
+body.viewer .committee-only{display:none!important}
+body:not(.viewer) .viewer-only{display:none!important}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stats-grid div{background:#fff;border:1px solid #eee5d2;border-radius:16px;padding:12px;text-align:center}
+.stats-grid b{display:block;font-size:24px;color:#0b3d2e}
+.stats-grid span{color:#7a8a82;font-weight:800;font-size:13px}
+@media(max-height:700px){
+  header{padding-top:6px}.strip{height:9px;margin-top:5px}
+  .brand{font-size:18px}.logo{width:28px;height:28px;flex-basis:28px}
+  main{padding:7px 14px 5px;gap:6px}
+  .campaign{padding:9px 14px}.campaign h1{font-size:18px;margin-top:4px}
+  .camp-pct{margin-top:6px}.camp-meta{margin-bottom:7px}
+  .camp-upload{padding:7px 18px;font-size:14.5px}
+  .services{gap:8px}.svc{font-size:14.5px;gap:3px}.svc svg{width:24px;height:24px}
+  .notice{padding:8px 12px}.notice p{font-size:13px}
+  .credit{margin:0 14px 5px;padding:5px 12px;font-size:12.5px}.credit .credit-ic{width:24px;height:24px;font-size:14px}
+  nav button{font-size:12px;padding:4px 2px 3px}nav button svg{width:20px;height:20px}
+}
 @media(max-height:640px){
   header{padding-top:6px}.strip{height:11px;margin-top:6px}
   main{padding:8px 14px 7px;gap:7px}
-  .campaign{padding:10px 15px}.camp-pct{margin-top:8px}.camp-meta{margin-bottom:8px}
-  .camp-upload{padding:8px 20px;font-size:15px}
-  .notice{padding:9px 14px}.notice p{font-size:13px}
-  .services{gap:8px}
+  .campaign{padding:8px 13px}.campaign h1{font-size:16.5px}.camp-badge{font-size:11px}
+  .camp-pct{margin-top:5px;font-size:13.5px}.camp-meta{margin:4px 0 6px;font-size:12.5px}
+  .camp-upload{padding:6px 16px;font-size:14px}
+  .sec-head h2{font-size:15px}
+  .notice{padding:7px 11px}.notice h3{font-size:14px}.notice p{font-size:12.5px}
+  .services{gap:7px}.svc{font-size:13.5px}.svc svg{width:21px;height:21px}
+  .credit{font-size:11.5px;padding:4px 10px}
+}
+@media(max-height:600px){
+  .brand{font-size:16px}header{padding-top:5px}.strip{height:8px;margin-top:4px}
+  .campaign h1{font-size:15px}.campaign .per{font-size:12px}
+  .notice p{display:none}
+  .credit{font-size:11px}.credit .credit-ic{width:21px;height:21px}
 }
 @media(min-width:700px){
   .overlay{align-items:center;padding:20px}
@@ -161,24 +194,32 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
     <p class="camp-pct">نسبة الإنجاز: <span id="campPct">—</span></p>
     <div class="camp-bar"><i id="campBar"></i></div>
     <div class="camp-meta"><span>عدد المسجلين: <b id="campPeople">0</b> فرد</span><span>•</span><span>المسدد: <b id="campPaidPeople">0</b> فرد</span><span>•</span><span>المتبقي: <b id="campRemain">—</b></span></div>
-    <button type="button" class="camp-upload" onclick="openSheet('receiptSheet')">
+    <button type="button" class="camp-upload committee-only" onclick="openSheet('receiptSheet')">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
       رفع إيصال السداد
+    </button>
+    <button type="button" class="camp-upload viewer-only" onclick="openSheet('campaignSheet')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      لوحة الإنجازات
     </button>
   </section>
 
   <div class="sec-head"><h2>الخدمات السريعة</h2></div>
   <section class="services">
-    <button type="button" class="svc" onclick="openSheet('receiptSheet')">
+    <button type="button" class="svc committee-only" onclick="openSheet('receiptSheet')">
       <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/><path d="m9.5 16 2 2 3.5-3.5"/></svg>
       رفع الإيصالات
+    </button>
+    <button type="button" class="svc viewer-only" onclick="openSheet('campaignSheet')">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      لوحة الإنجازات
     </button>
     <div class="svc-wrap">
       <button type="button" class="svc" onclick="openSheet('contributorsSheet')">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>
         كشف المساهمين
       </button>
-      <button type="button" class="upload-ic" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')">
+      <button type="button" class="upload-ic committee-only" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')">
         <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
       </button>
     </div>
@@ -199,7 +240,7 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
     <div class="row"><span>اليوم، 09:00 ص</span><span class="approved">✓ معتمد</span></div>
   </section>
 </main>
-<div class="credit">إعداد <b>عياش الأسمر العياش</b></div>
+<div class="credit"><span class="credit-ic">✦</span><span>إعداد وتصميم <b>عياش الأسمر العياش</b></span></div>
 
 <nav>
   <button type="button" class="active" data-nav="home" onclick="goHome(this)">
@@ -230,15 +271,16 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
       <div class="row"><span class="num">118000010006080954930</span><button type="button" class="copy" onclick="copyText('118000010006080954930')">نسخ</button></div>
       <div class="row"><span class="num">SA4980000118608010954930</span><button type="button" class="copy" onclick="copyText('SA4980000118608010954930')">نسخ</button></div>
     </div>
-    <div class="field"><label for="rcName">الاسم الكامل (القروعي)</label><input type="text" id="rcName" placeholder="الاسم الكامل"></div>
-    <div class="field"><label for="rcCount">العدد</label><input type="number" id="rcCount" min="1" step="1" inputmode="numeric" value="1"></div>
+    <div class="field"><label for="rcCount">عدد الأسماء</label><input type="number" id="rcCount" min="1" max="50" step="1" inputmode="numeric" value="1" oninput="renderRcNameFields()"></div>
+    <div id="rcNameFields"></div>
     <div class="field"><label for="rcAmount">المبلغ المسدد (ريال)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800"></div>
-    <div class="field"><label for="rcMember">العضو المُدخل للإيصال</label>
-      <select id="rcMember" style="width:100%;padding:12px;border:1.5px solid #d8cba6;border-radius:12px;font-size:16px;background:#fff">
-        <option value="تركي الهولا">تركي الهولا</option>
-        <option value="راضي العودة">راضي العودة</option>
-        <option value="عياش الأسمر العياش" selected>عياش الأسمر العياش</option>
-      </select>
+    <div class="field"><label>العضو المُدخل — اضغط أيقونتك</label>
+      <div class="member-pick" id="rcMemberPick">
+        <button type="button" data-member="تركي الهولا" onclick="pickMember('rc',this)"><span class="avatar">👤</span>تركي الهولا</button>
+        <button type="button" data-member="راضي العودة" onclick="pickMember('rc',this)"><span class="avatar">👤</span>راضي العودة</button>
+        <button type="button" data-member="عياش الأسمر العياش" class="sel" onclick="pickMember('rc',this)"><span class="avatar">✦</span>عياش الأسمر</button>
+      </div>
+      <input type="hidden" id="rcMember" value="عياش الأسمر العياش">
     </div>
     <div class="field"><label for="rcFile">صورة الإيصال</label><input type="file" id="rcFile" accept="image/*,.pdf"></div>
     <button type="button" class="btn gold" onclick="saveReceipt()">تسجيل الإيصال</button>
@@ -249,7 +291,7 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
 <!-- كشف المساهمين -->
 <div class="overlay" id="contributorsSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>كشف المساهمين <span id="contribCount" style="font-size:14px;color:#7a8a82"></span></h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="upload-ic" style="position:static" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg></button><button type="button" class="close" onclick="closeSheets()">✕</button></div></div>
+    <div class="sheet-head"><h2>كشف المساهمين <span id="contribCount" style="font-size:14px;color:#7a8a82"></span></h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="upload-ic committee-only" style="position:static" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg></button><button type="button" class="close" onclick="closeSheets()">✕</button></div></div>
     <div class="field"><input type="search" id="contribQ" placeholder="ابحث عن اسم…" oninput="renderContributors()"></div>
     <div id="contribList"></div>
   </div>
@@ -297,7 +339,13 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
       <div class="row"><span class="num">118000010006080954930</span><button type="button" class="copy" onclick="copyText('118000010006080954930')">نسخ</button></div>
       <div class="row"><span class="num">SA4980000118608010954930</span><button type="button" class="copy" onclick="copyText('SA4980000118608010954930')">نسخ</button></div>
     </div>
-    <button type="button" class="btn gold" onclick="openSheet('receiptSheet')">رفع إيصال السداد</button>
+    <div class="stats-grid">
+      <div><b id="stPeople">0</b><span>المسجلون</span></div>
+      <div><b id="stPaid">0</b><span>المسددون</span></div>
+      <div><b id="stRemain">—</b><span>المتبقون</span></div>
+      <div><b id="stPct">—</b><span>نسبة الإنجاز</span></div>
+    </div>
+    <button type="button" class="btn gold committee-only" onclick="openSheet('receiptSheet')">رفع إيصال السداد</button>
   </div>
 </div>
 
@@ -306,7 +354,7 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
   <div class="sheet">
     <div class="sheet-head"><h2>إيصالاتي</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div id="myReceiptsList"></div>
-    <button type="button" class="btn gold" onclick="openSheet('receiptSheet')">+ رفع إيصال جديد</button>
+    <button type="button" class="btn gold committee-only" onclick="openSheet('receiptSheet')">+ رفع إيصال جديد</button>
   </div>
 </div>
 
@@ -340,6 +388,18 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
       <div class="field"><label for="namesText">معاينة الأسماء المستخرجة — راجعها وحرّرها (اسم في كل سطر)</label><textarea id="namesText" oninput="updateImportStats()"></textarea></div>
       <button type="button" class="btn gold" onclick="approveNames()">اعتماد وإضافة الأسماء</button>
     </div>
+    <h3 style="color:#0b3d2e;margin:18px 0 4px">إضافة أسماء يدوياً</h3>
+    <div class="field"><label>العضو المُدخل — اضغط أيقونتك</label>
+      <div class="member-pick" id="nmMemberPick">
+        <button type="button" data-member="تركي الهولا" onclick="pickMember('nm',this)"><span class="avatar">👤</span>تركي الهولا</button>
+        <button type="button" data-member="راضي العودة" onclick="pickMember('nm',this)"><span class="avatar">👤</span>راضي العودة</button>
+        <button type="button" data-member="عياش الأسمر العياش" class="sel" onclick="pickMember('nm',this)"><span class="avatar">✦</span>عياش الأسمر</button>
+      </div>
+      <input type="hidden" id="nmMember" value="عياش الأسمر العياش">
+    </div>
+    <div class="field"><label for="nmCount">عدد الأسماء</label><input type="number" id="nmCount" min="1" max="50" step="1" inputmode="numeric" value="1" oninput="renderNmNameFields()"></div>
+    <div id="nmNameFields"></div>
+    <button type="button" class="btn gold" onclick="addManualNames()">إضافة الأسماء</button>
     <div class="field"><label for="namesPaste">أو الصق الأسماء نصاً</label><textarea id="namesPaste" style="min-height:90px" placeholder="اسم في كل سطر…"></textarea></div>
     <button type="button" class="btn light" onclick="previewPastedNames()">معاينة النص الملصق</button>
   </div>
@@ -350,14 +410,14 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
   <div class="sheet">
     <div class="sheet-head"><h2>الإعدادات والتخزين</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <p style="line-height:1.9;margin:0;color:#43584f"><span class="net-dot" id="netDot"></span><b id="netState">—</b><br>البيانات تُحفظ في هذا الجهاز وتعمل دون اتصال، وتُزامَن سحابياً عند توفر الاتصال حتى لا تُفقد المعلومات.</p>
-    <h3 style="color:#0b3d2e;margin:16px 0 4px">☁️ التخزين السحابي الدائم — Supabase</h3>
-    <div class="field"><label for="sbUrl">رابط مشروع Supabase</label><input type="url" id="sbUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></div>
-    <div class="field"><label for="sbKey">مفتاح anon العام</label><input type="password" id="sbKey" dir="ltr" placeholder="eyJ…"></div>
-    <div class="switch-row"><span>مزامنة تلقائية عند كل تعديل وعند عودة الاتصال</span><input type="checkbox" id="sbAuto" checked></div>
+    <h3 class="committee-only" style="color:#0b3d2e;margin:16px 0 4px">☁️ التخزين السحابي الدائم — Supabase</h3>
+    <div class="field committee-only"><label for="sbUrl">رابط مشروع Supabase</label><input type="url" id="sbUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></div>
+    <div class="field committee-only"><label for="sbKey">مفتاح anon العام</label><input type="password" id="sbKey" dir="ltr" placeholder="eyJ…"></div>
+    <div class="switch-row committee-only"><span>مزامنة تلقائية عند كل تعديل وعند عودة الاتصال</span><input type="checkbox" id="sbAuto" checked></div>
     <p id="sbStatus" style="font-weight:800;color:#0b3d2e;margin:6px 0"></p>
-    <button type="button" class="btn light" onclick="saveCloudSettings()">حفظ إعدادات السحابة</button>
-    <button type="button" class="btn" onclick="cloudSync(true)">مزامنة الآن (سحب ثم رفع)</button>
-    <details style="margin-top:12px">
+    <button type="button" class="btn light committee-only" onclick="saveCloudSettings()">حفظ إعدادات السحابة</button>
+    <button type="button" class="btn committee-only" onclick="cloudSync(true)">مزامنة الآن (سحب ثم رفع)</button>
+    <details class="committee-only" style="margin-top:12px">
       <summary style="font-weight:900;color:#0b3d2e;cursor:pointer">خطوات إنشاء جدول السحابة مرة واحدة</summary>
       <p style="line-height:1.9;color:#43584f">في supabase.com أنشئ مشروعاً مجانياً، ثم SQL Editor ونفّذ:</p>
       <pre class="sql">create table if not exists public.campaign_state (
@@ -374,25 +434,25 @@ create policy "anon update" on public.campaign_state
   for update to anon using (true) with check (true);</pre>
       <p style="line-height:1.9;color:#43584f">ثم من Project Settings ← API انسخ Project URL ومفتاح anon والصقهما أعلاه في أجهزة اللجنة. تنبيه: لا تنشر الرابط والمفتاح خارج اللجنة.</p>
     </details>
-    <h3 style="color:#0b3d2e;margin:18px 0 4px">💾 النسخ الاحتياطي والتصدير والاستيراد</h3>
-    <button type="button" class="btn gold" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
-    <div class="field"><label for="backupFile">استيراد نسخة احتياطية</label><input type="file" id="backupFile" accept=".json,application/json" onchange="importBackup(this)"></div>
-    <button type="button" class="btn light" onclick="exportCsv()">تصدير الأسماء والإيصالات (CSV)</button>
+    <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">💾 النسخ الاحتياطي والتصدير والاستيراد</h3>
+    <button type="button" class="btn gold committee-only" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
+    <div class="field committee-only"><label for="backupFile">استيراد نسخة احتياطية</label><input type="file" id="backupFile" accept=".json,application/json" onchange="importBackup(this)"></div>
+    <button type="button" class="btn light committee-only" onclick="exportCsv()">تصدير الأسماء والإيصالات (CSV)</button>
     <h3 style="color:#0b3d2e;margin:18px 0 4px">🔐 الصلاحيات</h3>
     <div class="field"><label for="roleSelect">دور هذا الجهاز</label>
       <select id="roleSelect" onchange="changeRole(this)" style="width:100%;padding:12px;border:1.5px solid #d8cba6;border-radius:12px;font-size:16px;background:#fff">
-        <option value="viewer">عرض فقط</option>
-        <option value="committee">لجنة (رفع وحذف ناعم وتصدير)</option>
+        <option value="viewer">مشاهد (الأسماء ولوحة الإنجازات فقط)</option>
+        <option value="committee">لجنة (التحكم الكامل: إضافة وتعديل وحذف واعتماد)</option>
         <option value="admin">مسؤول (كل الصلاحيات + حذف نهائي)</option>
       </select>
     </div>
     <p style="line-height:1.9;color:#7a8a82;font-size:13.5px;margin:4px 0">الرمز الافتراضي للجنة/المسؤول: <b>800800</b> — غيّره من الأسفل ولا تنشره خارج اللجنة. هذه حماية واجهة في الجهاز وليست أمان خادم.</p>
-    <button type="button" class="btn light" onclick="changePin()">تغيير رمز الصلاحيات</button>
-    <h3 style="color:#0b3d2e;margin:18px 0 4px">🗑️ سلة المحذوفات (حذف ناعم)</h3>
-    <div id="trashList"></div>
-    <h3 style="color:#0b3d2e;margin:18px 0 4px">🧾 سجل التدقيق</h3>
-    <div id="auditList"></div>
-    <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">إعداد عياش الأسمر العياش — لجنة شؤون القراوعة</p>
+    <button type="button" class="btn light committee-only" onclick="changePin()">تغيير رمز الصلاحيات</button>
+    <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">🗑️ سلة المحذوفات (حذف ناعم)</h3>
+    <div id="trashList" class="committee-only"></div>
+    <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">🧾 سجل التدقيق</h3>
+    <div id="auditList" class="committee-only"></div>
+    <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">إعداد وتصميم عياش الأسمر العياش — لجنة شؤون القراوعة</p>
   </div>
 </div>
 
@@ -421,6 +481,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2600)}
 function setNav(btn){var bs=document.querySelectorAll('nav button');for(var i=0;i<bs.length;i++)bs[i].classList.remove('active');if(btn)btn.classList.add('active')}
 function openSheet(id,btn){
+  if((id==='receiptSheet'||id==='namesUploadSheet')&&!isCommittee()){toast('التحكم لأعضاء اللجنة فقط — فعّل دور اللجنة من الإعدادات ⚙');return}
   closeSheets(true);
   document.getElementById(id).classList.add('show');
   if(btn)setNav(btn);
@@ -428,6 +489,8 @@ function openSheet(id,btn){
   if(id==='myReceiptsSheet')renderMyReceipts();
   if(id==='settingsSheet'){fillCloudSettings();renderSettingsExtras()}
   if(id==='noticesSheet')renderInAppNotices();
+  if(id==='receiptSheet')renderRcNameFields();
+  if(id==='namesUploadSheet')renderNmNameFields();
 }
 function closeSheets(keepNav){
   var ov=document.querySelectorAll('.overlay');
@@ -452,20 +515,76 @@ function refreshStats(){
   var total=namesList().length;
   document.getElementById('campPeople').textContent=fmt(total);
   document.getElementById('campPaidPeople').textContent=fmt(paidPeople);
+  var stP=document.getElementById('stPeople');if(stP)stP.textContent=fmt(total);
+  var stPaid=document.getElementById('stPaid');if(stPaid)stPaid.textContent=fmt(paidPeople);
   if(total>0){
     var pct=Math.min(100,Math.round(paidPeople/total*100));
     document.getElementById('campPct').textContent=pct+'٪';
     document.getElementById('campBar').style.width=pct+'%';
     document.getElementById('campRemain').textContent=fmt(Math.max(0,total-paidPeople))+' فرد';
+    var stR=document.getElementById('stRemain');if(stR)stR.textContent=fmt(Math.max(0,total-paidPeople));
+    var stPct=document.getElementById('stPct');if(stPct)stPct.textContent=pct+'٪';
   }else{
     document.getElementById('campPct').textContent='—';
     document.getElementById('campBar').style.width='0';
     document.getElementById('campRemain').textContent='—';
   }
 }
+function pickMember(prefix,btn){
+  var box=document.getElementById(prefix+'MemberPick');
+  var bs=box.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++)bs[i].classList.remove('sel');
+  btn.classList.add('sel');
+  document.getElementById(prefix+'Member').value=btn.getAttribute('data-member');
+  toast('المُدخل: '+btn.getAttribute('data-member'));
+}
+function nameFieldsHtml(prefix,count,values){
+  var html='',i;
+  for(i=0;i<count;i++){
+    html+='<div class="field"><label for="'+prefix+'Name'+i+'">الاسم الكامل (القروعي) '+(count>1?(i+1):'')+'</label>'+
+      '<input type="text" id="'+prefix+'Name'+i+'" placeholder="الاسم الكامل" value="'+esc(values[i]||'')+'"></div>';
+  }
+  return html;
+}
+function fieldValues(prefix){
+  var out=[],i=0,el;
+  while((el=document.getElementById(prefix+'Name'+i))){out.push(el.value);i++}
+  return out;
+}
+function renderRcNameFields(){
+  var count=Math.max(1,Math.min(50,Number(document.getElementById('rcCount').value)||1));
+  var old=fieldValues('rc');
+  document.getElementById('rcNameFields').innerHTML=nameFieldsHtml('rc',count,old);
+  document.getElementById('rcAmount').value=count*800;
+}
+function renderNmNameFields(){
+  var count=Math.max(1,Math.min(50,Number(document.getElementById('nmCount').value)||1));
+  var old=fieldValues('nm');
+  document.getElementById('nmNameFields').innerHTML=nameFieldsHtml('nm',count,old);
+}
+function addManualNames(){
+  if(!requireRole('committee'))return;
+  var vals=fieldValues('nm').map(function(v){return v.trim()}).filter(Boolean);
+  if(!vals.length){toast('اكتب اسماً واحداً على الأقل');return}
+  var member=document.getElementById('nmMember').value;
+  var all=namesRaw(),existing={},i,added=0,dup=0;
+  for(i=0;i<all.length;i++)existing[normName(all[i].name)]=1;
+  vals.forEach(function(name){
+    var key=normName(name);
+    if(existing[key]){dup++;return}
+    existing[key]=1;all.push({id:uid(),name:name,family:'',addedBy:member});added++;
+  });
+  save(NAMES_KEY,all);refreshStats();scheduleSync();
+  audit('إضافة أسماء يدوياً','أُضيف '+added+' من قبل '+member+(dup?' واستُبعد '+dup+' مكرر':''));
+  toast('تمت إضافة '+fmt(added)+' اسم من قبل '+member+(dup?' • استُبعد '+fmt(dup)+' مكرر':'')+' ✓');
+  renderNmNameFields();
+  openSheet('contributorsSheet');
+}
 function receiptData(){
+  var names=fieldValues('rc').map(function(v){return v.trim()}).filter(Boolean);
   return{
-    name:document.getElementById('rcName').value.trim(),
+    name:names.join('، '),
+    names:names,
     count:Number(document.getElementById('rcCount').value)||1,
     amount:Number(document.getElementById('rcAmount').value)||0,
     member:document.getElementById('rcMember').value,
@@ -475,7 +594,7 @@ function receiptData(){
 function saveReceipt(){
   if(!requireRole('committee'))return;
   var d=receiptData();
-  if(!d.name){toast('اكتب الاسم الكامل أولاً');document.getElementById('rcName').focus();return}
+  if(!d.name){toast('اكتب الاسم الكامل أولاً');var f=document.getElementById('rcName0');if(f)f.focus();return}
   if(d.amount<=0){toast('اكتب المبلغ المسدد');document.getElementById('rcAmount').focus();return}
   var file=document.getElementById('rcFile').files[0];
   var fpPromise;
@@ -497,14 +616,14 @@ function saveReceipt(){
 }
 function sendReceiptWhatsApp(){
   var d=receiptData();
-  if(!d.name){toast('اكتب الاسم الكامل أولاً');document.getElementById('rcName').focus();return}
+  if(!d.name){toast('اكتب الاسم الكامل أولاً');var f=document.getElementById('rcName0');if(f)f.focus();return}
   var msg='إيصال سداد دية — عشيرة القراوعة\nالاسم: '+d.name+'\nالعدد: '+d.count+'\nالمبلغ: '+fmt(d.amount)+' ريال'+(d.file?'\nملف الإيصال: '+d.file:'')+'\n(أرفق صورة الإيصال مع هذه الرسالة)';
   window.open('https://wa.me/966500324324?text='+encodeURIComponent(msg),'_blank');
 }
 function rcRow(r){
   var d=r.date?new Date(r.date):null;
   var when=d?d.toLocaleDateString('ar-SA')+' — '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
-  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+(r.member?' • أدخله: '+esc(r.member):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button></div>';
+  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+(r.member?' • أدخله: '+esc(r.member):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div>'+(isCommittee()?'<button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
 }
 function renderContributors(){
   var q=(document.getElementById('contribQ').value||'').trim();
@@ -512,9 +631,9 @@ function renderContributors(){
   document.getElementById('contribCount').textContent=all.length?'('+fmt(all.length)+' اسم)':'';
   var list=all.filter(function(r){return !q||r.name.indexOf(q)>-1});
   document.getElementById('contribList').innerHTML=list.length?list.map(function(r,i){
-    return '<div class="name-row"><div class="name-no">'+(i+1)+'</div><div style="flex:1"><b>'+esc(r.name)+'</b>'+(r.family?'<span>'+esc(r.family)+'</span>':'')+'</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteName(\''+(r.id||'')+'\')">🗑</button></div>';
+    return '<div class="name-row"><div class="name-no">'+(i+1)+'</div><div style="flex:1"><b>'+esc(r.name)+'</b>'+(r.family?'<span>'+esc(r.family)+'</span>':'')+(r.addedBy?'<span>أدخله: '+esc(r.addedBy)+'</span>':'')+'</div>'+(isCommittee()?'<button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteName(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
   }).join(''):
-    '<div class="empty">لا توجد أسماء مرفوعة بعد.<br>اضغط أيقونة الرفع ⬆ لرفع قائمة الأسماء PDF أو صورة أو Excel.</div>';
+    '<div class="empty">لا توجد أسماء مرفوعة بعد.'+(isCommittee()?'<br>اضغط أيقونة الرفع ⬆ لرفع قائمة الأسماء PDF أو صورة أو Excel.':'')+'</div>';
 }
 function renderMyReceipts(){
   var list=receipts();
@@ -592,7 +711,7 @@ function approveNames(){
     name=cleanNameLine(lines[i]);if(!name)continue;
     key=normName(name);
     if(existing[key]){dup++;continue}
-    existing[key]=1;all.push({id:uid(),name:name,family:''});added++;
+    existing[key]=1;all.push({id:uid(),name:name,family:'',addedBy:document.getElementById('nmMember').value});added++;
   }
   save(NAMES_KEY,all);refreshStats();scheduleSync();audit('إضافة أسماء','أُضيف '+added+' واستُبعد '+dup+' مكرر');
   document.getElementById('namesPreview').style.display='none';
@@ -727,7 +846,9 @@ function audit(action,details){
   save(AUDIT_KEY,log);
 }
 function pinHash(pin){var h=5381,i;pin=String(pin);for(i=0;i<pin.length;i++)h=((h<<5)+h+pin.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
-function currentRole(){return load(ROLE_KEY,'committee')}
+function currentRole(){return load(ROLE_KEY,'viewer')}
+function isCommittee(){return roleRank(currentRole())>=2}
+function applyRoleUI(){document.body.classList.toggle('viewer',!isCommittee())}
 function roleRank(r){return r==='admin'?3:r==='committee'?2:1}
 function requireRole(min,label){
   if(roleRank(currentRole())>=roleRank(min))return true;
@@ -744,7 +865,7 @@ function askPin(){
 function changeRole(sel){
   var role=sel.value;
   if(role!=='viewer'&&!askPin()){sel.value=currentRole();return}
-  save(ROLE_KEY,role);audit('تغيير الدور','أصبح دور الجهاز: '+role);
+  save(ROLE_KEY,role);applyRoleUI();audit('تغيير الدور','أصبح دور الجهاز: '+role);
   toast('تم تعيين الدور: '+sel.options[sel.selectedIndex].text);
   renderSettingsExtras();
 }
@@ -963,7 +1084,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }
 
-refreshStats();updateNetState();updateBellBadge();
+applyRoleUI();renderRcNameFields();renderNmNameFields();refreshStats();updateNetState();updateBellBadge();
 cloudSync(false).then(function(){window._notifReady=true;updateBellBadge()});
 setInterval(function(){
   var c=cloudCfg();

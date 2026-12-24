@@ -232,6 +232,13 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
     <div class="field"><label for="rcName">الاسم الكامل (القروعي)</label><input type="text" id="rcName" placeholder="الاسم الكامل"></div>
     <div class="field"><label for="rcCount">العدد</label><input type="number" id="rcCount" min="1" step="1" inputmode="numeric" value="1"></div>
     <div class="field"><label for="rcAmount">المبلغ المسدد (ريال)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800"></div>
+    <div class="field"><label for="rcMember">العضو المُدخل للإيصال</label>
+      <select id="rcMember" style="width:100%;padding:12px;border:1.5px solid #d8cba6;border-radius:12px;font-size:16px;background:#fff">
+        <option value="تركي الهولا">تركي الهولا</option>
+        <option value="راضي العودة">راضي العودة</option>
+        <option value="عياش الأسمر العياش" selected>عياش الأسمر العياش</option>
+      </select>
+    </div>
     <div class="field"><label for="rcFile">صورة الإيصال</label><input type="file" id="rcFile" accept="image/*,.pdf"></div>
     <button type="button" class="btn gold" onclick="saveReceipt()">تسجيل الإيصال</button>
     <button type="button" class="btn light" onclick="sendReceiptWhatsApp()">إرسال للجنة واتساب</button>
@@ -311,6 +318,7 @@ pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:1
       <p>يرجى إرفاق صورة الإيصال مع الاسم الكامل (القروعي) والعدد، وإرسالها إلى أحد أعضاء لجنة عشيرة القراوعة لتسجيلها وإثباتها.</p>
       <div class="row"><span>اليوم، 09:00 ص</span><span class="approved">✓ معتمد</span></div>
     </section>
+    <div id="inAppNotices"></div>
     <button type="button" class="btn light" onclick="openSheet('statementSheet')">قراءة بيان اللجنة</button>
   </div>
 </div>
@@ -387,10 +395,24 @@ create policy "anon update" on public.campaign_state
   </div>
 </div>
 
+<!-- تنبيه واتساب جاهز بعد إضافة إيصال -->
+<div class="overlay" id="waAlertSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>تنبيه اللجنة</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="notice" style="margin-bottom:10px">
+      <h3>تمت إضافة إيصال جديد ✓</h3>
+      <p id="waAlertText" style="white-space:pre-line"></p>
+    </div>
+    <button type="button" class="btn" style="background:#128c46" onclick="sendWaAlert()">إرسال التنبيه واتساب</button>
+    <button type="button" class="btn light" onclick="copyText(window._waAlertMsg||'')">نسخ رسالة التنبيه</button>
+    <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">ملاحظة: الإرسال التلقائي الصامت إلى واتساب يحتاج واجهة واتساب الرسمية للأعمال (WhatsApp Business API) بحساب موثق؛ المتاح حالياً فتح واتساب بالرسالة جاهزة لتختار القروب أو العضو وتضغط إرسال، إضافة إلى إشعار داخل التطبيق يظهر في التنويهات 🔔.</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2', AUDIT_KEY='qarawaa_audit_v2', ROLE_KEY='qarawaa_role_v2', PIN_KEY='qarawaa_pin_hash_v2';
+var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2', NOTIF_KEY='qarawaa_notif_v2', AUDIT_KEY='qarawaa_audit_v2', ROLE_KEY='qarawaa_role_v2', PIN_KEY='qarawaa_pin_hash_v2';
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
@@ -404,6 +426,7 @@ function openSheet(id,btn){
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
   if(id==='settingsSheet'){fillCloudSettings();renderSettingsExtras()}
+  if(id==='noticesSheet')renderInAppNotices();
 }
 function closeSheets(keepNav){
   var ov=document.querySelectorAll('.overlay');
@@ -444,6 +467,7 @@ function receiptData(){
     name:document.getElementById('rcName').value.trim(),
     count:Number(document.getElementById('rcCount').value)||1,
     amount:Number(document.getElementById('rcAmount').value)||0,
+    member:document.getElementById('rcMember').value,
     file:(document.getElementById('rcFile').files[0]||{}).name||''
   };
 }
@@ -466,8 +490,8 @@ function saveReceipt(){
     }
     d.id=uid();d.fingerprint=fp||'';d.date=new Date().toISOString();
     list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
-    audit('تسجيل إيصال',d.name+' — بصمة '+(fp||'').slice(0,12));
-    closeSheets();toast('تم تسجيل الإيصال وبصمته ✓ أرسله للجنة واتساب للإثبات');
+    audit('تسجيل إيصال',d.name+' — من قبل '+d.member+' — بصمة '+(fp||'').slice(0,12));
+    showWaAlert(d);
   });
 }
 function sendReceiptWhatsApp(){
@@ -479,7 +503,7 @@ function sendReceiptWhatsApp(){
 function rcRow(r){
   var d=r.date?new Date(r.date):null;
   var when=d?d.toLocaleDateString('ar-SA')+' — '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
-  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button></div>';
+  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+(r.member?' • أدخله: '+esc(r.member):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div><button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button></div>';
 }
 function renderContributors(){
   var q=(document.getElementById('contribQ').value||'').trim();
@@ -648,6 +672,30 @@ function handleNamesFile(input){
   }
 }
 
+
+
+/* ===== تنبيه واتساب جاهز + إشعار داخل التطبيق ===== */
+function showWaAlert(d){
+  var msg='تمت إضافة إيصال من قبل العضو '+d.member+'\nالاسم: '+d.name+'\nالمبلغ: '+fmt(d.amount)+' ريال\nالعدد: '+fmt(d.count||1);
+  window._waAlertMsg=msg;
+  document.getElementById('waAlertText').textContent=msg;
+  var notifs=load(NOTIF_KEY,[]);
+  notifs.unshift({ts:new Date().toISOString(),text:msg});
+  save(NOTIF_KEY,notifs.slice(0,50));
+  openSheet('waAlertSheet');
+}
+function sendWaAlert(){
+  var msg=window._waAlertMsg||'';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+function renderInAppNotices(){
+  var el=document.getElementById('inAppNotices');if(!el)return;
+  var notifs=load(NOTIF_KEY,[]).slice(0,10);
+  el.innerHTML=notifs.map(function(n){
+    var d=new Date(n.ts);
+    return '<section class="notice" style="margin-bottom:10px"><h3>إشعار إيصال</h3><p style="white-space:pre-line">'+esc(n.text)+'</p><div class="row"><span>'+esc(d.toLocaleString('ar-SA'))+'</span><span class="approved">داخل التطبيق</span></div></section>';
+  }).join('');
+}
 
 /* ===== حفظ قوي: تدقيق وصلاحيات وحذف ناعم وبصمة إيصال ===== */
 function audit(action,details){

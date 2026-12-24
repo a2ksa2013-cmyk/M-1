@@ -6,6 +6,13 @@
 <title>لجنة شؤون القراوعة — حملة سداد الدية</title>
 <meta name="description" content="لجنة شؤون القراوعة: حملة سداد دية حامد مفلح العواجي العنزي، رفع الإيصالات، البيانات الرسمية، وأعضاء اللجنة.">
 <meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="القراوعة">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -20,6 +27,7 @@ header{flex:0 0 auto;padding:10px 18px 0}
 .logo i{transform:rotate(-45deg);font-style:normal;font-size:16px}
 .bell{position:relative;background:none;border:0;cursor:pointer;padding:6px;color:#0b3d2e}
 .bell:after{content:"";position:absolute;top:4px;left:5px;width:8px;height:8px;border-radius:50%;background:#c99b3f;border:1.5px solid #fdfbf6}
+.bell.no-dot:after{display:none}
 .strip{height:15px;margin:10px -18px 0;background-color:#f1e8d2;background-image:repeating-linear-gradient(45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(185,138,46,.45) 9px 10px,transparent 10px 19px);border-top:1px solid #e3d3a8;border-bottom:1px solid #e3d3a8}
 /* المحتوى: شاشة واحدة بلا تمرير */
 main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:12px 18px 10px;gap:10px}
@@ -103,6 +111,11 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid #d8cba6;bor
 .import-stats span{font-size:12px;color:#7a8a82;font-weight:700}
 .credit{flex:0 0 auto;text-align:center;color:#8a7a4d;font-size:12.5px;font-weight:800;padding:0 18px 6px;letter-spacing:.2px}
 .credit b{color:#0b3d2e}
+pre.sql{direction:ltr;text-align:left;background:#0c2a25;color:#cfe8dd;padding:11px;border-radius:11px;overflow:auto;font-size:11.5px;line-height:1.6}
+.switch-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #eee5d2;border-radius:14px;padding:12px 15px;margin:10px 0;font-weight:800;color:#0b3d2e}
+.switch-row input{width:22px;height:22px;accent-color:#0b6e5d}
+.net-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c0392b;margin-inline-end:6px}
+.net-dot.on{background:#177245}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#0b3d2e;color:#fff;padding:11px 24px;border-radius:999px;display:none;z-index:200;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 @media(max-height:640px){
   header{padding-top:6px}.strip{height:11px;margin-top:6px}
@@ -123,9 +136,14 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid #d8cba6;bor
 <header>
   <div class="topbar">
     <div class="brand"><span class="logo"><i>◆</i></span> لجنة شؤون القراوعة</div>
+    <span style="display:flex;align-items:center;gap:2px">
+    <button type="button" class="bell no-dot" aria-label="الإعدادات والتخزين السحابي" title="الإعدادات والتخزين السحابي والنسخ الاحتياطي" onclick="openSheet('settingsSheet')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
     <button type="button" class="bell" aria-label="التنويهات" onclick="openSheet('noticesSheet')">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
     </button>
+    </span>
   </div>
   <div class="strip"></div>
 </header>
@@ -314,10 +332,47 @@ textarea{width:100%;min-height:170px;padding:12px;border:1.5px solid #d8cba6;bor
   </div>
 </div>
 
+<!-- الإعدادات: التخزين السحابي والنسخ الاحتياطي -->
+<div class="overlay" id="settingsSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>الإعدادات والتخزين</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <p style="line-height:1.9;margin:0;color:#43584f"><span class="net-dot" id="netDot"></span><b id="netState">—</b><br>البيانات تُحفظ في هذا الجهاز وتعمل دون اتصال، وتُزامَن سحابياً عند توفر الاتصال حتى لا تُفقد المعلومات.</p>
+    <h3 style="color:#0b3d2e;margin:16px 0 4px">☁️ التخزين السحابي الدائم — Supabase</h3>
+    <div class="field"><label for="sbUrl">رابط مشروع Supabase</label><input type="url" id="sbUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></div>
+    <div class="field"><label for="sbKey">مفتاح anon العام</label><input type="password" id="sbKey" dir="ltr" placeholder="eyJ…"></div>
+    <div class="switch-row"><span>مزامنة تلقائية عند كل تعديل وعند عودة الاتصال</span><input type="checkbox" id="sbAuto" checked></div>
+    <p id="sbStatus" style="font-weight:800;color:#0b3d2e;margin:6px 0"></p>
+    <button type="button" class="btn light" onclick="saveCloudSettings()">حفظ إعدادات السحابة</button>
+    <button type="button" class="btn" onclick="cloudSync(true)">مزامنة الآن (سحب ثم رفع)</button>
+    <details style="margin-top:12px">
+      <summary style="font-weight:900;color:#0b3d2e;cursor:pointer">خطوات إنشاء جدول السحابة مرة واحدة</summary>
+      <p style="line-height:1.9;color:#43584f">في supabase.com أنشئ مشروعاً مجانياً، ثم SQL Editor ونفّذ:</p>
+      <pre class="sql">create table if not exists public.campaign_state (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.campaign_state enable row level security;
+create policy "anon read" on public.campaign_state
+  for select to anon using (true);
+create policy "anon insert" on public.campaign_state
+  for insert to anon with check (true);
+create policy "anon update" on public.campaign_state
+  for update to anon using (true) with check (true);</pre>
+      <p style="line-height:1.9;color:#43584f">ثم من Project Settings ← API انسخ Project URL ومفتاح anon والصقهما أعلاه في أجهزة اللجنة. تنبيه: لا تنشر الرابط والمفتاح خارج اللجنة.</p>
+    </details>
+    <h3 style="color:#0b3d2e;margin:18px 0 4px">💾 النسخ الاحتياطي والتصدير والاستيراد</h3>
+    <button type="button" class="btn gold" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
+    <div class="field"><label for="backupFile">استيراد نسخة احتياطية</label><input type="file" id="backupFile" accept=".json,application/json" onchange="importBackup(this)"></div>
+    <button type="button" class="btn light" onclick="exportCsv()">تصدير الأسماء والإيصالات (CSV)</button>
+    <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">إعداد عياش الأسمر العياش — لجنة شؤون القراوعة</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2';
+var RC_KEY='qarawaa_receipts_v2', NAMES_KEY='qarawaa_names_v2', CLOUD_KEY='qarawaa_cloud_v2';
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
@@ -330,6 +385,7 @@ function openSheet(id,btn){
   if(btn)setNav(btn);
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
+  if(id==='settingsSheet')fillCloudSettings();
 }
 function closeSheets(keepNav){
   var ov=document.querySelectorAll('.overlay');
@@ -379,7 +435,7 @@ function saveReceipt(){
     if(list[i].name===d.name&&Number(list[i].amount)===d.amount&&d.file&&list[i].file===d.file){toast('هذا الإيصال مسجل من قبل');return}
   }
   d.date=new Date().toISOString();
-  list.unshift(d);save(RC_KEY,list);refreshStats();
+  list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
   closeSheets();toast('تم تسجيل الإيصال ✓ أرسله للجنة واتساب للإثبات');
 }
 function sendReceiptWhatsApp(){
@@ -480,7 +536,7 @@ function approveNames(){
     if(existing[key]){dup++;continue}
     existing[key]=1;all.push({name:name,family:''});added++;
   }
-  save(NAMES_KEY,all);refreshStats();
+  save(NAMES_KEY,all);refreshStats();scheduleSync();
   document.getElementById('namesPreview').style.display='none';
   document.getElementById('namesFile').value='';
   namesStatus('');
@@ -558,7 +614,118 @@ function handleNamesFile(input){
   }
 }
 
-refreshStats();
+/* ===== التخزين السحابي الدائم Supabase + نسخ احتياطي + عمل دون اتصال ===== */
+function cloudCfg(){return load(CLOUD_KEY,{url:'',key:'',auto:true})}
+function fillCloudSettings(){
+  var c=cloudCfg();
+  document.getElementById('sbUrl').value=c.url||'';
+  document.getElementById('sbKey').value=c.key||'';
+  document.getElementById('sbAuto').checked=c.auto!==false;
+  updateNetState();
+}
+function saveCloudSettings(){
+  var c={url:document.getElementById('sbUrl').value.trim().replace(/\/+$/,''),
+         key:document.getElementById('sbKey').value.trim(),
+         auto:document.getElementById('sbAuto').checked};
+  save(CLOUD_KEY,c);
+  sbStatus(c.url&&c.key?'تم حفظ إعدادات السحابة ✓':'احفظ رابط المشروع ومفتاح anon لتفعيل المزامنة');
+  if(c.url&&c.key)cloudSync(false);
+}
+function sbStatus(msg){var el=document.getElementById('sbStatus');if(el)el.textContent=msg||''}
+function updateNetState(){
+  var on=navigator.onLine;
+  var d=document.getElementById('netDot'),t=document.getElementById('netState');
+  if(d)d.className='net-dot'+(on?' on':'');
+  if(t)t.textContent=on?'متصل بالإنترنت':'دون اتصال — يعمل التطبيق محلياً وتُزامَن البيانات عند عودة الاتصال';
+}
+function localState(){return{names:namesList(),receipts:receipts(),updatedAt:new Date().toISOString()}}
+function mergeState(remote){
+  if(!remote)return;
+  var all=namesList(),seen={},i;
+  for(i=0;i<all.length;i++)seen[normName(all[i].name)]=1;
+  (remote.names||[]).forEach(function(n){
+    if(n&&n.name&&!seen[normName(n.name)]){seen[normName(n.name)]=1;all.push({name:n.name,family:n.family||''})}
+  });
+  save(NAMES_KEY,all);
+  var list=receipts(),rseen={};
+  function rkey(r){return normName(r.name)+'|'+Number(r.amount||0)+'|'+(r.date||'')+'|'+(r.file||'')}
+  for(i=0;i<list.length;i++)rseen[rkey(list[i])]=1;
+  (remote.receipts||[]).forEach(function(r){
+    if(r&&r.name&&!rseen[rkey(r)]){rseen[rkey(r)]=1;list.push(r)}
+  });
+  list.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  save(RC_KEY,list);refreshStats();
+}
+function cloudHeaders(c){return{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json'}}
+function cloudSync(manual){
+  var c=cloudCfg();
+  if(!c.url||!c.key){if(manual){sbStatus('أدخل رابط مشروع Supabase ومفتاح anon أولاً');toast('إعدادات السحابة غير مكتملة')}return Promise.resolve(false)}
+  if(!navigator.onLine){sbStatus('دون اتصال — ستتم المزامنة تلقائياً عند عودة الاتصال');return Promise.resolve(false)}
+  sbStatus('جارٍ المزامنة السحابية…');
+  return fetch(c.url+'/rest/v1/campaign_state?id=eq.qarawaa&select=data',{headers:cloudHeaders(c)})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(function(rows){
+      if(rows&&rows[0]&&rows[0].data)mergeState(rows[0].data);
+      var h=cloudHeaders(c);h['Prefer']='resolution=merge-duplicates';
+      return fetch(c.url+'/rest/v1/campaign_state?on_conflict=id',{
+        method:'POST',headers:h,
+        body:JSON.stringify({id:'qarawaa',data:localState(),updated_at:new Date().toISOString()})
+      });
+    })
+    .then(function(r){if(!r.ok)throw new Error(r.status);
+      sbStatus('تمت المزامنة السحابية ✓ '+new Date().toLocaleTimeString('ar-SA'));
+      if(manual)toast('تمت المزامنة السحابية ✓');return true})
+    .catch(function(){sbStatus('تعذرت المزامنة — تحقق من الرابط والمفتاح وجدول campaign_state. بياناتك محفوظة في الجهاز.');
+      if(manual)toast('تعذرت المزامنة، البيانات محفوظة محلياً');return false});
+}
+var _syncTimer=null;
+function scheduleSync(){
+  var c=cloudCfg();
+  if(!c.auto||!c.url||!c.key)return;
+  clearTimeout(_syncTimer);
+  _syncTimer=setTimeout(function(){cloudSync(false)},1200);
+}
+function downloadFile(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},400);
+}
+function exportBackup(){
+  var data={app:'qarawaa',version:2,exportedAt:new Date().toISOString(),names:namesList(),receipts:receipts()};
+  downloadFile('نسخة-احتياطية-القراوعة.json',JSON.stringify(data,null,2),'application/json');
+  toast('تم تنزيل النسخة الاحتياطية ✓');
+}
+function importBackup(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(String(r.result||''));
+      if(!data||(!data.names&&!data.receipts))throw new Error('bad');
+      mergeState(data);scheduleSync();
+      toast('تم استيراد النسخة الاحتياطية ودمجها دون تكرار ✓');
+    }catch(e){toast('ملف نسخة احتياطية غير صالح')}
+    input.value='';
+  };
+  r.readAsText(f,'UTF-8');
+}
+function exportCsv(){
+  function cell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+  var lines=['\uFEFFالنوع,الاسم,الأسرة/العدد,المبلغ,التاريخ,الملف'];
+  namesList().forEach(function(n){lines.push(['اسم',cell(n.name),cell(n.family||''),'','',''].join(','))});
+  receipts().forEach(function(r){lines.push(['إيصال',cell(r.name),r.count||1,r.amount||0,cell(r.date||''),cell(r.file||'')].join(','))});
+  downloadFile('أسماء-وإيصالات-القراوعة.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  toast('تم تصدير CSV ✓');
+}
+window.addEventListener('online',function(){updateNetState();toast('عاد الاتصال — جارٍ المزامنة');cloudSync(false)});
+window.addEventListener('offline',function(){updateNetState();toast('انقطع الاتصال — يعمل التطبيق دون اتصال')});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+
+refreshStats();updateNetState();cloudSync(false);
 </script>
 </body>
 </html>

@@ -696,9 +696,9 @@ main{gap:8px}
 <div class="overlay" id="committeeSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
     <div class="sheet-head"><h2>أعضاء لجنة عشيرة القراوعة</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
-    <div class="member"><div><b>تركي الهولا</b><span>0509295566</span></div><div class="acts"><a class="call" href="tel:+966509295566" aria-label="اتصال">📞</a><a class="wa" href="https://wa.me/966509295566" target="_blank" rel="noopener" aria-label="واتساب">💬</a></div></div>
-    <div class="member"><div><b>راضي العودة</b><span>0504235650</span></div><div class="acts"><a class="call" href="tel:+966504235650" aria-label="اتصال">📞</a><a class="wa" href="https://wa.me/966504235650" target="_blank" rel="noopener" aria-label="واتساب">💬</a></div></div>
-    <div class="member"><div><b>عياش الأسمر العياش</b><span>0500324324</span></div><div class="acts"><a class="call" href="tel:+966500324324" aria-label="اتصال">📞</a><a class="wa" href="https://wa.me/966500324324" target="_blank" rel="noopener" aria-label="واتساب">💬</a></div></div>
+    <div class="member"><div><b>تركي الهولا</b><span>0509295566</span></div><div class="acts"><a class="call" href="tel:+966509295566" aria-label="اتصال">📞</a><a class="wa" href="whatsapp://send?phone=966509295566" onclick="event.preventDefault();openWhatsAppApp('966509295566','')" aria-label="واتساب">💬</a></div></div>
+    <div class="member"><div><b>راضي العودة</b><span>0504235650</span></div><div class="acts"><a class="call" href="tel:+966504235650" aria-label="اتصال">📞</a><a class="wa" href="whatsapp://send?phone=966504235650" onclick="event.preventDefault();openWhatsAppApp('966504235650','')" aria-label="واتساب">💬</a></div></div>
+    <div class="member"><div><b>عياش الأسمر العياش</b><span>0500324324</span></div><div class="acts"><a class="call" href="tel:+966500324324" aria-label="اتصال">📞</a><a class="wa" href="whatsapp://send?phone=966500324324" onclick="event.preventDefault();openWhatsAppApp('966500324324','')" aria-label="واتساب">💬</a></div></div>
   </div>
 </div>
 
@@ -1654,10 +1654,25 @@ function openMemberPage(member){
 function memberWaText(member){
   return 'السلام عليكم ورحمة الله وبركاته، أرسل إليكم إيصال مساهمتي في حملة لجنة عشيرة القراوعة، وأرفقه مع هذه الرسالة. جزاكم الله خيراً.';
 }
+function openWhatsAppApp(num,text){
+  /* الانتقال لتطبيق واتساب على الجوال مباشرة، لا واتساب ويب */
+  var isMobile=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var web='https://wa.me/'+num+(text?'?text='+encodeURIComponent(text):'');
+  if(!isMobile){window.open(web,'_blank','noopener');return}
+  var left=false;
+  function onHide(){if(document.hidden)left=true}
+  document.addEventListener('visibilitychange',onHide);
+  window.location.href='whatsapp://send?phone='+num+(text?'&text='+encodeURIComponent(text):'');
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onHide);
+    /* إن لم يفتح التطبيق (غير مثبت) فقط عندها البديل */
+    if(!left&&!document.hidden)window.open(web,'_blank','noopener');
+  },1600);
+}
 function openMemberWhatsApp(){
   var member=window._memberPage||currentMember();
   var num=MEMBER_WA[member];if(!num){toast('رقم واتساب العضو غير معروف');return}
-  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(memberWaText(member)),'_blank','noopener');
+  openWhatsAppApp(num,memberWaText(member));
 }
 function pickViewerReceipt(){
   var f=document.getElementById('viewerReceiptFile');if(!f)return;

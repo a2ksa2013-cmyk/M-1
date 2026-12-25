@@ -642,9 +642,10 @@ main{gap:8px}
       <div class="fname" id="memberPageReadyName"></div>
     </div>
     <button type="button" class="member-page-upload member-page-wa" id="memberPageSendNow" style="display:none" onclick="shareViewerReceiptNow()">
-      إرسال
-      <small>إلى واتساب العضو — الإيصال ونص الرسالة الجاهز معاً</small>
+      إرسال إلى واتساب العضو مباشرة
+      <small>يفتح محادثته بالنص الجاهز — أرسله ثم أرفق الإيصال من علامة +</small>
     </button>
+    <button type="button" class="member-page-back" id="memberPageShareFile" style="display:none" onclick="shareViewerReceiptFile()">أو إرسال الصورة مع الرسالة معاً (اختر واتساب ثم العضو)</button>
     <input type="file" id="viewerReceiptFile" accept="*/*" style="display:none" onchange="sendViewerReceipt(this)">
     <button type="button" class="member-page-back" onclick="closeSheets()">رجوع</button>
   </div>
@@ -654,8 +655,10 @@ main{gap:8px}
 <div class="overlay" id="receiptSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
     <div class="sheet-head"><h2>رفع إيصال</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div id="rcAutoHint" style="display:none;background:#EEF6F1;border:1px solid #BFD8C9;color:#0B3D2E;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700;line-height:1.8"></div>
     <div id="rcNameFields"></div>
-    <div class="field"><label for="rcAmount">مبلغ التحويل (ريال سعودي)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800"></div>
+    <div class="field"><label for="rcCount">عدد الأفراد (يُستخرج تلقائياً)</label><input type="number" id="rcCount" min="1" max="50" step="1" inputmode="numeric" value="1" onchange="rcCountChanged()"></div>
+    <div class="field"><label for="rcAmount">مبلغ التحويل (ريال سعودي)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800" onchange="rcAmountChanged()"></div>
     <input type="hidden" id="rcMember" value="عياش الأسمر العياش">
     <input type="file" id="rcFile" accept="image/*,.pdf" style="display:none" onchange="readReceiptFile(this)">
     <button type="button" class="btn gold" onclick="saveReceipt()">حفظ الإيصال</button>
@@ -874,9 +877,20 @@ function fieldValues(prefix){
   while((el=document.getElementById(prefix+'Name'+i))){out.push(el.value);i++}
   return out;
 }
-function renderRcNameFields(){
-  var old=fieldValues('rc');
-  document.getElementById('rcNameFields').innerHTML='<div class="field"><label for="rcName0">الاسم الكامل (القروعي)</label><input type="text" id="rcName0" placeholder="الاسم الكامل" value="'+esc(old[0]||'')+'"></div>';
+function renderRcNameFields(count,values){
+  var old=values||fieldValues('rc');
+  count=Math.max(1,Math.min(50,parseInt(count,10)||old.length||1));
+  document.getElementById('rcNameFields').innerHTML=nameFieldsHtml('rc',count,old);
+  var c=document.getElementById('rcCount');if(c)c.value=count;
+}
+function rcCountChanged(){
+  var c=document.getElementById('rcCount');
+  renderRcNameFields(parseInt(c.value,10)||1);
+}
+function rcAmountChanged(){
+  var amt=Number(document.getElementById('rcAmount').value)||0;
+  /* العدد تلقائياً من مبلغ التحويل: كل فرد 800 ريال */
+  if(amt>=800&&amt%800===0)renderRcNameFields(amt/800);
 }
 function addManualNames(){
   if(!requireRole('committee'))return;
@@ -896,7 +910,7 @@ function receiptData(){
   return{
     name:names.join('، '),
     names:names,
-    count:Math.max(names.length,Math.round((Number(document.getElementById('rcAmount').value)||800)/800),1),
+    count:Math.max(names.length,parseInt((document.getElementById('rcCount')||{}).value,10)||0,Math.round((Number(document.getElementById('rcAmount').value)||800)/800),1),
     amount:Number(document.getElementById('rcAmount').value)||0,currency:'SAR',
     member:document.getElementById('rcMember').value,
     file:((document.getElementById('rcFile').files[0]||window._sharedReceiptFile)||{}).name||''
@@ -944,7 +958,7 @@ function saveReceipt(){
     if(_added)save(NAMES_KEY,_all);
     if(!d.file)notifyCommittee('تنبيه نقص: سجل '+d.member+' إيصالاً باسم '+d.name+' دون صورة إيصال',d.member);
     list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
-    audit('تسجيل إيصال',d.name+' — من قبل '+d.member+' — بصمة '+(fp||'').slice(0,12));
+    audit('تسجيل إيصال',d.name+' — العدد '+d.count+' — سُجّل الاسم في كشف الأسماء تلقائياً — من قبل '+d.member+' — بصمة '+(fp||'').slice(0,12));
     showWaAlert(d);showCertificate(d);
   });
 }
@@ -961,21 +975,183 @@ function parseTransferAmount(text){
   var cand=nums.map(Number).filter(function(v){return v>=100&&v<=100000&&v%10===0});
   return cand.length?cand.sort(function(a,b){return Math.abs(a-800)-Math.abs(b-800)})[0]:0;
 }
+/* ===== استخراج تلقائي من صورة الإيصال: الاسم وعدد الأفراد والمبلغ ===== */
+function arDigits(t){
+  return String(t||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)})
+    .replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)});
+}
+var AR_COUNT_WORDS={'واحد':1,'واحدة':1,'فرد':1,'شخص':1,'اثنان':2,'اثنين':2,'اثنتان':2,'شخصان':2,'شخصين':2,'فردان':2,'فردين':2,'ثلاثة':3,'ثلاث':3,'أربعة':4,'اربعة':4,'أربع':4,'اربع':4,'خمسة':5,'خمس':5,'ستة':6,'ست':6,'سبعة':7,'سبع':7,'ثمانية':8,'ثماني':8,'تسعة':9,'تسع':9,'عشرة':10,'عشر':10};
+function parseReceiptCount(text,amount,namesFound){
+  var s=arDigits(text),m,i;
+  /* العدد من مبلغ التحويل: كل فرد 800 ريال (2400=3، 3200=4، 4000=5)،
+     ويُقارن بالعدد الصريح في النص ويؤخذ الأكبر عند التعارض */
+  var amountCount=(amount>=800&&amount%800===0)?amount/800:0;
+  /* عدد صريح في نص الإيصال */
+  var pats=[/(?:عدد\s*(?:الأفراد|الافراد|الأشخاص|الاشخاص|المساهمين|المشاركين|الأسماء|الاسماء)|العدد)\s*[:：\-]?\s*(\d{1,2})/,
+            /(\d{1,2})\s*(?:أفراد|افراد|أشخاص|اشخاص|مساهمين|مشاركين|أسماء|اسماء|نفر)/,
+            /(?:عن|لعدد|بعدد)\s*(\d{1,2})\s*(?:أفراد|افراد|أشخاص|اشخاص|مساهمين|مشاركين|أسماء|اسماء)?/];
+  for(i=0;i<pats.length;i++){m=s.match(pats[i]);if(m){var n=parseInt(m[1],10);if(n>=1&&n<=50)return Math.max(n,amountCount)}}
+  /* ٣) عدد مكتوب بالحروف: عن ثلاثة أفراد / لأربعة أشخاص */
+  var words=Object.keys(AR_COUNT_WORDS).join('|');
+  m=s.match(new RegExp('(?:عن|لعدد|بعدد|عدد)\\s+('+words+')\\s*(?:أفراد|افراد|أشخاص|اشخاص|مساهمين|مشاركين|أسماء|اسماء)?'));
+  if(m)return Math.max(AR_COUNT_WORDS[m[1]],amountCount);
+  m=s.match(new RegExp('('+words+')\\s+(?:أفراد|افراد|أشخاص|اشخاص|مساهمين|مشاركين|أسماء|اسماء)'));
+  if(m)return Math.max(AR_COUNT_WORDS[m[1]],amountCount);
+  /* ٤) عدد الأسماء المستخرجة، ثم تقريب المبلغ */
+  if(namesFound&&namesFound.length>1)return Math.max(namesFound.length,amountCount);
+  if(amountCount)return amountCount;
+  if(amount>800)return Math.max(1,Math.round(amount/800));
+  return 1;
+}
+var RECEIPT_NOISE=/(مستفيد|مرسل|محوّل|محول|مساهم|مشارك|بنك|مصرف|راجحي|إنماء|انماء|الأهلي|الاهلي|تحويل|عملية|إيصال|ايصال|حساب|آيبان|ايبان|مرجع|رقم|تاريخ|وقت|ريال|سعودي|ناجح|تمت|خدمة|تطبيق|مباشر|سريع|فوري|محلي|دولي|رسوم|ضريبة|رصيد|متاح|عملة|مبلغ|قيمة|حالة|نوع|قناة|فرع|صراف|جوال|هاتف|واتساب|لجنة|عشيرة|القراوعة|حملة|دية|مساهمة|جزاك|الله خير)/;
+var COMMITTEE_NAMES=['تركي الهولا','راضي العودة','عياش الأسمر العياش','عياش الأسمر'];
+function cleanReceiptName(raw){
+  var t=String(raw||'').replace(/[:：\-–—|]/g,' ');
+  t=t.split(/(?:المبلغ|مبلغ|ريال|التاريخ|تاريخ|رقم|الحساب|حساب|العدد|عدد|عن\s+\d|SAR)/i)[0];
+  var name=cleanNameLine(t);
+  if(!name)return '';
+  if(RECEIPT_NOISE.test(name))return '';
+  var w=name.split(' ');
+  if(w.length<2||w.length>6)return '';
+  return name;
+}
+function extractReceiptNames(text){
+  var lines=String(text||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+  var senderLabels=/(?:اسم\s*(?:المرسل|المحوّل|المحول|المساهم|المشارك|صاحب\s*الحساب)|المرسل|المحوّل|المحول|من\s*حساب|صاحب\s*الحساب|المساهم|المشارك)\s*[:：\-]?\s*(.*)$/;
+  var listLabels=/(?:الأسماء|الاسماء|المساهمون|المشاركون|عن\s*كل\s*من|أسماء\s*(?:المساهمين|المشاركين|الأفراد))\s*[:：\-]?\s*(.*)$/;
+  var beneficiary=/(?:المستفيد|المحوّل\s*إليه|المحول\s*اليه|إلى\s*حساب|الى\s*حساب|اسم\s*المستفيد)/;
+  var names=[],seen={};
+  function push(n){if(!n)return;var k=normName(n);if(k&&!seen[k]){seen[k]=1;names.push(n)}}
+  var i,m;
+  /* ١) قائمة أسماء صريحة في الإيصال (ثلاثة أو أربعة أو خمسة...) */
+  for(i=0;i<lines.length;i++){
+    if(beneficiary.test(lines[i]))continue;
+    m=lines[i].match(listLabels);
+    if(m){
+      var rest=(m[1]||'').trim();
+      var chunk=rest?[rest]:[];
+      for(var j=i+1;j<Math.min(lines.length,i+8);j++){
+        if(/(?:المبلغ|مبلغ|ريال|التاريخ|رقم|الحساب|SAR)/i.test(lines[j]))break;
+        chunk.push(lines[j]);
+      }
+      chunk.join('\n').split(/[,،;؛\n]/).forEach(function(part){
+        part.split(/\s+و(?=[\u0600-\u06FF]{2,})/).forEach(function(p){push(cleanReceiptName(p))});
+      });
+      if(names.length)return names.slice(0,50);
+    }
+  }
+  /* ٢) اسم المرسل/المحوّل صراحة، أو السطر الذي يلي الخانة */
+  for(i=0;i<lines.length;i++){
+    if(beneficiary.test(lines[i]))continue;
+    m=lines[i].match(senderLabels);
+    if(m){
+      push(cleanReceiptName(m[1]));
+      if(!names.length&&lines[i+1]&&!beneficiary.test(lines[i+1]))push(cleanReceiptName(lines[i+1]));
+      if(names.length)return names;
+    }
+  }
+  /* ٣) خانة الاسم العامة */
+  for(i=0;i<lines.length;i++){
+    if(beneficiary.test(lines[i]))continue;
+    m=lines[i].match(/^(?:الاسم)\s*[:：\-]\s*(.+)$/);
+    if(m){push(cleanReceiptName(m[1]));if(names.length)return names}
+  }
+  /* ٤) احتياط: أنظف اسم في النص، مع تفضيل غير أعضاء اللجنة
+        (اسم العضو قد يكون المستفيد في الإيصال لا صاحب المساهمة) */
+  var cands=extractNamesFromText(text).map(cleanReceiptName).filter(Boolean);
+  var nonCommittee=cands.filter(function(n){return COMMITTEE_NAMES.indexOf(n)<0});
+  var pick=(nonCommittee.length?nonCommittee:cands)[0];
+  if(pick)push(pick);
+  return names;
+}
+function parseReceiptText(text){
+  var amount=parseTransferAmount(text);
+  var names=extractReceiptNames(text);
+  var count=parseReceiptCount(text,amount,names);
+  return{amount:amount,count:count,names:names};
+}
+function applyReceiptParse(parsed){
+  if(parsed.amount)document.getElementById('rcAmount').value=parsed.amount;
+  renderRcNameFields(parsed.count,parsed.names);
+  var hint=document.getElementById('rcAutoHint');
+  if(hint){
+    if(parsed.names.length||parsed.amount){
+      hint.style.display='block';
+      hint.textContent='استُخرج تلقائياً من الإيصال: '+(parsed.names.length?parsed.names.join('، '):'الاسم لم يُقرأ')+
+        ' — العدد: '+fmt(parsed.count)+' فرد'+(parsed.amount?' — مبلغ التحويل: '+fmt(parsed.amount)+' ريال سعودي':'');
+    }else hint.style.display='none';
+  }
+}
+function prepareOcrImage(file){
+  /* تكبير الصورة وتحويلها رمادية عالية التباين لتحسين قراءة الاسم والمبلغ */
+  return new Promise(function(res){
+    try{
+      var url=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){
+        try{
+          var scale=Math.min(2.5,Math.max(1,1800/Math.max(im.width,im.height)));
+          var cv=document.createElement('canvas');
+          cv.width=Math.round(im.width*scale);cv.height=Math.round(im.height*scale);
+          var ctx=cv.getContext('2d');ctx.drawImage(im,0,0,cv.width,cv.height);
+          var data=ctx.getImageData(0,0,cv.width,cv.height),d=data.data;
+          for(var i=0;i<d.length;i+=4){
+            var g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+            g=g<140?Math.max(0,g*0.55):Math.min(255,140+(g-140)*1.5);
+            d[i]=d[i+1]=d[i+2]=g;
+          }
+          ctx.putImageData(data,0,0);
+          URL.revokeObjectURL(url);
+          if(cv.toBlob)cv.toBlob(function(b){res(b||file)},'image/png');
+          else res(file);
+        }catch(e){res(file)}
+      };
+      im.onerror=function(){res(file)};
+      im.src=url;
+    }catch(e){res(file)}
+  });
+}
 function readReceiptFile(input){
   var f=input.files&&input.files[0];if(!f)return;
-  renderRcNameFields();
-  function fallback(msg){openSheet('receiptSheet');var n=document.getElementById('rcName0');if(n)n.focus();toast(msg)}
+  renderRcNameFields(1,[]);
+  var hint=document.getElementById('rcAutoHint');if(hint)hint.style.display='none';
+  function fallback(msg){openSheet('receiptSheet');var n=document.getElementById('rcName0');if(n&&!n.value)n.focus();toast(msg)}
+  function handleText(text){
+    var parsed=parseReceiptText(text);
+    applyReceiptParse(parsed);
+    if(parsed.names.length){
+      /* الاسم والعدد والمبلغ جاهزة تلقائياً: حفظ مباشر دون طلب يدوي */
+      toast('استُخرج الاسم والعدد تلقائياً — جارٍ الحفظ…');
+      saveReceipt();
+    }else{
+      fallback('تعذرت قراءة الاسم من الإيصال — اكتبه فقط ثم حفظ (العدد والمبلغ جاهزان)');
+    }
+  }
+  var isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+  if(isPdf){
+    toast('جارٍ قراءة الإيصال…');
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(function(){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      return f.arrayBuffer();
+    }).then(function(buf){
+      return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+    }).then(function(pdf){
+      var pages=[],i;
+      for(i=1;i<=pdf.numPages;i++)pages.push(pdf.getPage(i).then(function(pg){
+        return pg.getTextContent().then(function(tc){return tc.items.map(function(it){return it.str}).join('\n')});
+      }));
+      return Promise.all(pages);
+    }).then(function(texts){handleText(texts.join('\n'))})
+    .catch(function(){fallback('اكتب الاسم فقط ثم حفظ')});
+    return;
+  }
   if(f.type.indexOf('image/')!==0){fallback('اكتب الاسم فقط ثم حفظ');return}
-  toast('جارٍ تسجيل الإيصال…');
+  toast('جارٍ قراءة الإيصال واستخراج الاسم والعدد…');
   loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
-    return Tesseract.recognize(f,'ara+eng');
+    return prepareOcrImage(f);
+  }).then(function(img){
+    return Tesseract.recognize(img,'ara+eng');
   }).then(function(res){
-    var text=(res&&res.data?res.data.text:'')||'';
-    var amt=parseTransferAmount(text);
-    if(amt)document.getElementById('rcAmount').value=amt;
-    var names=extractNamesFromText(text).filter(function(n){return !/(راجحي|مصرف|تحويل|حساب)/.test(n)});
-    if(names.length){document.getElementById('rcName0').value=names[0];saveReceipt()}
-    else fallback('اكتب الاسم فقط ثم حفظ');
+    handleText((res&&res.data?res.data.text:'')||'');
   }).catch(function(){fallback('اكتب الاسم فقط ثم حفظ')});
 }
 function approveReceipt(id){
@@ -1675,10 +1851,11 @@ function openMemberPage(member){
   window._viewerReceiptFile=null;
   var ready=document.getElementById('memberPageReady');if(ready)ready.style.display='none';
   var sendNow=document.getElementById('memberPageSendNow');if(sendNow)sendNow.style.display='none';
+  var shareFile=document.getElementById('memberPageShareFile');if(shareFile)shareFile.style.display='none';
   openSheet('memberPageSheet');
 }
 function memberWaText(member){
-  return 'السلام عليكم ورحمة الله وبركاته، أرسل إليكم إيصال مساهمتي في حملة لجنة عشيرة القراوعة، وأرفقه مع هذه الرسالة. جزاكم الله خيراً.';
+  return 'السلام عليكم ورحمة الله وبركاته، أرسل إليكم إيصال مساهمتي في حملة لجنة عشيرة القراوعة، وأرفق الإيصال تالياً لهذه الرسالة. جزاكم الله خيراً.';
 }
 function openWhatsAppApp(num,text){
   /* الانتقال لتطبيق واتساب على الجوال مباشرة، لا واتساب ويب */
@@ -1728,11 +1905,24 @@ function sendViewerReceipt(input){
   }
   if(ready)ready.style.display='flex';
   if(sendNow)sendNow.style.display='flex';
+  var shareFile=document.getElementById('memberPageShareFile');if(shareFile)shareFile.style.display='block';
   var waBtn=document.getElementById('memberPageWaBtn');if(waBtn)waBtn.style.display='none';
   if(hint)hint.style.display='none';
   toast('تم تحميل الإيصال — اضغط إرسال');
 }
 function shareViewerReceiptNow(){
+  var member=window._memberPage||currentMember();
+  var num=MEMBER_WA[member];
+  if(!num){toast('رقم واتساب العضو غير معروف');return}
+  /* إصلاح عدم الوصول: قائمة مشاركة الجهاز لا توجّه الرسالة لعضو بعينه،
+     فلا يصل شيء إن لم يُختر واتساب ثم المحادثة يدوياً.
+     الآن نفتح محادثة العضو مباشرة برقمه في تطبيق واتساب والنص جاهز،
+     ثم يُرفق الإيصال من علامة + داخل نفس المحادثة فيصل للعضو الصحيح حتماً. */
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(memberWaText(member)).catch(function(){})}catch(e){}
+  toast('نفتح محادثة '+member+' في واتساب — أرسل النص ثم أرفق الإيصال من علامة +');
+  openWhatsAppApp(num,memberWaText(member));
+}
+function shareViewerReceiptFile(){
   var file=window._viewerReceiptFile;
   var member=window._memberPage||currentMember();
   var text=memberWaText(member);
@@ -1770,9 +1960,10 @@ function uploadFor(member){
   if(!requireRole('committee'))return;
   try{localStorage.setItem('qarawaa_member',member)}catch(e){}
   document.getElementById('rcMember').value=member;
-  renderRcNameFields();
+  renderRcNameFields(1,[]);
   document.getElementById('rcName0').value='';
   document.getElementById('rcAmount').value=800;
+  var _h=document.getElementById('rcAutoHint');if(_h)_h.style.display='none';
   var f=document.getElementById('rcFile');f.value='';f.click();
 }
 (function(){var _rs=refreshStats;refreshStats=function(){_rs();renderMajlis()};renderMajlis();setInterval(renderMajlis,15000)})();

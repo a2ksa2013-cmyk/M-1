@@ -1223,7 +1223,7 @@ function renderSettingsExtras(){
 }
 
 /* ===== التخزين السحابي الدائم Supabase + نسخ احتياطي + عمل دون اتصال ===== */
-function cloudCfg(){return load(CLOUD_KEY,{url:'',key:'',auto:true})}
+function cloudCfg(){var d={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',auto:true};var c=load(CLOUD_KEY,null);return (c&&c.url&&c.key)?c:d}
 function fillCloudSettings(){
   var c=cloudCfg();
   document.getElementById('sbUrl').value=c.url||'';

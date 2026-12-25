@@ -526,20 +526,22 @@ main{gap:8px}
 /* صفحة العضو الكاملة: رفع إيصال بخط كبير وزر ضخم (لأبو أحمد وكل الأعضاء) */
 .mcard-info{cursor:pointer}
 .overlay.full{align-items:stretch;justify-content:stretch;padding:0}
-.overlay.full .sheet{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
+.overlay.full .sheet{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:18px;padding:28px 20px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.overlay.full .sheet>*{flex:0 0 auto}
+#memberPageConfirm{width:min(94vw,520px);box-sizing:border-box}
 .member-page-name{font-size:clamp(30px,9vw,44px);font-weight:900;color:#0B3D2E;line-height:1.4;margin:0}
 .member-page-hint{font-size:clamp(21px,6vw,27px);font-weight:800;color:#43584F;line-height:1.7;margin:0}
-.member-page-upload{width:min(94vw,520px);min-height:150px;border:0;border-radius:26px;background:#0E4D3A;color:#fff;font-family:inherit;font-size:clamp(32px,9vw,42px);font-weight:900;cursor:pointer;box-shadow:0 14px 34px rgba(14,77,58,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px}
+.member-page-upload{width:min(94vw,520px);min-height:132px;border:0;border-radius:26px;background:#0E4D3A;color:#fff;font-family:inherit;font-size:clamp(27px,7.6vw,38px);line-height:1.55;font-weight:900;cursor:pointer;box-shadow:0 14px 34px rgba(14,77,58,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 18px;box-sizing:border-box;text-align:center;overflow-wrap:break-word}
 .member-page-upload svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .member-page-upload:active{transform:scale(.98)}
 .member-page-wa{background:#128C4B;box-shadow:0 14px 34px rgba(18,140,75,.35)}
-.member-page-wa small{font-size:clamp(16px,4.5vw,20px);font-weight:800;line-height:1.5}
+.member-page-wa small{font-size:clamp(16px,4.5vw,20px);font-weight:800;line-height:1.8}
 .member-page-open{width:min(94vw,520px);min-height:64px;border:2px solid #128C4B;border-radius:20px;background:#E7F6EC;color:#0B5C30;font-family:inherit;font-size:clamp(20px,5.5vw,25px);font-weight:900;cursor:pointer}
-.member-page-ready{width:min(94vw,520px);display:none;flex-direction:column;align-items:center;gap:12px;background:#E7F6EC;border:2px solid #128C4B;border-radius:22px;padding:16px}
+.member-page-ready{width:min(94vw,520px);box-sizing:border-box;display:none;flex-direction:column;align-items:center;gap:12px;background:#E7F6EC;border:2px solid #128C4B;border-radius:22px;padding:16px}
 .member-page-ready img{max-width:100%;max-height:150px;border-radius:14px}
 .member-page-ready .fname{font-size:19px;font-weight:900;color:#0B3D2E;word-break:break-all}
 .member-page-ready .rtext{font-size:18px;font-weight:700;color:#43584F;line-height:1.8}
-.member-page-back{width:min(94vw,520px);min-height:72px;border:2px solid #D8CBA6;border-radius:20px;background:#F1E8D2;color:#0B3D2E;font-family:inherit;font-size:clamp(21px,6vw,26px);font-weight:900;cursor:pointer}
+.member-page-back{width:min(94vw,520px);min-height:72px;border:2px solid #D8CBA6;border-radius:20px;background:#F1E8D2;color:#0B3D2E;font-family:inherit;font-size:clamp(19px,5.4vw,24px);line-height:1.7;font-weight:900;cursor:pointer;padding:14px 18px;box-sizing:border-box;text-align:center;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -642,9 +644,9 @@ main{gap:8px}
       <div class="fname" id="memberPageReadyName"></div>
     </div>
     <div id="memberPageConfirm" style="display:none;background:#FFF8E6;border:2px solid #C9A24B;color:#0B3D2E;border-radius:16px;padding:14px 16px;margin:12px 0;font-weight:700;line-height:2;text-align:right"></div>
-    <button type="button" class="member-page-upload member-page-wa" id="memberPageSendNow" style="display:none" onclick="shareViewerReceiptNow()">
-      إرسال إلى واتساب العضو مباشرة
-      <small>يفتح محادثته بالنص الجاهز — أرسله ثم أرفق الإيصال من علامة +</small>
+    <button type="button" class="member-page-upload member-page-wa" id="memberPageSendNow" style="display:none" onclick="confirmSendToCommittee()">
+      تأكيد وإرسال للجنة
+      <small>يصل الإيصال والاسم والإشعار لأعضاء اللجنة داخل التطبيق تلقائياً — دون واتساب</small>
     </button>
     <button type="button" class="member-page-back" id="memberPageShareFile" style="display:none" onclick="shareViewerReceiptFile()">أو إرسال الصورة مع الرسالة معاً (اختر واتساب ثم العضو)</button>
     <input type="file" id="viewerReceiptFile" accept="*/*" style="display:none" onchange="sendViewerReceipt(this)">
@@ -1004,7 +1006,7 @@ function parseReceiptCount(text,amount,namesFound){
   if(amount>800)return Math.max(1,Math.round(amount/800));
   return 1;
 }
-var RECEIPT_NOISE=/(مستفيد|مرسل|محوّل|محول|مساهم|مشارك|عميل|دافع|بنك|الأول|البلاد|الجزيرة|ساب|استثمار|فرنسي|بريطاني|مصرف|راجحي|إنماء|انماء|الأهلي|الاهلي|تحويل|عملية|إيصال|ايصال|حساب|آيبان|ايبان|مرجع|رقم|تاريخ|وقت|ريال|سعودي|ناجح|تمت|خدمة|تطبيق|مباشر|سريع|فوري|محلي|دولي|رسوم|ضريبة|رصيد|متاح|عملة|مبلغ|قيمة|حالة|نوع|قناة|فرع|صراف|جوال|هاتف|واتساب|لجنة|عشيرة|القراوعة|حملة|دية|مساهمة|جزاك|الله خير)/;
+var RECEIPT_NOISE=/(حوالة|حوالات|داخلية|الداخلية|خارجية|الخارجية|صادرة|الصادرة|واردة|الواردة|تفاصيل|الغرض|غرض|إيداع|ايداع|سحب|فاتورة|مدفوعات|تحويلات|مستفيد|مرسل|محوّل|محول|مساهم|مشارك|عميل|دافع|بنك|الأول|البلاد|الجزيرة|ساب|استثمار|فرنسي|بريطاني|مصرف|راجحي|إنماء|انماء|الأهلي|الاهلي|تحويل|عملية|إيصال|ايصال|حساب|آيبان|ايبان|مرجع|رقم|تاريخ|وقت|ريال|سعودي|ناجح|تمت|خدمة|تطبيق|مباشر|سريع|فوري|محلي|دولي|رسوم|ضريبة|رصيد|متاح|عملة|مبلغ|قيمة|حالة|نوع|قناة|فرع|صراف|جوال|هاتف|واتساب|لجنة|عشيرة|القراوعة|حملة|دية|مساهمة|جزاك|الله خير)/;
 var COMMITTEE_NAMES=['تركي الهولا','راضي العودة','عياش الأسمر العياش','عياش الأسمر'];
 function cleanReceiptName(raw){
   var t=String(raw||'').replace(/[:：\-–—|]/g,' ');
@@ -1018,9 +1020,9 @@ function cleanReceiptName(raw){
 }
 function extractReceiptNames(text){
   var lines=String(text||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
-  var senderLabels=/(?:اسم\s*(?:المرسل|المحوّل|المحول|المساهم|المشارك|العميل|صاحب\s*الحساب|الدافع)|المرسل|المحوّل|المحول|من\s*حساب|صاحب\s*الحساب|المساهم|المشارك|العميل|الدافع|Sender|From)\s*[:：\-]?\s*(.*)$/i;
+  var senderLabels=/^\s*(?:اسم\s*(?:المرسل|المحوّل|المحول|المساهم|المشارك|العميل|صاحب\s*الحساب|الدافع)|بيانات\s*(?:المرسل|المحوّل|المحول)|المحوّل\s*من|المحول\s*من|المرسل|المحوّل|المحول|من\s*حساب|حساب\s*المرسل|صاحب\s*الحساب|المساهم|المشارك|العميل|الدافع|Sender(?:\s*Name)?|From(?:\s*Account)?|Payer|من(?=[\s:：\-]|$))\s*(?:From|من(?=[\s:：\-]|$))?\s*[:：\-]?\s*(.*)$/i;
   var listLabels=/(?:الأسماء|الاسماء|المساهمون|المشاركون|عن\s*كل\s*من|أسماء\s*(?:المساهمين|المشاركين|الأفراد))\s*[:：\-]?\s*(.*)$/;
-  var beneficiary=/(?:المستفيد|المحوّل\s*إليه|المحول\s*اليه|إلى\s*حساب|الى\s*حساب|اسم\s*المستفيد|Beneficiary|To\s*:)/i;
+  var beneficiary=/^\s*(?:اسم\s*المستفيد|بيانات\s*المستفيد|المستفيد|المحوّل\s*إليه|المحول\s*اليه|إلى\s*حساب|الى\s*حساب|Beneficiary(?:\s*Name)?|To\b|إلى(?=[\s:：\-]|$)|الى(?=[\s:：\-]|$))\s*(?:To\b|إلى(?=[\s:：\-]|$)|الى(?=[\s:：\-]|$))?\s*[:：\-]?\s*(.*)$/i;
   var names=[],seen={};
   function push(n){if(!n)return;var k=normName(n);if(k&&!seen[k]){seen[k]=1;names.push(n)}}
   var i,m;
@@ -1041,13 +1043,18 @@ function extractReceiptNames(text){
       if(names.length)return names.slice(0,50);
     }
   }
-  /* ٢) اسم المرسل/المحوّل صراحة، أو السطر الذي يلي الخانة */
+  /* ٢) اسم المرسل/المحوّل صراحة، أو الأسطر التي تلي الخانة
+        (إيصال الراجحي: خانة «من / From» وحدها والاسم في السطر التالي،
+         وعنوان «حوالة داخلية صادرة» ضجيج لا يُلتقط اسماً أبداً) */
   for(i=0;i<lines.length;i++){
     if(beneficiary.test(lines[i]))continue;
     m=lines[i].match(senderLabels);
     if(m){
       push(cleanReceiptName(m[1]));
-      if(!names.length&&lines[i+1]&&!beneficiary.test(lines[i+1]))push(cleanReceiptName(lines[i+1]));
+      for(var k=i+1;!names.length&&k<Math.min(lines.length,i+4);k++){
+        if(beneficiary.test(lines[k])||senderLabels.test(lines[k]))break;
+        push(cleanReceiptName(lines[k]));
+      }
       if(names.length)return names;
     }
   }
@@ -1059,10 +1066,25 @@ function extractReceiptNames(text){
   }
   /* ٤) احتياط: أنظف اسم في النص، مع تفضيل غير أعضاء اللجنة
         (اسم العضو قد يكون المستفيد في الإيصال لا صاحب المساهمة) */
-  var cands=extractNamesFromText(text).map(cleanReceiptName).filter(Boolean);
-  var nonCommittee=cands.filter(function(n){return COMMITTEE_NAMES.indexOf(n)<0});
-  var pick=(nonCommittee.length?nonCommittee:cands)[0];
-  if(pick)push(pick);
+  var benNames={};
+  for(i=0;i<lines.length;i++){
+    m=lines[i].match(beneficiary);
+    if(m){var bn=cleanReceiptName(m[1]);if(bn)benNames[normName(bn)]=1;
+      for(var q=i+1;q<Math.min(lines.length,i+3);q++){bn=cleanReceiptName(lines[q]);if(bn){benNames[normName(bn)]=1;break}}}
+  }
+  var scored=[];
+  for(i=0;i<lines.length;i++){
+    if(beneficiary.test(lines[i])||senderLabels.test(lines[i]))continue;
+    var cand=cleanReceiptName(lines[i]);
+    if(!cand||benNames[normName(cand)])continue;
+    var sc=0,wc=cand.split(' ').length;
+    if(wc>=3&&wc<=4)sc+=2;
+    if(/(العنزي|القروعي|القراوعي|الأسمر|الاسمر)/.test(cand))sc+=3;
+    if(COMMITTEE_NAMES.indexOf(cand)>-1)sc-=2;
+    scored.push({n:cand,sc:sc,idx:i});
+  }
+  scored.sort(function(a,b){return b.sc-a.sc||a.idx-b.idx});
+  if(scored.length)push(scored[0].n);
   return names;
 }
 function parseReceiptText(text){
@@ -1333,7 +1355,7 @@ function cleanNameLine(line){
   t=t.replace(/(?:السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو|الحجة|القعدة)/g,' ');
   /* الاسم فقط: كلمات عربية */
   var words=t.replace(/[^\u0600-\u06FF\s]/g,' ').split(/\s+/).filter(function(w){
-    return w.length>1&&!/^(الاسم|الأسماء|اسم|المشارك|المشاركون|المساهم|المساهمون|الأسرة|العائلة|المبلغ|رقم|العدد|الإجمالي|المجموع|بيان|كشف|قائمة|حساب|تحويل|مصرف|الراجحي|هاتف|جوال|واتساب|تاريخ|الحالة|تم|لم|يتم|سدد|مسدد|غير|مدفوع|الدفع|ريال|التاريخ|الجمعة|ديسمبر|المساهمة|الحملة|دية|لجنة|عشيرة|القراوعة|المساهمين|المشاركين|المسددين|إجمالي|الإجمالي|هـ|المتبقي|المسجلون)$/.test(w);
+    return w.length>1&&!/^(الاسم|الأسماء|اسم|المشارك|المشاركون|المساهم|المساهمون|الأسرة|العائلة|المبلغ|رقم|العدد|الإجمالي|المجموع|بيان|كشف|قائمة|حساب|تحويل|مصرف|الراجحي|هاتف|جوال|واتساب|تاريخ|الحالة|تم|لم|يتم|سدد|مسدد|غير|مدفوع|الدفع|ريال|التاريخ|الجمعة|ديسمبر|المساهمة|الحملة|دية|لجنة|عشيرة|القراوعة|المساهمين|المشاركين|المسددين|إجمالي|الإجمالي|هـ|المتبقي|المسجلون|حوالة|حوالات|داخلية|الداخلية|خارجية|الخارجية|صادرة|الصادرة|واردة|الواردة|تفاصيل|الغرض|غرض|إيداع|سحب|فاتورة|مدفوعات|من|إلى|الى)$/.test(w);
   });
   t=words.join(' ').trim();
   if(t.length<4)return '';
@@ -1642,7 +1664,7 @@ function mergeState(remote){
   (remote.names||[]).forEach(function(n){
     if(!n||!n.name)return;
     var ex=byKey[normName(n.name)];
-    if(!ex){var nn={id:n.id||uid(),name:n.name,family:n.family||''};if(n.deleted){nn.deleted=true;nn.deletedAt=n.deletedAt}if(n.restoredAt)nn.restoredAt=n.restoredAtall.push(nn);byKey[normName(n.name)]=nn}
+    if(!ex){var nn={id:n.id||uid(),name:n.name,family:n.family||''};if(n.deleted){nn.deleted=true;nn.deletedAt=n.deletedAt}if(n.restoredAt)nn.restoredAt=n.restoredAt;all.push(nn);byKey[normName(n.name)]=nn}
     else if(n.deleted&&(!ex.deleted||String(n.deletedAt||'')>String(ex.restoredAt||''))){ex.deleted=true;ex.deletedAt=n.deletedAt}
     else if(!n.deleted&&ex.deleted&&String(n.restoredAt||'')>String(ex.deletedAt||'')){delete ex.deleted;delete ex.deletedAt;ex.restoredAt=n.restoredAt}
   });
@@ -1873,7 +1895,7 @@ function openMemberPage(member){
   var ready=document.getElementById('memberPageReady');if(ready)ready.style.display='none';
   var confirmBox=document.getElementById('memberPageConfirm');if(confirmBox)confirmBox.style.display='none';
   window._viewerParsed=null;
-  var sendNow=document.getElementById('memberPageSendNow');if(sendNow)sendNow.style.display='none';
+  var sendNow=document.getElementById('memberPageSendNow');if(sendNow){sendNow.style.display='none';sendNow.disabled=false;sendNow.style.opacity=''}window._viewerSent=false;window._viewerParsePromise=null;
   var shareFile=document.getElementById('memberPageShareFile');if(shareFile)shareFile.style.display='none';
   openSheet('memberPageSheet');
 }
@@ -1894,7 +1916,7 @@ function showViewerConfirm(parsed){
       esc(parsed.names.length?parsed.names.join('، '):'لم يُقرأ الاسم')+
       '<br>عدد الأفراد: '+fmt(parsed.count||1)+
       '<br>مبلغ التحويل: '+fmt(parsed.amount||0)+' ريال سعودي'+
-      '<br>إن كانت صحيحة اضغط «إرسال إلى واتساب العضو مباشرة».';
+      '<br>إن كانت صحيحة اضغط «تأكيد وإرسال للجنة» وسيصلهم تلقائياً داخل التطبيق.';
   }else{
     box.innerHTML='⚠ تعذرت قراءة الاسم والمبلغ من الإيصال تلقائياً — تأكد من وضوح الصورة قبل الإرسال.';
   }
@@ -1904,15 +1926,17 @@ function openWhatsAppApp(num,text){
   var isMobile=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var web='https://wa.me/'+num+(text?'?text='+encodeURIComponent(text):'');
   if(!isMobile){window.open(web,'_blank','noopener');return}
+  /* تنقّل مباشر لتطبيق واتساب فقط — لا window.open مؤجلاً،
+     فهو ما كان يثير إطار «السماح/حظر» المنبثق في سفاري */
   var left=false;
   function onHide(){if(document.hidden)left=true}
   document.addEventListener('visibilitychange',onHide);
   window.location.href='whatsapp://send?phone='+num+(text?'&text='+encodeURIComponent(text):'');
   setTimeout(function(){
     document.removeEventListener('visibilitychange',onHide);
-    /* إن لم يفتح التطبيق (غير مثبت) فقط عندها البديل */
-    if(!left&&!document.hidden)window.open(web,'_blank','noopener');
-  },1600);
+    /* إن لم يفتح التطبيق (غير مثبت) تنقّل مباشر في نفس الصفحة، دون إطار منبثق */
+    if(!left&&!document.hidden)window.location.href=web;
+  },2000);
 }
 function openMemberWhatsApp(){
   var member=window._memberPage||currentMember();
@@ -1947,7 +1971,6 @@ function sendViewerReceipt(input){
   }
   if(ready)ready.style.display='flex';
   if(sendNow)sendNow.style.display='flex';
-  var shareFile=document.getElementById('memberPageShareFile');if(shareFile)shareFile.style.display='block';
   var waBtn=document.getElementById('memberPageWaBtn');if(waBtn)waBtn.style.display='none';
   if(hint)hint.style.display='none';
   toast('تم تحميل الإيصال — جارٍ قراءة الاسم والعدد والمبلغ للتأكيد…');
@@ -1957,12 +1980,93 @@ function sendViewerReceipt(input){
   var parsePromise=null;
   if(isPdf)parsePromise=pdfReceiptParse(file);
   else if(file.type&&file.type.indexOf('image/')===0)parsePromise=ocrReceiptParse(file);
+  window._viewerParsePromise=parsePromise;
   if(parsePromise){
     parsePromise.then(function(parsed){showViewerConfirm(parsed)})
       .catch(function(){showViewerConfirm(null)});
   }else{
     showViewerConfirm(null);
   }
+}
+function receiptThumb(file){
+  return new Promise(function(res){
+    if(!file||!file.type||file.type.indexOf('image/')!==0){res('');return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var scale=Math.min(1,800/Math.max(im.width,im.height));
+          var cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
+          cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+          var url=cv.toDataURL('image/jpeg',0.72);
+          res(url.length<400000?url:'');
+        }catch(e){res('')}
+      };
+      im.onerror=function(){res('')};im.src=rd.result;
+    };
+    rd.onerror=function(){res('')};rd.readAsDataURL(file);
+  });
+}
+/* زر التأكيد يكفي: ضغطة واحدة ترسل الإيصال والاسم والإشعار تلقائياً
+   لأعضاء اللجنة داخل التطبيق بالمزامنة السحابية، دون تحويل إلى واتساب.
+   حدّ واتساب بصدق: لا توجد طريقة رسمية لإرسال رسالة واتساب صامتة من
+   موقع/تطبيق ويب؛ الإرسال التلقائي داخل واتساب نفسه يتطلب حساب
+   WhatsApp Business Platform برقم مخصص وخادماً، وهو غير مهيأ هنا. */
+function confirmSendToCommittee(){
+  if(window._viewerSent){toast('أُرسل إيصالك للجنة من قبل ✓');return}
+  var member=window._memberPage||currentMember();
+  var file=window._viewerReceiptFile;
+  var btn=document.getElementById('memberPageSendNow');
+  if(btn){btn.disabled=true;btn.style.opacity='.65'}
+  toast('جارٍ إرسال إيصالك للجنة تلقائياً…');
+  var ready=window._viewerParsePromise?window._viewerParsePromise.catch(function(){return null}):Promise.resolve(window._viewerParsed);
+  ready.then(function(parsed){
+    parsed=parsed||window._viewerParsed||{names:[],count:1,amount:0};
+    var fpPromise=(file&&file.arrayBuffer)?file.arrayBuffer().then(sha256Hex).catch(function(){return ''}):Promise.resolve('');
+    return Promise.all([fpPromise,receiptThumb(file)]).then(function(vals){
+      var fp=vals[0],img=vals[1]||'';
+      var list=receiptsRaw();
+      for(var i=0;i<list.length;i++){
+        if(fp&&list[i].fingerprint===fp&&!list[i].deleted){
+          window._viewerSent=true;
+          toast('هذا الإيصال وصل للجنة من قبل ✓ لا حاجة لإعادة الإرسال');
+          return null;
+        }
+      }
+      var names=(parsed.names||[]).filter(Boolean);
+      var d={
+        id:uid(),fingerprint:fp||'',date:new Date().toISOString(),
+        name:names.length?names.join('، '):'مرسل إيصال — لم يُقرأ الاسم',
+        names:names,
+        count:Math.max(1,parsed.count||1,names.length),
+        amount:Number(parsed.amount)||0,currency:'SAR',
+        member:member,file:file?file.name:'',
+        img:img,source:'تطبيق — تأكيد المرسل',
+        status:'وارد من المرسل — بانتظار اعتماد اللجنة'
+      };
+      list.unshift(d);save(RC_KEY,list);
+      var all=namesRaw(),ex={},added=0;
+      all.forEach(function(n){ex[normName(n.name)]=1});
+      names.forEach(function(nm){var k=normName(nm);if(k&&!ex[k]){ex[k]=1;all.push({id:uid(),name:nm,family:'',addedBy:'وارد عبر التطبيق إلى '+member});added++}});
+      if(added)save(NAMES_KEY,all);
+      audit('إيصال وارد بتأكيد المرسل',d.name+' — العدد '+d.count+' — مبلغ التحويل '+d.amount+' ريال سعودي — إلى '+member);
+      notifyCommittee('📩 إيصال جديد وصل تلقائياً داخل التطبيق إلى '+member+'\nالاسم: '+d.name+'\nعدد الأفراد: '+fmt(d.count)+'\nمبلغ التحويل: '+fmt(d.amount)+' ريال سعودي\nبانتظار اعتماد اللجنة',member);
+      refreshStats();
+      window._viewerSent=true;
+      var box=document.getElementById('memberPageConfirm');
+      return cloudSync(false).then(function(ok){
+        if(box){box.style.display='block';box.innerHTML=ok?
+          '✓ تم الإرسال للجنة تلقائياً داخل التطبيق — وصل الإيصال والاسم والإشعار لأعضاء اللجنة، جزاك الله خيراً.':
+          '✓ حُفظ إيصالك في التطبيق وسيُرسل للجنة تلقائياً عند عودة الاتصال، جزاك الله خيراً.'}
+        toast(ok?'تم الإرسال للجنة تلقائياً ✓ جزاك الله خيراً':'حُفظ الإيصال وسيُرسل تلقائياً عند عودة الاتصال ✓');
+      });
+    });
+  }).catch(function(){
+    if(btn){btn.disabled=false;btn.style.opacity=''}
+    toast('تعذر الإرسال — تأكد من الاتصال ثم اضغط التأكيد مرة أخرى');
+  });
 }
 function shareViewerReceiptNow(){
   var member=window._memberPage||currentMember();

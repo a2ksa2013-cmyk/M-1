@@ -396,103 +396,188 @@ main{justify-content:space-evenly}
   .cup{padding:3px 2px}
   .pulse{padding:5px 10px}
 }
+
+/* ===== تصميم عصري فاتح مستوحى من صورة المستخدم ===== */
+body{background:#EDEBE6;color:#17302B}
+.app{background:#FCFBF7;background:linear-gradient(180deg,#FFFFFF,#FAF7EF);position:relative;overflow:hidden}
+.app:before{background-image:radial-gradient(1.5px 1.5px at 12% 10%,rgba(201,162,75,.5) 50%,transparent 51%),radial-gradient(1.2px 1.2px at 86% 16%,rgba(14,77,58,.35) 50%,transparent 51%),radial-gradient(1.2px 1.2px at 70% 88%,rgba(201,162,75,.45) 50%,transparent 51%)}
+.app:after{color:rgba(14,77,58,.045);top:52%}
+header{padding:14px 18px 0;text-align:center;position:relative;z-index:2}
+.top-actions{position:absolute;top:12px;inset-inline-end:14px;display:flex;gap:6px;z-index:3}
+.icon-btn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid #E7DFC9;background:#fff;color:#0E4D3A;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.icon-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero-title{display:flex;align-items:center;justify-content:center;gap:9px}
+.star-orn{width:34px;height:34px;color:#0E4D3A;flex:0 0 auto}
+.hero-title h1{margin:0;font-size:clamp(22px,3.4vh,27px);font-weight:700;color:#0B3D2E;line-height:1.4;white-space:nowrap}
+.hero-sub{margin:2px 0 0;color:#8A6D2F;font-size:14.5px;font-weight:700}
+header .role-chip{display:inline-block;margin-top:5px;background:#F3EDDA;border:1px solid #E0D2A8;color:#7A5F22;border-radius:999px;padding:0 11px;font-size:11px;font-weight:700}
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:9px;padding:10px 18px 4px;position:relative;z-index:2}
+.total-bar{background:#FDFBF3;border:1.5px solid #E4D6AC;border-radius:999px;padding:10px 20px 9px;box-shadow:0 3px 12px rgba(120,95,30,.07)}
+.total-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;color:#17302B;white-space:nowrap}
+.total-lbl{display:flex;align-items:center;gap:7px;font-weight:700}
+.total-lbl svg{width:18px;height:18px;fill:none;stroke:#8A6D2F;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.total-row b{color:#8A6D2F;font-size:17px}
+.total-progress{height:5px;background:#EFE6CC;border-radius:999px;overflow:hidden;margin:7px 4px 6px}
+.total-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0E4D3A,#C9A24B);border-radius:999px;transition:width .8s ease}
+.total-meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#6B7A70;white-space:nowrap}
+.total-meta b{color:#0B3D2E}
+.members-head{margin:2px 2px 0;font-size:17px;color:#17302B;font-weight:700}
+.member-cards{display:flex;flex-direction:column;gap:10px}
+.mcard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FEFCF6;border:1.5px solid #E9E0C8;border-radius:18px;padding:13px 16px;box-shadow:0 3px 12px rgba(120,95,30,.06)}
+.mcard-info{display:flex;align-items:center;gap:11px;min-width:0}
+.mcard-av{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:#F6EFDB;border:1px solid #E4D6AC;color:#0E4D3A;display:flex;align-items:center;justify-content:center}
+.mcard-av svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mcard-info b{display:block;font-size:17px;color:#17302B;line-height:1.4}
+.mcard-info span{display:block;font-size:12.5px;color:#6B7A70;white-space:nowrap}
+.upload-btn{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:#0E4D3A;color:#fff;border:0;border-radius:11px;padding:10px 16px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(14,77,58,.25)}
+.upload-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.upload-btn:active{transform:scale(.96)}
+.upload-btn.ghost{background:#F3EDDA;color:#0B3D2E;box-shadow:none;border:1px solid #E0D2A8}
+.quick-row{display:flex;gap:7px;background:none;border:0;box-shadow:none;padding:0;position:static}
+.quick-row button{flex:1;min-width:0;background:#fff;border:1.5px solid #E9E0C8;border-radius:15px;color:#0B3D2E;font-size:11.5px;font-weight:700;padding:8px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.3}
+.quick-row button svg{width:19px;height:19px;fill:none;stroke:#8A6D2F;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick-row button:active{transform:scale(.96)}
+.update-bar{background:#fff;border:1.5px solid #E9E0C8;border-radius:16px;padding:9px 14px;text-align:center;color:#6B7A70;font-size:13px}
+.update-bar .dot-sep{margin:0 7px;color:#C9A24B}
+.update-bar p{margin:3px 0 0;font-size:12px;color:#8A978E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.credit{margin:6px auto 8px;padding:3px 12px;font-size:11.5px;background:#F3EDDA;border:1px solid #E0D2A8;color:#7A5F22;box-shadow:none;align-self:center;width:auto;display:flex}
+.credit b{color:#0B3D2E}
+.credit .credit-ic{width:16px;height:16px;font-size:9px;background:#0E4D3A;color:#F2D98C;box-shadow:none}
+.sheet{background:#FCFBF7;color:#17302B}
+.sheet-head h2,.field label,.member b,.bank .num,.sign,.stats-grid b,.import-stats b,.rc-row b,.name-row b{color:#0B3D2E}
+.member,.rc-row,.name-row,.stats-grid div,.import-stats div,.audit-row,.switch-row{background:#fff;border-color:#E9E0C8;color:#17302B}
+.field input,textarea,.member-pick button{background:#fff;border-color:#D8CBA6;color:#17302B}
+.bank{background:#FDFBF3}
+.statement-text{color:#17302B}
+@media(max-height:700px){
+  header{padding-top:9px}.star-orn{width:28px;height:28px}
+  .hero-title h1{font-size:21px}.hero-sub{font-size:13px}
+  main{gap:7px;padding-top:7px}
+  .total-bar{padding:8px 16px 7px}.total-row{font-size:15px}
+  .members-head{font-size:15.5px}
+  .member-cards{gap:8px}.mcard{padding:10px 14px}
+  .mcard-av{width:36px;height:36px}.mcard-info b{font-size:15.5px}
+  .upload-btn{padding:8px 13px;font-size:13.5px}
+  .quick-row button{padding:6px 2px 5px;font-size:11px}
+  .update-bar{padding:7px 12px}
+}
+@media(max-height:600px){
+  .hero-sub{display:none}
+  .hero-title h1{font-size:19px}.star-orn{width:24px;height:24px}
+  header .role-chip{margin-top:3px}
+  .total-meta{display:none}
+  .mcard{padding:8px 12px}.mcard-av{width:31px;height:31px}
+  .mcard-info b{font-size:14.5px}.mcard-info span{font-size:11.5px}
+  .upload-btn{padding:7px 11px;font-size:12.5px}
+  .quick-row button svg{width:16px;height:16px}
+  .update-bar p{display:none}
+  .credit{margin-bottom:5px}
+}
+@media(max-width:350px){
+  .hero-title h1{font-size:19px}
+  .total-row{font-size:13.5px}.total-row b{font-size:14.5px}
+  .mcard-info span{font-size:11px}
+  .upload-btn{padding:8px 10px;font-size:12.5px}
+}
+
+/* إصلاح صف الخدمات والوزن */
+.quick-row{display:flex!important;flex-direction:row;grid-column:auto;grid-row:auto;background:none}
+.quick-row:before{display:none!important;content:none}
+.quick-row button{flex:1 1 0;border-top:1.5px solid #E9E0C8}
+main{gap:8px}
+.mcard{padding:11px 16px}
+@media(max-height:700px){.mcard{padding:9px 14px}main{gap:6px}}
+@media(max-height:600px){.mcard{padding:7px 12px}.members-head{font-size:14.5px}}
+
+@media(max-height:540px){
+  .hero-sub,header .role-chip,.total-meta,.update-bar p{display:none}
+  .hero-title h1{font-size:18px}.star-orn{width:22px;height:22px}
+  header{padding-top:6px}main{gap:5px;padding-top:5px}
+  .total-bar{padding:6px 14px}.members-head{font-size:13.5px}
+  .mcard{padding:6px 11px}.mcard-av{width:27px;height:27px}
+  .quick-row button{padding:4px 2px;font-size:10.5px}
+  .update-bar{padding:5px 10px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="topbar">
-    <div class="brand"><span class="logo"><i>◆</i></span> لجنة عشيرة القراوعة</div>
-    <span style="display:flex;align-items:center;gap:2px">
-    <button type="button" class="bell no-dot" aria-label="الإعدادات والتخزين السحابي" title="الإعدادات والتخزين السحابي والنسخ الاحتياطي" onclick="openSheet('settingsSheet')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+  <div class="top-actions">
+    <button type="button" class="icon-btn" aria-label="الإعدادات والتخزين السحابي" title="الإعدادات والتخزين السحابي" onclick="openSheet('settingsSheet')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
     </button>
-    <button type="button" class="bell" aria-label="التنويهات" onclick="openSheet('noticesSheet')"><span class="bell-badge" id="bellBadge">0</span>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+    <button type="button" class="icon-btn" aria-label="التنويهات" onclick="openSheet('noticesSheet')"><span class="bell-badge" id="bellBadge">0</span>
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
     </button>
-    </span>
   </div>
-  <div class="strip"></div>
+  <div class="hero-title">
+    <svg class="star-orn" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="13" y="13" width="22" height="22"/><rect x="13" y="13" width="22" height="22" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="4.5"/></g></svg>
+    <h1>لجنة عشيرة القراوعة</h1>
+  </div>
+  <p class="hero-sub">حملة سداد دية حامد مفلح العواجي العنزي</p>
+  <span class="role-chip" id="roleChip">👁 مشاهد</span>
 </header>
 
 <main>
-  <div class="majlis-title">
-    <h1>حملة سداد دية حامد مفلح العواجي العنزي</h1>
-    <p>مجلس الفزعة الحي — 800 ريال لكل فرد</p>
-    <span class="role-chip" id="roleChip">👁 مشاهد</span>
-  </div>
-
-  <section class="orbit" aria-label="مجلس الفزعة">
-    <div class="seal" id="sealRing"><div class="seal-in">
-      <div class="flame">🔥</div>
-      <div class="pct" id="campPct">—</div>
-      <div class="pct-lbl">نسبة الإنجاز</div>
-      <div class="per2">نار الفزعة مشتعلة</div>
-    </div></div>
-    <div style="display:none"><i id="campBar"></i></div>
-
-    <button type="button" class="node main-act n-top committee-only" onclick="openSheet('receiptSheet')">
-      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع إيصال
-    </button>
-    <button type="button" class="node main-act n-top viewer-only" onclick="openSheet('campaignSheet')">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإنجازات
-    </button>
-    <button type="button" class="node n-tr" onclick="openSheet('contributorsSheet')">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>كشف المساهمين
-      <span class="up-mini committee-only" title="رفع الأسماء" onclick="event.stopPropagation();openSheet('namesUploadSheet')">⬆</span>
-    </button>
-    <button type="button" class="node n-br" onclick="openSheet('statementSheet')">
-      <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>البيانات الرسمية
-    </button>
-    <button type="button" class="node n-bot" onclick="openSheet('committeeSheet')">
-      <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>أعضاء اللجنة
-    </button>
-    <button type="button" class="node n-bl" onclick="openSheet('myReceiptsSheet')">
-      <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إيصالاتي
-    </button>
-    <button type="button" class="node n-tl" onclick="openSheet('noticesSheet')">
-      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>التنويهات
-    </button>
+  <section class="total-bar" aria-label="إجمالي الإيصالات">
+    <div class="total-row">
+      <span class="total-lbl"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إجمالي الإيصالات المسجلة:</span>
+      <b><span id="totalReceipts">0</span> إيصال</b>
+    </div>
+    <div class="total-progress"><i id="campBar"></i></div>
+    <div class="total-meta">
+      <span>المسجلون <b id="campPeople">0</b></span>
+      <span>المسددون <b id="campPaidPeople">0</b></span>
+      <span>المتبقي <b id="campRemain">—</b></span>
+      <span>الإنجاز <b id="campPct">—</b></span>
+    </div>
   </section>
 
-  <section class="seats" aria-label="مقاعد اللجنة">
-    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">ت</span>تركي الهولا<span id="seatTurki">مقعد اللجنة</span></button>
-    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">ر</span>راضي العودة<span id="seatRadi">مقعد اللجنة</span></button>
-    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">✦</span>عياش الأسمر<span id="seatAyyash">مقعد اللجنة</span></button>
+  <h2 class="members-head">أعضاء اللجنة والتوثيق</h2>
+
+  <section class="member-cards">
+    <article class="mcard">
+      <div class="mcard-info">
+        <span class="mcard-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg></span>
+        <div><b>تركي الهولا</b><span id="seatTurki">عدد الإيصالات المضافة: 0 إيصال</span></div>
+      </div>
+      <button type="button" class="upload-btn committee-only" onclick="uploadFor('تركي الهولا')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع إيصال</button>
+      <button type="button" class="upload-btn ghost viewer-only" onclick="openSheet('committeeSheet')">تواصل</button>
+    </article>
+    <article class="mcard">
+      <div class="mcard-info">
+        <span class="mcard-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg></span>
+        <div><b>راضي العودة</b><span id="seatRadi">عدد الإيصالات المضافة: 0 إيصال</span></div>
+      </div>
+      <button type="button" class="upload-btn committee-only" onclick="uploadFor('راضي العودة')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع إيصال</button>
+      <button type="button" class="upload-btn ghost viewer-only" onclick="openSheet('committeeSheet')">تواصل</button>
+    </article>
+    <article class="mcard">
+      <div class="mcard-info">
+        <span class="mcard-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg></span>
+        <div><b>عياش الأسمر</b><span id="seatAyyash">عدد الإيصالات المضافة: 0 إيصال</span></div>
+      </div>
+      <button type="button" class="upload-btn committee-only" onclick="uploadFor('عياش الأسمر العياش')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع إيصال</button>
+      <button type="button" class="upload-btn ghost viewer-only" onclick="openSheet('committeeSheet')">تواصل</button>
+    </article>
   </section>
 
-  <section class="cups">
-    <div class="cup"><b id="campPeople">0</b>المسجلون</div>
-    <div class="cup"><b id="campPaidPeople">0</b>المسددون</div>
-    <div class="cup"><b id="campRemain">—</b>المتبقي</div>
-  </section>
+  <nav class="quick-row" aria-label="خدمات سريعة">
+    <button type="button" onclick="openSheet('contributorsSheet')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>كشف المساهمين</button>
+    <button type="button" class="committee-only" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع الأسماء</button>
+    <button type="button" onclick="openSheet('statementSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>البيانات الرسمية</button>
+    <button type="button" onclick="openSheet('campaignSheet')"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإنجازات</button>
+    <button type="button" onclick="openSheet('myReceiptsSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إيصالاتي</button>
+  </nav>
 
-  <section class="pulse" aria-label="نبض المجلس">
-    <div class="p-head"><span class="dot-live"></span>نبض المجلس — آخر حركة</div>
+  <section class="update-bar">
+    <span id="lastUpdate">آخر تحديث: الآن</span><span class="dot-sep">•</span><span>نسخة إدارة اللجنة</span>
     <p id="pulseText">بدء استقبال إيصالات الحملة — يرجى إرفاق صورة الإيصال مع الاسم الكامل والعدد ✓ معتمد</p>
-    <div class="faza-dots" id="fazaDots" title="كل نقطة فرد، والمضيئة مسدد"></div>
   </section>
 </main>
 <div class="credit"><span class="credit-ic">✦</span><span>إعداد وتصميم <b>عياش الأسمر العياش</b></span></div>
 
-<nav>
-  <button type="button" class="active" data-nav="home" onclick="goHome(this)">
-    <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
-    الرئيسية
-  </button>
-  <button type="button" data-nav="campaign" onclick="openSheet('campaignSheet',this)">
-    <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><path d="M3 13h18"/></svg>
-    الحملات
-  </button>
-  <button type="button" data-nav="receipts" onclick="openSheet('myReceiptsSheet',this)">
-    <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>
-    إيصالاتي
-  </button>
-  <button type="button" data-nav="contact" onclick="openSheet('committeeSheet',this)">
-    <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
-    التواصل
-  </button>
-</nav>
 </div>
 
 <!-- رفع إيصال -->
@@ -1343,7 +1428,10 @@ function renderMajlis(){
       dots.innerHTML=h;
     }
     var seats={'seatTurki':'تركي الهولا','seatRadi':'راضي العودة','seatAyyash':'عياش الأسمر العياش'};
-    for(var id in seats){var el=document.getElementById(id);if(el){var c=byMember[seats[id]]||0;el.textContent=c>0?('أدخل '+c+' إيصال'):'مقعد اللجنة'}}
+    for(var id in seats){var el=document.getElementById(id);if(el){var c=byMember[seats[id]]||0;el.textContent='عدد الإيصالات المضافة: '+c+' إيصال'}}
+    var tr=document.getElementById('totalReceipts');if(tr)tr.textContent=list.length;
+    var lu=document.getElementById('lastUpdate');
+    if(lu){var _al=load(AUDIT_KEY,[]);lu.textContent='آخر تحديث: '+(_al.length&&_al[0].ts?new Date(_al[0].ts).toLocaleString('ar-SA',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}):'الآن')}
     var pulse=document.getElementById('pulseText');
     if(pulse){
       var notifs=load(NOTIF_KEY,[]), auditLog=load(AUDIT_KEY,[]), msg='';
@@ -1353,6 +1441,12 @@ function renderMajlis(){
       if(msg)pulse.textContent=msg;
     }
   }catch(e){}
+}
+function uploadFor(member){
+  var inp=document.getElementById('rcMember');if(inp)inp.value=member;
+  var box=document.getElementById('rcMemberPick');
+  if(box){var bs=box.querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].classList.toggle('sel',bs[i].getAttribute('data-member')===member)}}
+  openSheet('receiptSheet');
 }
 (function(){var _rs=refreshStats;refreshStats=function(){_rs();renderMajlis()};renderMajlis();setInterval(renderMajlis,15000)})();
 </script>

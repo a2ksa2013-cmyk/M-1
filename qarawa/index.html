@@ -532,6 +532,9 @@ main{gap:8px}
 .member-page-upload{width:min(94vw,520px);min-height:150px;border:0;border-radius:26px;background:#0E4D3A;color:#fff;font-family:inherit;font-size:clamp(32px,9vw,42px);font-weight:900;cursor:pointer;box-shadow:0 14px 34px rgba(14,77,58,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px}
 .member-page-upload svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .member-page-upload:active{transform:scale(.98)}
+.member-page-wa{background:#128C4B;box-shadow:0 14px 34px rgba(18,140,75,.35)}
+.member-page-wa small{font-size:clamp(16px,4.5vw,20px);font-weight:800;line-height:1.5}
+.member-page-open{width:min(94vw,520px);min-height:64px;border:2px solid #128C4B;border-radius:20px;background:#E7F6EC;color:#0B5C30;font-family:inherit;font-size:clamp(20px,5.5vw,25px);font-weight:900;cursor:pointer}
 .member-page-back{width:min(94vw,520px);min-height:72px;border:2px solid #D8CBA6;border-radius:20px;background:#F1E8D2;color:#0B3D2E;font-family:inherit;font-size:clamp(21px,6vw,26px);font-weight:900;cursor:pointer}
 </style>
 </head>
@@ -620,11 +623,18 @@ main{gap:8px}
 <div class="overlay full" id="memberPageSheet">
   <div class="sheet">
     <h2 class="member-page-name" id="memberPageName">عضو اللجنة</h2>
-    <p class="member-page-hint">اضغط الزر الكبير<br>لرفع صورة الإيصال</p>
-    <button type="button" class="member-page-upload" onclick="uploadFor(window._memberPage||currentMember())">
+    <p class="member-page-hint" id="memberPageHint">اضغط الزر الكبير<br>لرفع صورة الإيصال</p>
+    <button type="button" class="member-page-upload" id="memberPageUploadBtn" onclick="uploadFor(window._memberPage||currentMember())">
       <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
       رفع الإيصال
     </button>
+    <button type="button" class="member-page-upload member-page-wa" id="memberPageWaBtn" style="display:none" onclick="pickViewerReceipt()">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 3 1.5c-.5 1.5-1.5 2-3 2-5.5 0-10-4.5-10-10 0-1.5.5-2.5 2-3l1.5 3-1.5 1.5Z"/></svg>
+      إرسال إيصال عبر واتساب
+      <small>صورة أو PDF أو Word — جميع الصيغ</small>
+    </button>
+    <button type="button" class="member-page-open" id="memberPageWaOpen" style="display:none" onclick="openMemberWhatsApp()">فتح واتساب العضو مباشرة</button>
+    <input type="file" id="viewerReceiptFile" accept="*/*" style="display:none" onchange="sendViewerReceipt(this)">
     <button type="button" class="member-page-back" onclick="closeSheets()">رجوع</button>
   </div>
 </div>
@@ -1610,10 +1620,50 @@ function renderMajlis(){
     });
   }).catch(function(){});
 })();
+var MEMBER_WA={'تركي الهولا':'966509295566','راضي العودة':'966504235650','عياش الأسمر العياش':'966500324324'};
 function openMemberPage(member){
   window._memberPage=member;
   var el=document.getElementById('memberPageName');if(el)el.textContent=member;
+  var committee=isCommittee();
+  var hint=document.getElementById('memberPageHint');
+  var up=document.getElementById('memberPageUploadBtn');
+  var wa=document.getElementById('memberPageWaBtn');
+  var open=document.getElementById('memberPageWaOpen');
+  if(hint)hint.innerHTML=committee?'اضغط الزر الكبير<br>لرفع صورة الإيصال':'أرسل إيصالك إلى واتساب<br>'+member;
+  if(up)up.style.display=committee?'flex':'none';
+  if(wa)wa.style.display=committee?'none':'flex';
+  if(open)open.style.display=committee?'none':'block';
   openSheet('memberPageSheet');
+}
+function memberWaText(member){
+  return 'السلام عليكم ورحمة الله وبركاته، أرسل إليكم إيصال مساهمتي في حملة لجنة عشيرة القراوعة، وأرفقه مع هذه الرسالة. جزاكم الله خيراً.';
+}
+function openMemberWhatsApp(){
+  var member=window._memberPage||currentMember();
+  var num=MEMBER_WA[member];if(!num){toast('رقم واتساب العضو غير معروف');return}
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(memberWaText(member)),'_blank','noopener');
+}
+function pickViewerReceipt(){
+  var f=document.getElementById('viewerReceiptFile');if(!f)return;
+  f.value='';f.click();
+}
+function sendViewerReceipt(input){
+  var file=input&&input.files&&input.files[0];
+  if(!file)return;
+  var member=window._memberPage||currentMember();
+  var text=memberWaText(member);
+  /* قبول جميع الصيغ: صورة أو PDF أو Word أو أي ملف، ويُرسل مباشرة عبر مشاركة الجهاز */
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    toast('اختر واتساب ثم '+member+' لإتمام إرسال الإيصال');
+    navigator.share({files:[file],title:'إيصال — لجنة عشيرة القراوعة',text:text}).catch(function(e){
+      if(e&&e.name==='AbortError')return;
+      openMemberWhatsApp();
+      toast('افتح واتساب العضو وأرفق الملف من علامة المشبك');
+    });
+    return;
+  }
+  openMemberWhatsApp();
+  toast('فتحنا واتساب '+member+' — أرفق صورة الإيصال أو الملف من علامة المشبك');
 }
 function uploadFor(member){
   if(!requireRole('committee'))return;

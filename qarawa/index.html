@@ -185,6 +185,86 @@ body{background:#EDE4CF;color:var(--ink)}
 .credit{background:#0E4D3A;background:linear-gradient(90deg,#0B3D2E,#11614A);border-color:var(--accent)}
 @media(max-height:700px){.svc svg{width:32px;height:32px;padding:6px}.role-chip{font-size:11px;padding:1px 8px}}
 @media(max-height:600px){.svc svg{width:26px;height:26px;padding:4px}}
+
+/* ===== النموذج الجديد من المخزون: لوحة تحكم جانبية + سجلات (10-أنماط-واجهات) =====
+   مختلف فعلياً عن السابق: شريط تنقل جانبي عمودي، بطاقة مؤشرات بيضاء،
+   إجراءات كقائمة سجلات صفوف، لوحة إدارة رمادي-أزرق (11-تصاميم رقم 9)
+   مع لمسة ذهبية صغيرة لهوية اللجنة. الوظائف والصلاحيات كما هي. */
+:root{--lead:#334155;--lead2:#1E293B;--accent:#C9A24B;--bg:#F8FAFC;--ink:#1E293B;--muted:#64748B;--act:#2563EB}
+body{background:#E2E8F0;color:var(--ink)}
+.app{max-width:760px;background:#F8FAFC;display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr auto;box-shadow:0 0 34px rgba(30,41,59,.18)}
+header{grid-column:2;grid-row:1;padding:12px 14px 0}
+.topbar{border-bottom:2px solid #E2E8F0;padding-bottom:9px}
+.brand{color:var(--lead2);font-size:18px}
+.logo{border-color:var(--act);color:var(--act);border-radius:50%;transform:none;background:#EFF6FF}
+.logo i{transform:none}
+.bell{border-color:#E2E8F0;color:var(--lead);box-shadow:none}
+.strip{display:none}
+main{grid-column:2;grid-row:2;padding:10px 14px 6px;gap:7px;min-width:0}
+.campaign{background:#fff;background-image:none;color:var(--ink);border:1px solid #E2E8F0;border-top:4px solid var(--lead);border-radius:14px;padding:11px 14px;box-shadow:0 2px 10px rgba(30,41,59,.06)}
+.campaign:before,.campaign:after{display:none}
+.camp-badge{background:#EFF6FF;color:var(--act);border:1px solid #BFDBFE}
+.role-chip{background:#F1F5F9;border-color:#CBD5E1;color:var(--lead)}
+.campaign h1{color:var(--lead2);font-size:clamp(16px,2.4vh,19px)}
+.campaign .per{color:var(--muted)}
+.camp-pct{color:var(--lead);margin-top:7px}
+.camp-bar{background:#E2E8F0;height:9px}
+.camp-bar i{background:var(--act)}
+.camp-meta{gap:7px;margin:8px 0 9px;color:var(--muted)}
+.camp-meta span:nth-child(2),.camp-meta span:nth-child(4){display:none}
+.camp-meta span{flex:1;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;line-height:1.5}
+.camp-meta b{color:var(--lead2);font-size:16px;display:block}
+.camp-upload{background:var(--act);color:#fff;border-radius:10px;box-shadow:none;padding:8px 18px}
+.sec-head h2{color:var(--lead2)}
+.sec-tag{font-size:11px;font-weight:900;color:var(--act);background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:1px 9px}
+.services{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}
+.svc{flex-direction:row;justify-content:flex-start;text-align:right;border-radius:12px;border-color:#E2E8F0;box-shadow:none;padding:5px 14px;gap:12px;font-size:15px;color:var(--lead2)}
+.svc:after{content:"‹";margin-inline-start:auto;color:#94A3B8;font-size:20px;font-weight:900}
+.svc svg{width:34px;height:34px;padding:7px;stroke:var(--act);background:#EFF6FF;border-color:#DBEAFE;border-radius:10px}
+.svc-wrap .svc{width:100%}
+.upload-ic{top:50%;margin-top:-14px;inset-inline-end:34px;border-color:#BFDBFE;background:#fff;color:var(--act)}
+.notice{background:#fff;border-color:#E2E8F0;border-inline-start:4px solid var(--accent);border-radius:12px;box-shadow:none;padding:9px 13px}
+.notice h3{color:var(--lead2)}
+.credit{grid-column:2;grid-row:3;margin:0 14px 8px;background:var(--lead2);background-image:none;border-color:var(--accent);border-radius:10px;color:#E2E8F0}
+nav{grid-column:1;grid-row:1/4;flex-direction:column;justify-content:flex-start;gap:6px;background:var(--lead2);border-top:0;box-shadow:none;padding:16px 7px calc(10px + env(safe-area-inset-bottom))}
+nav:before{content:"◆";color:var(--accent);text-align:center;font-size:19px;margin-bottom:14px}
+nav button{flex:0 0 auto;color:#CBD5E1;border-top:0;border-radius:12px;padding:10px 2px;font-size:11px;gap:4px}
+nav button svg{width:20px;height:20px}
+nav button.active{color:#fff;background:rgba(37,99,235,.85);border-top-color:transparent}
+.sheet{background:#F8FAFC}
+.sheet-head h2,.field label,.member b,.bank .num,.sign,.stats-grid b,.import-stats b{color:var(--lead2)}
+.btn{background:var(--act)}
+.btn.gold{background:var(--accent);color:#1E293B}
+@media(max-height:700px){
+  header{padding-top:8px}.brand{font-size:16.5px}
+  main{gap:6px;padding-top:8px}
+  .campaign{padding:9px 12px}.campaign h1{font-size:16px}
+  .camp-meta span{padding:4px 2px}.camp-meta b{font-size:14.5px}
+  .svc{font-size:14px}.svc svg{width:30px;height:30px;padding:6px}
+  .notice{padding:7px 11px}
+  nav button{padding:8px 2px}
+}
+@media(max-height:600px){
+  .campaign .per{display:none}
+  .camp-pct{margin-top:4px}.camp-meta{margin:6px 0 7px}
+  .camp-upload{padding:6px 14px;font-size:13px}
+  .svc{font-size:13px}.svc svg{width:26px;height:26px;padding:5px}
+  .notice p{display:none}
+  .credit{font-size:11px;padding:4px 8px}
+  nav:before{margin-bottom:8px}nav button{font-size:10.5px;padding:7px 1px}
+}
+
+@media(max-height:600px){
+  .brand{font-size:15px;white-space:nowrap}.sec-tag{display:none}
+  .sec-head h2{font-size:14px}
+  .campaign h1{font-size:15px;line-height:1.35}
+  .camp-meta span{font-size:11px;padding:3px 1px}
+  .services{gap:5px}.svc{font-size:12.5px;padding:2px 10px;gap:8px}
+  .svc svg{width:23px;height:23px;padding:4px}
+  .notice .row{margin-top:2px}.notice h3{font-size:13.5px}
+  main{gap:5px}
+}
+@media(max-width:360px){nav button{font-size:10px;padding:8px 0}.app{grid-template-columns:58px 1fr}}
 </style>
 </head>
 <body>
@@ -222,7 +302,7 @@ body{background:#EDE4CF;color:var(--ink)}
     </button>
   </section>
 
-  <div class="sec-head"><h2>الخدمات السريعة</h2></div>
+  <div class="sec-head"><h2>إجراءات وسجلات اللجنة</h2><span class="sec-tag">لوحة متابعة</span></div>
   <section class="services">
     <button type="button" class="svc committee-only" onclick="openSheet('receiptSheet')">
       <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/><path d="m9.5 16 2 2 3.5-3.5"/></svg>
@@ -251,7 +331,7 @@ body{background:#EDE4CF;color:var(--ink)}
     </button>
   </section>
 
-  <div class="sec-head"><h2>آخر التنويهات والبيانات</h2><button type="button" onclick="openSheet('noticesSheet')">عرض الكل</button></div>
+  <div class="sec-head"><h2>سجل التنويهات</h2><button type="button" onclick="openSheet('noticesSheet')">عرض الكل</button></div>
   <section class="notice">
     <h3>بدء استقبال إيصالات الحملة</h3>
     <p>يرجى إرفاق صورة الإيصال مع الاسم الكامل (القروعي) والعدد</p>

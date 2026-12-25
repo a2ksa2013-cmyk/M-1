@@ -1,5 +1,5 @@
 /* لجنة عشيرة القراوعة — عمل دون اتصال */
-var CACHE='qarawaa-v8';
+var CACHE='qarawaa-v9';
 var SHELL=['./','index.html','manifest.json','icon.svg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));

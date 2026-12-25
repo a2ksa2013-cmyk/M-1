@@ -759,12 +759,14 @@ main{gap:8px}
     <div id="globalResults"></div>
   </div>
 </div>
-<!-- شهادة شكر تلقائية -->
+<!-- كلمة ودعاء جزاك الله خير + رد واتساب جاهز تلقائياً -->
 <div class="overlay" id="certSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>شهادة شكر</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="sheet-head"><h2>جزاك الله خير</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div class="cert" id="certBody"></div>
-    <button type="button" class="btn gold" onclick="window.print()">تنزيل الشهادة PDF</button>
+    <button type="button" class="btn" style="font-size:19px;padding:18px" onclick="sendDuaWhatsAppReply()">إرسال الرد عبر واتساب</button>
+    <p class="auto-note" style="text-align:center">الرد جاهز تلقائياً — اضغط الزر واختر واتساب ثم محادثة المرسل، فيصل الدعاء رداً عليه.</p>
+    <button type="button" class="btn gold" onclick="window.print()">تنزيل كلمة الدعاء PDF</button>
   </div>
 </div>
 <!-- تثبيت التطبيق -->
@@ -982,19 +984,47 @@ function approveReceipt(id){
   list.forEach(function(r){if(r.id===id){r.status='معتمد';r.approvedAt=new Date().toISOString();found=r}});
   if(!found)return;
   save(RC_KEY,list);refreshStats();scheduleSync();autoBackup();
-  audit('اعتماد إيصال',found.name+' — شهادة شكر تلقائية');
-  notifyCommittee('تم اعتماد إيصال '+found.name+' وصدرت شهادة شكر تلقائية',found.member);
+  audit('اعتماد إيصال',found.name+' — رد جزاك الله خير جاهز لواتساب');
+  notifyCommittee('تم اعتماد إيصال '+found.name+' وجهز رد جزاك الله خير لواتساب',found.member);
   renderMyReceipts();showCertificate(found);
 }
 function showCertificate(r){
   window._certReceipt=r;
-  document.getElementById('certBody').innerHTML='<div>✦</div><h3>شهادة شكر وتقدير</h3><p>تتقدم لجنة عشيرة القراوعة بخالص الشكر إلى</p><div class="cname">'+esc(r.name)+'</div><p>لفزعته ومساهمته في حملة سداد دية حامد مفلح العواجي العنزي<br>بمبلغ '+fmt(r.amount)+' ريال عن '+fmt(r.count||1)+' فرد</p><p>جزاك الله خيراً، والله لا يضيع أجر المحسنين</p><p><b>لجنة عشيرة القراوعة</b><br>تركي الهولا — راضي العودة — عياش الأسمر العياش</p><p style="font-size:12px;color:#7A5F22">إعداد وتصميم عياش الأسمر العياش</p>';
+  document.getElementById('certBody').innerHTML='<div>✦</div><h3>جزاك الله خيراً</h3><div class="cname">'+esc(r.name)+'</div><p>جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p><p>تم استلام إيصالك بمبلغ '+fmt(r.amount)+' ريال عن '+fmt(r.count||1)+' فرد، واعتماده لدى اللجنة.</p><p><b>لجنة عشيرة القراوعة</b><br>تركي الهولا — راضي العودة — عياش الأسمر العياش</p><p style="font-size:12px;color:#7A5F22">إعداد وتصميم عياش الأسمر العياش</p>';
   openSheet('certSheet');
+}
+function duaReplyText(r){
+  return 'جزاك الله خيراً يا '+r.name+'، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.\nتم استلام إيصالك بمبلغ '+fmt(r.amount)+' ريال عن '+fmt(r.count||1)+' فرد، واعتماده لدى لجنة عشيرة القراوعة.\nلجنة عشيرة القراوعة';
+}
+function sendDuaWhatsAppReply(){
+  var r=window._certReceipt;if(!r)return;
+  var text=duaReplyText(r);
+  /* نسخ احتياطي إن احتاج العضو لصق الرد في محادثة المرسل */
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(function(){})}catch(e){}
+  /* إعادة رد: مشاركة النص الجاهز، يختار العضو واتساب ثم محادثة المرسل
+     (لا يستطيع التطبيق الإرسال الصامت داخل واتساب دون اختيار المحادثة) */
+  if(navigator.share){
+    toast('اختر واتساب ثم محادثة '+r.name+' — الرد جاهز');
+    navigator.share({text:text,title:'جزاك الله خير — لجنة عشيرة القراوعة'}).then(function(){
+      toast('تم إرسال رد جزاك الله خير ✓');
+    }).catch(function(e){
+      if(e&&e.name==='AbortError')return;
+      openWhatsAppText(text);
+    });
+    return;
+  }
+  openWhatsAppText(text);
+}
+function openWhatsAppText(text){
+  var isMobile=/iphone|ipad|ipod|android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(isMobile){window.location.href='whatsapp://send?text='+encodeURIComponent(text)}
+  else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}
+  toast('فتحنا واتساب بالرد الجاهز — اختر محادثة المرسل');
 }
 function downloadCertificate(){
   var r=window._certReceipt;if(!r)return;
-  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة شكر</title><style>body{font-family:"Noto Naskh Arabic",Amiri,serif;background:#FFFEF8}.cert{max-width:700px;margin:40px auto;border:3px double #C9A24B;border-radius:18px;padding:30px;text-align:center;line-height:2}h1{color:#0B3D2E}.n{font-size:28px;font-weight:900;color:#7A5F22}</style></head><body><div class="cert"><h1>شهادة شكر وتقدير</h1><p>تتقدم لجنة عشيرة القراوعة بخالص الشكر إلى</p><div class="n">'+esc(r.name)+'</div><p>لفزعته ومساهمته في حملة سداد دية حامد مفلح العواجي العنزي بمبلغ '+fmt(r.amount)+' ريال</p><p>جزاك الله خيراً، والله لا يضيع أجر المحسنين</p><p><b>لجنة عشيرة القراوعة</b></p></div></body></html>';
-  downloadFile('شهادة-شكر-'+r.name+'.html',html,'text/html;charset=utf-8');
+  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جزاك الله خير</title><style>body{font-family:"Noto Naskh Arabic",Amiri,serif;background:#FFFEF8}.cert{max-width:700px;margin:40px auto;border:3px double #C9A24B;border-radius:18px;padding:30px;text-align:center;line-height:2}h1{color:#0B3D2E}.n{font-size:28px;font-weight:900;color:#7A5F22}</style></head><body><div class="cert"><h1>جزاك الله خيراً</h1><div class="n">'+esc(r.name)+'</div><p>جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p><p>تم استلام إيصالك بمبلغ '+fmt(r.amount)+' ريال واعتماده لدى اللجنة.</p><p><b>لجنة عشيرة القراوعة</b></p></div></body></html>';
+  downloadFile('جزاك-الله-خير-'+r.name+'.html',html,'text/html;charset=utf-8');
 }
 function renderMergedAudit(){
   var el=document.getElementById('mergedAudit');if(!el)return;
@@ -1070,7 +1100,7 @@ function exportAllOneClick(){
 function rcRow(r){
   var d=r.date?new Date(r.date):null;
   var when=d?d.toLocaleDateString('ar-SA'):'';
-  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>'+esc(r.status||'')+(r.member?' • '+esc(r.member):'')+(when?' • '+esc(when):'')+'</span></div><div class="rc-amt">'+fmt(r.amount)+' ريال</div>'+(isCommittee()&&r.status!=='معتمد'?'<button type="button" class="copy" onclick="approveReceipt(\''+(r.id||'')+'\')">اعتماد</button>':'')+(r.status==='معتمد'?'<button type="button" class="copy" onclick="showCertificateById(\''+(r.id||'')+'\')">شهادة</button>':'')+(isCommittee()?'<button type="button" class="del-btn" title="حذف" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
+  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>'+esc(r.status||'')+(r.member?' • '+esc(r.member):'')+(when?' • '+esc(when):'')+'</span></div><div class="rc-amt">'+fmt(r.amount)+' ريال</div>'+(isCommittee()&&r.status!=='معتمد'?'<button type="button" class="copy" onclick="approveReceipt(\''+(r.id||'')+'\')">اعتماد</button>':'')+(r.status==='معتمد'?'<button type="button" class="copy" onclick="showCertificateById(\''+(r.id||'')+'\')">جزاك الله خير</button>':'')+(isCommittee()?'<button type="button" class="del-btn" title="حذف" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
 }
 function showCertificateById(id){var r=receipts().filter(function(x){return x.id===id})[0];if(r)showCertificate(r)}
 function renderContributors(){

@@ -610,7 +610,7 @@ main{gap:8px}
   <div class="sheet">
     <div class="sheet-head"><h2>رفع إيصال</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div id="rcNameFields"></div>
-    <div class="field"><label for="rcAmount">المبلغ (ريال)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800"></div>
+    <div class="field"><label for="rcAmount">مبلغ التحويل (ريال سعودي)</label><input type="number" id="rcAmount" min="0" step="1" inputmode="numeric" value="800"></div>
     <input type="hidden" id="rcMember" value="عياش الأسمر العياش">
     <input type="file" id="rcFile" accept="image/*,.pdf" style="display:none" onchange="readReceiptFile(this)">
     <button type="button" class="btn gold" onclick="saveReceipt()">حفظ الإيصال</button>
@@ -661,6 +661,7 @@ main{gap:8px}
     <div class="sheet-head"><h2>إيصالاتي</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div id="myReceiptsList"></div>
     <button type="button" class="btn gold committee-only" onclick="uploadFor(currentMember())">+ رفع إيصال</button>
+    <button type="button" class="btn light committee-only" onclick="downloadFullReportPdf()">تنزيل تقرير كامل PDF</button>
   </div>
 </div>
 
@@ -686,6 +687,7 @@ main{gap:8px}
         <option value="admin">مسؤول</option>
       </select>
     </div>
+    <button type="button" class="btn gold committee-only" onclick="downloadFullReportPdf()">تنزيل تقرير كامل PDF</button>
     <button type="button" class="btn gold committee-only" onclick="exportAllOneClick()">تنزيل الكشف</button>
     <button type="button" class="btn light committee-only" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
     <label class="btn light committee-only" style="display:block;text-align:center;cursor:pointer">استيراد نسخة احتياطية<input type="file" id="backupFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>
@@ -845,7 +847,7 @@ function receiptData(){
     name:names.join('، '),
     names:names,
     count:Math.max(names.length,Math.round((Number(document.getElementById('rcAmount').value)||800)/800),1),
-    amount:Number(document.getElementById('rcAmount').value)||0,
+    amount:Number(document.getElementById('rcAmount').value)||0,currency:'SAR',
     member:document.getElementById('rcMember').value,
     file:(document.getElementById('rcFile').files[0]||{}).name||''
   };
@@ -854,7 +856,7 @@ function saveReceipt(){
   if(!requireRole('committee'))return;
   var d=receiptData();
   if(!d.name){toast('اكتب الاسم الكامل أولاً');var f=document.getElementById('rcName0');if(f)f.focus();return}
-  if(d.amount<=0){toast('اكتب المبلغ المسدد');document.getElementById('rcAmount').focus();return}
+  if(d.amount<=0){toast('اكتب مبلغ التحويل بالريال السعودي');document.getElementById('rcAmount').focus();return}
   var file=document.getElementById('rcFile').files[0];
   var fpPromise;
   if(file&&file.arrayBuffer){
@@ -862,7 +864,26 @@ function saveReceipt(){
   }else{
     fpPromise=textFingerprint(d.name+'|'+d.amount+'|'+d.count+'|'+new Date().toISOString().slice(0,10));
   }
-  fpPromise.then(function(fp){
+  var imgPromise=new Promise(function(res){
+    if(!file||file.type.indexOf('image/')!==0){res('');return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var scale=Math.min(1,800/Math.max(im.width,im.height));
+          var cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
+          cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+          var url=cv.toDataURL('image/jpeg',0.72);
+          res(url.length<400000?url:'');
+        }catch(e){res('')}
+      };
+      im.onerror=function(){res('')};im.src=rd.result;
+    };
+    rd.onerror=function(){res('')};rd.readAsDataURL(file);
+  });
+  Promise.all([fpPromise,imgPromise]).then(function(vals){var fp=vals[0];d.img=vals[1]||'';
     var list=receiptsRaw();
     for(var i=0;i<list.length;i++){
       if(fp&&list[i].fingerprint===fp&&!list[i].deleted){toast('تنبيه: هذا الإيصال مسجل من قبل (نفس البصمة)');notifyCommittee('تنبيه تكرار: حاول '+d.member+' إضافة إيصال مسجل من قبل باسم '+d.name,d.member);audit('تنبيه تكرار إيصال',d.name);return}
@@ -877,6 +898,19 @@ function saveReceipt(){
     showWaAlert(d);showCertificate(d);
   });
 }
+
+function parseTransferAmount(text){
+  var s=String(text||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)})
+    .replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)});
+  function num(v){var n=parseFloat(String(v).replace(/[,،\s]/g,''));return isFinite(n)?n:0}
+  var pats=[/(?:مبلغ\s*التحويل|المبلغ\s*المحوّل|المبلغ\s*المحول|قيمة\s*التحويل|مبلغ\s*العملية|المبلغ)\s*[:：]?\s*(?:SAR|ر\.?\s?س|ريال(?:\s*سعودي)?)?\s*([0-9][0-9,،]*(?:\.[0-9]{1,2})?)/i,
+            /([0-9][0-9,،]*(?:\.[0-9]{1,2})?)\s*(?:SAR|ر\.?\s?س|ريال\s*سعودي|ريال)/i,
+            /(?:SAR|ر\.?\s?س)\s*([0-9][0-9,،]*(?:\.[0-9]{1,2})?)/i],i,m,n;
+  for(i=0;i<pats.length;i++){m=s.match(pats[i]);if(m){n=num(m[1]);if(n>=10&&n<=1000000)return Math.round(n)}}
+  var nums=s.replace(/[,،]/g,'').match(/\d{3,7}(\.\d{1,2})?/g)||[];
+  var cand=nums.map(Number).filter(function(v){return v>=100&&v<=100000&&v%10===0});
+  return cand.length?cand.sort(function(a,b){return Math.abs(a-800)-Math.abs(b-800)})[0]:0;
+}
 function readReceiptFile(input){
   var f=input.files&&input.files[0];if(!f)return;
   renderRcNameFields();
@@ -887,9 +921,8 @@ function readReceiptFile(input){
     return Tesseract.recognize(f,'ara+eng');
   }).then(function(res){
     var text=(res&&res.data?res.data.text:'')||'';
-    var nums=text.replace(/[,،]/g,'').match(/\d{3,7}(\.\d{1,2})?/g)||[];
-    var cand=nums.map(Number).filter(function(n){return n>=100&&n<=100000&&n%10===0});
-    if(cand.length)document.getElementById('rcAmount').value=cand.sort(function(a,b){return Math.abs(a-800)-Math.abs(b-800)})[0];
+    var amt=parseTransferAmount(text);
+    if(amt)document.getElementById('rcAmount').value=amt;
     var names=extractNamesFromText(text).filter(function(n){return !/(راجحي|مصرف|تحويل|حساب)/.test(n)});
     if(names.length){document.getElementById('rcName0').value=names[0];saveReceipt()}
     else fallback('اكتب الاسم فقط ثم حفظ');
@@ -935,10 +968,52 @@ function renderGlobalSearch(){
   receipts().filter(function(r){return !q||r.name.indexOf(q)>-1||(r.member||'').indexOf(q)>-1}).slice(0,50).forEach(function(r){html+=rcRow(r)});
   el.innerHTML=html||'<div class="empty">لا نتائج مطابقة.</div>';
 }
+
+function downloadFullReportPdf(){
+  if(!requireRole('committee'))return;
+  var names=namesList(),list=receipts(),auditLog=load(AUDIT_KEY,[]);
+  var paidNames={},totalSar=0;
+  list.forEach(function(r){totalSar+=Number(r.amount)||0;(r.names||[r.name]).forEach(function(n){paidNames[normName(n)]=1})});
+  var paid=names.filter(function(n){return paidNames[normName(n.name)]}).length;
+  var now=new Date().toLocaleString('ar-SA');
+  var h='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير لجنة عشيرة القراوعة الكامل</title>'
+    +'<style>@page{size:A4;margin:14mm}body{font-family:"Noto Naskh Arabic",Amiri,serif;color:#123;background:#fff;line-height:1.7}'
+    +'h1{color:#0B3D2E;text-align:center;margin:0}h2{color:#0B3D2E;border-bottom:2px solid #C9A24B;padding-bottom:4px;margin-top:26px}'
+    +'.sub{text-align:center;color:#555}.sum{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}'
+    +'.sum div{flex:1;min-width:120px;border:1.5px solid #E9E0C8;border-radius:12px;padding:10px;text-align:center}'
+    +'.sum b{display:block;font-size:22px;color:#0B3D2E}table{width:100%;border-collapse:collapse;font-size:13px}'
+    +'th,td{border:1px solid #ddd2ae;padding:6px 8px;text-align:right}th{background:#0B3D2E;color:#fff}'
+    +'tr{page-break-inside:avoid}.rc{page-break-inside:avoid;border:1.5px solid #E9E0C8;border-radius:12px;padding:12px;margin:12px 0}'
+    +'.rc img{max-width:100%;max-height:520px;display:block;margin:8px auto}.credit{text-align:center;color:#7A5F22;margin-top:28px;font-size:12px}</style></head><body>'
+    +'<h1>لجنة عشيرة القراوعة</h1><p class="sub">التقرير الكامل — حملة سداد دية حامد مفلح العواجي العنزي<br>تاريخ التقرير: '+esc(now)+'</p>'
+    +'<div class="sum"><div><b>'+fmt(names.length)+'</b>المسجلون</div><div><b>'+fmt(paid)+'</b>المسددون</div>'
+    +'<div><b>'+fmt(Math.max(0,names.length-paid))+'</b>المتبقي</div><div><b>'+fmt(list.length)+'</b>الإيصالات المحفوظة</div>'
+    +'<div><b>'+fmt(totalSar)+' ريال سعودي</b>مجموع مبالغ التحويل</div></div>';
+  h+='<h2>سجل الأسماء</h2><table><tr><th>#</th><th>الاسم</th><th>الحالة</th><th>أدخله</th></tr>';
+  names.forEach(function(n,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(n.name)+'</td><td>'+(paidNames[normName(n.name)]?'مسدد':'بانتظار السداد')+'</td><td>'+esc(n.addedBy||'')+'</td></tr>'});
+  h+='</table><h2>سجل الإيصالات</h2><table><tr><th>#</th><th>الاسم</th><th>مبلغ التحويل (ريال سعودي)</th><th>العدد</th><th>الحالة</th><th>العضو المُدخل</th><th>التاريخ</th></tr>';
+  list.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fmt(r.amount)+' ريال سعودي</td><td>'+fmt(r.count||1)+'</td><td>'+esc(r.status||'')+'</td><td>'+esc(r.member||'')+'</td><td>'+esc(r.date?new Date(r.date).toLocaleString('ar-SA'):'')+'</td></tr>'});
+  h+='</table><h2>الإيصالات المحفوظة بالتطبيق</h2>';
+  if(!list.length)h+='<p>لا إيصالات محفوظة بعد.</p>';
+  list.forEach(function(r,i){
+    h+='<div class="rc"><b>إيصال '+(i+1)+': '+esc(r.name)+'</b> — مبلغ التحويل: '+fmt(r.amount)+' ريال سعودي'
+      +(r.file?'<br>الملف: '+esc(r.file):'')
+      +(r.img?'<img src="'+r.img+'" alt="صورة الإيصال">':'<p>صورة الإيصال غير محفوظة داخل التطبيق لهذا السجل.</p>')+'</div>';
+  });
+  h+='<h2>سجل الحركات</h2><table><tr><th>الحركة</th><th>التفاصيل</th><th>التاريخ</th></tr>';
+  auditLog.forEach(function(e){h+='<tr><td>'+esc(e.action||'')+'</td><td>'+esc(e.details||'')+'</td><td>'+esc(e.ts?new Date(e.ts).toLocaleString('ar-SA'):'')+'</td></tr>'});
+  h+='</table><p class="credit">لجنة عشيرة القراوعة: تركي الهولا — راضي العودة — عياش الأسمر العياش<br>إعداد وتصميم عياش الأسمر العياش</p>'
+    +'<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
+  var blob=new Blob([h],{type:'text/html;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var w=window.open(url,'_blank');
+  if(!w){var a=document.createElement('a');a.href=url;a.download='تقرير-لجنة-عشيرة-القراوعة-الكامل.html';document.body.appendChild(a);a.click();a.remove()}
+  audit('تنزيل تقرير كامل PDF','');toast('فُتح التقرير الكامل — اختر حفظ بصيغة PDF ✓');
+}
 function exportAllOneClick(){
   if(!requireRole('committee'))return;
   function cell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
-  var lines=['\uFEFFالنوع,الاسم,العدد,المبلغ,الحالة,العضو المُدخل,التاريخ'];
+  var lines=['\uFEFFالنوع,الاسم,العدد,مبلغ التحويل (ريال سعودي),الحالة,العضو المُدخل,التاريخ'];
   namesList().forEach(function(n,i){lines.push(['اسم '+(i+1),cell(n.name),'','','',cell(n.addedBy||''),''].join(','))});
   receipts().forEach(function(r){lines.push(['إيصال',cell(r.name),r.count||1,r.amount||0,cell(r.status||''),cell(r.member||''),cell(r.date||'')].join(','))});
   downloadFile('كشف-شامل-لجنة-عشيرة-القراوعة.csv',lines.join('\n'),'text/csv;charset=utf-8');

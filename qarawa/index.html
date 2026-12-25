@@ -727,6 +727,7 @@ main{gap:8px}
     <div class="statement-text" id="installHelp">
       <p><b>آيفون وآيباد:</b> افتح الرابط في سفاري، ثم زر المشاركة ⬆، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</p>
       <p><b>أندرويد:</b> اضغط زر «تثبيت التطبيق»، أو من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+      <p><b>من واتساب مباشرة:</b> على أندرويد بعد تثبيت التطبيق، افتح صورة الإيصال في واتساب ثم «مشاركة» واختر «القراوعة»، فيستقبلها التطبيق ويحفظها ويعالجها دون حفظها في الاستوديو. على آيفون لا يدعم سفاري ظهور التطبيق في قائمة المشاركة، فاستخدم زر «رفع إيصال» داخل التطبيق.</p>
       <p><b>الكمبيوتر:</b> اضغط زر «تثبيت التطبيق»، أو أيقونة التثبيت في شريط عنوان المتصفح، ثم «تثبيت».</p>
     </div>
     <button type="button" class="btn gold" id="installNowBtn" onclick="installApp(true)">تثبيت الآن</button>
@@ -849,7 +850,7 @@ function receiptData(){
     count:Math.max(names.length,Math.round((Number(document.getElementById('rcAmount').value)||800)/800),1),
     amount:Number(document.getElementById('rcAmount').value)||0,currency:'SAR',
     member:document.getElementById('rcMember').value,
-    file:(document.getElementById('rcFile').files[0]||{}).name||''
+    file:((document.getElementById('rcFile').files[0]||window._sharedReceiptFile)||{}).name||''
   };
 }
 function saveReceipt(){
@@ -857,7 +858,7 @@ function saveReceipt(){
   var d=receiptData();
   if(!d.name){toast('اكتب الاسم الكامل أولاً');var f=document.getElementById('rcName0');if(f)f.focus();return}
   if(d.amount<=0){toast('اكتب مبلغ التحويل بالريال السعودي');document.getElementById('rcAmount').focus();return}
-  var file=document.getElementById('rcFile').files[0];
+  var file=document.getElementById('rcFile').files[0]||window._sharedReceiptFile;
   var fpPromise;
   if(file&&file.arrayBuffer){
     fpPromise=file.arrayBuffer().then(sha256Hex).catch(function(){return ''});
@@ -1512,6 +1513,34 @@ function renderMajlis(){
     }
   }catch(e){}
 }
+
+/* استقبال إيصال مشارك من واتساب (Web Share Target) */
+(function(){
+  if(location.search.indexOf('shared=receipt')<0)return;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(!('caches' in window))return;
+  caches.open('qarawaa-shared').then(function(cache){
+    return cache.match(new URL('shared-receipt-file',location.href).href).then(function(res){
+      if(!res)return null;
+      var name='receipt.jpg';
+      try{name=decodeURIComponent(res.headers.get('X-File-Name')||name)}catch(e){}
+      return res.blob().then(function(blob){
+        cache.delete(new URL('shared-receipt-file',location.href).href);
+        var file;
+        try{file=new File([blob],name,{type:blob.type||'image/jpeg'})}
+        catch(e){file=blob;file.name=name}
+        window._sharedReceiptFile=file;
+        try{
+          var dt=new DataTransfer();dt.items.add(file);
+          document.getElementById('rcFile').files=dt.files;
+        }catch(e){}
+        document.getElementById('rcMember').value=currentMember();
+        toast('وصل إيصال من المشاركة — جارٍ حفظه ومعالجته…');
+        readReceiptFile({files:[file]});
+      });
+    });
+  }).catch(function(){});
+})();
 function uploadFor(member){
   if(!requireRole('committee'))return;
   try{localStorage.setItem('qarawaa_member',member)}catch(e){}

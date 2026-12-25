@@ -498,16 +498,24 @@ main{gap:8px}
   .quick-row button{padding:4px 2px;font-size:10.5px}
   .update-bar{padding:5px 10px;font-size:12px}
 }
+
+.merged-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.merged-stats div{background:#F3EDDA;border:1px solid #E0D2A8;border-radius:12px;padding:7px 2px;text-align:center}
+.merged-stats b{display:block;font-size:17px;color:#0B3D2E}.merged-stats span{font-size:11px;font-weight:800;color:#7A5F22}
+.cert{border:3px double #C9A24B;border-radius:18px;padding:22px 16px;text-align:center;background:#FFFEF8;line-height:2}
+.cert h3{color:#0B3D2E;margin:0;font-size:22px}.cert .cname{font-size:24px;font-weight:900;color:#7A5F22}
+.auto-note{font-size:12.5px;color:#43584F;line-height:1.8;margin:4px 0}
+@media print{body>*{display:none!important}#certSheet{display:block!important;position:static}#certSheet .sheet{box-shadow:none;max-height:none}#certSheet button{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="top-actions">
-    <button type="button" class="icon-btn" aria-label="الإعدادات والتخزين السحابي" title="الإعدادات والتخزين السحابي" onclick="openSheet('settingsSheet')">
+    <button type="button" class="icon-btn" aria-label="إدارة اللجنة" title="إدارة اللجنة" onclick="openSheet('settingsSheet')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
     </button>
-    <button type="button" class="icon-btn" aria-label="التنويهات" onclick="openSheet('noticesSheet')"><span class="bell-badge" id="bellBadge">0</span>
+    <button type="button" class="icon-btn" aria-label="آخر الحركات" onclick="openSheet('noticesSheet')"><span class="bell-badge" id="bellBadge">0</span>
       <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
     </button>
   </div>
@@ -564,10 +572,10 @@ main{gap:8px}
   </section>
 
   <nav class="quick-row" aria-label="خدمات سريعة">
-    <button type="button" onclick="openSheet('contributorsSheet')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>كشف المساهمين</button>
+    <button type="button" onclick="openSheet('contributorsSheet')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>المساهمين والإنجازات</button>
     <button type="button" class="committee-only" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع الأسماء</button>
     <button type="button" onclick="openSheet('statementSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>البيانات الرسمية</button>
-    <button type="button" onclick="openSheet('campaignSheet')"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإنجازات</button>
+    <button type="button" onclick="openSheet('searchSheet')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>بحث شامل</button>
     <button type="button" onclick="openSheet('myReceiptsSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إيصالاتي</button>
   </nav>
 
@@ -583,7 +591,7 @@ main{gap:8px}
 <!-- رفع إيصال -->
 <div class="overlay" id="receiptSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>رفع إيصال السداد</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="sheet-head"><h2>إضافة اسم وإيصال — نافذة واحدة</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div class="bank">
       <b>بيانات التحويل — مصرف الراجحي</b>
       <div class="row"><span class="num">118000010006080954930</span><button type="button" class="copy" onclick="copyText('118000010006080954930')">نسخ</button></div>
@@ -600,8 +608,9 @@ main{gap:8px}
       </div>
       <input type="hidden" id="rcMember" value="عياش الأسمر العياش">
     </div>
-    <div class="field"><label for="rcFile">صورة الإيصال</label><input type="file" id="rcFile" accept="image/*,.pdf"></div>
-    <button type="button" class="btn gold" onclick="saveReceipt()">تسجيل الإيصال</button>
+    <div class="field"><label for="rcFile">صورة الإيصال — تُقرأ تلقائياً</label><input type="file" id="rcFile" accept="image/*,.pdf" onchange="readReceiptFile(this)"></div>
+    <p class="auto-note" id="rcAutoStatus">الأسماء تُضاف للكشف تلقائياً عند التسجيل دون تكرار، ويُمنع تكرار الإيصال بالبصمة، وتتحدث الأعداد ويصل إشعار للجنة.</p>
+    <button type="button" class="btn gold" onclick="saveReceipt()">تسجيل الاسم والإيصال معاً</button>
     <button type="button" class="btn light" onclick="sendReceiptWhatsApp()">إرسال للجنة واتساب</button>
   </div>
 </div>
@@ -609,7 +618,8 @@ main{gap:8px}
 <!-- كشف المساهمين -->
 <div class="overlay" id="contributorsSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>كشف المساهمين <span id="contribCount" style="font-size:14px;color:#7a8a82"></span></h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="upload-ic committee-only" style="position:static" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg></button><button type="button" class="close" onclick="closeSheets()">✕</button></div></div>
+    <div class="sheet-head"><h2>كشف المساهمين والإنجازات <span id="contribCount" style="font-size:14px;color:#7a8a82"></span></h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="upload-ic committee-only" style="position:static" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg></button><button type="button" class="close" onclick="closeSheets()">✕</button></div></div>
+    <div class="merged-stats"><div><b id="mgPeople">0</b><span>المسجلون</span></div><div><b id="mgPaid">0</b><span>المسددون</span></div><div><b id="mgRemain">—</b><span>المتبقي</span></div><div><b id="mgPct">—</b><span>الإنجاز</span></div></div>
     <div class="field"><input type="search" id="contribQ" placeholder="ابحث عن اسم…" oninput="renderContributors()"></div>
     <div id="contribList"></div>
   </div>
@@ -679,13 +689,13 @@ main{gap:8px}
 <!-- التنويهات -->
 <div class="overlay" id="noticesSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>آخر التنويهات والبيانات</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="sheet-head"><h2>آخر الحركات</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <section class="notice" style="margin-bottom:10px">
       <h3>بدء استقبال إيصالات الحملة</h3>
       <p>يرجى إرفاق صورة الإيصال مع الاسم الكامل (القروعي) والعدد، وإرسالها إلى أحد أعضاء لجنة عشيرة القراوعة لتسجيلها وإثباتها.</p>
       <div class="row"><span>اليوم، 09:00 ص</span><span class="approved">✓ معتمد</span></div>
     </section>
-    <div id="inAppNotices"></div>
+    <div id="inAppNotices"></div><h3 style="color:#0b3d2e;margin:14px 0 6px">سجل التدقيق المدمج</h3><div id="mergedAudit"></div>
     <button type="button" class="btn light" onclick="openSheet('statementSheet')">قراءة بيان اللجنة</button>
   </div>
 </div>
@@ -726,7 +736,7 @@ main{gap:8px}
 <!-- الإعدادات: التخزين السحابي والنسخ الاحتياطي -->
 <div class="overlay" id="settingsSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
-    <div class="sheet-head"><h2>الإعدادات والتخزين</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="sheet-head"><h2>إدارة اللجنة</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <p style="line-height:1.9;margin:0;color:#43584f"><span class="net-dot" id="netDot"></span><b id="netState">—</b><br>البيانات تُحفظ في هذا الجهاز وتعمل دون اتصال، وتُزامَن سحابياً عند توفر الاتصال حتى لا تُفقد المعلومات.</p>
     <h3 class="committee-only" style="color:#0b3d2e;margin:16px 0 4px">☁️ التخزين السحابي الدائم — Supabase</h3>
     <div class="field committee-only"><label for="sbUrl">رابط مشروع Supabase</label><input type="url" id="sbUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></div>
@@ -753,7 +763,9 @@ create policy "anon update" on public.campaign_state
       <p style="line-height:1.9;color:#43584f">ثم من Project Settings ← API انسخ Project URL ومفتاح anon والصقهما أعلاه في أجهزة اللجنة. تنبيه: لا تنشر الرابط والمفتاح خارج اللجنة.</p>
     </details>
     <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">💾 النسخ الاحتياطي والتصدير والاستيراد</h3>
-    <button type="button" class="btn gold committee-only" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
+    <button type="button" class="btn gold committee-only" onclick="exportAllOneClick()">تصدير شامل بضغطة واحدة</button>
+    <button type="button" class="btn light committee-only" onclick="exportBackup()">تنزيل نسخة احتياطية (JSON)</button>
+    <p class="auto-note" id="autoBackupStatus"></p>
     <div class="field committee-only"><label for="backupFile">استيراد نسخة احتياطية</label><input type="file" id="backupFile" accept=".json,application/json" onchange="importBackup(this)"></div>
     <button type="button" class="btn light committee-only" onclick="exportCsv()">تصدير الأسماء والإيصالات (CSV)</button>
     <h3 style="color:#0b3d2e;margin:18px 0 4px">🔐 الصلاحيات</h3>
@@ -768,12 +780,29 @@ create policy "anon update" on public.campaign_state
     <button type="button" class="btn light committee-only" onclick="changePin()">تغيير رمز الصلاحيات</button>
     <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">🗑️ سلة المحذوفات (حذف ناعم)</h3>
     <div id="trashList" class="committee-only"></div>
-    <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">🧾 سجل التدقيق</h3>
+    <h3 class="committee-only" style="color:#0b3d2e;margin:18px 0 4px">🧾 آخر الحركات (تدقيق)</h3>
     <div id="auditList" class="committee-only"></div>
     <p style="line-height:1.9;color:#7a8a82;font-size:13.5px">إعداد وتصميم عياش الأسمر العياش — لجنة عشيرة القراوعة</p>
   </div>
 </div>
 
+<!-- بحث شامل واحد -->
+<div class="overlay" id="searchSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>بحث شامل</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="field"><input type="search" id="globalQ" placeholder="ابحث عن اسم أو إيصال أو عضو لجنة…" oninput="renderGlobalSearch()"></div>
+    <div id="globalResults"></div>
+  </div>
+</div>
+<!-- شهادة شكر تلقائية -->
+<div class="overlay" id="certSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>شهادة شكر</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="cert" id="certBody"></div>
+    <button type="button" class="btn gold" onclick="window.print()">طباعة / حفظ PDF</button>
+    <button type="button" class="btn light" onclick="downloadCertificate()">تنزيل الشهادة</button>
+  </div>
+</div>
 <!-- تنبيه واتساب جاهز بعد إضافة إيصال -->
 <div class="overlay" id="waAlertSheet" onclick="if(event.target===this)closeSheets()">
   <div class="sheet">
@@ -805,8 +834,10 @@ function openSheet(id,btn){
   if(btn)setNav(btn);
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
-  if(id==='settingsSheet'){fillCloudSettings();renderSettingsExtras()}
-  if(id==='noticesSheet')renderInAppNotices();
+  if(id==='settingsSheet'){fillCloudSettings();renderSettingsExtras();renderAutoBackupStatus()}
+  if(id==='noticesSheet'){renderInAppNotices();renderMergedAudit()}
+  if(id==='searchSheet')renderGlobalSearch();
+  if(id==='contributorsSheet')renderMergedStats();
   if(id==='receiptSheet')renderRcNameFields();
   if(id==='namesUploadSheet')renderNmNameFields();
 }
@@ -847,6 +878,13 @@ function refreshStats(){
     document.getElementById('campBar').style.width='0';
     document.getElementById('campRemain').textContent='—';
   }
+}
+function renderMergedStats(){
+  var total=namesList().length,paid=0;receipts().forEach(function(r){paid+=Number(r.count||1)});
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};
+  set('mgPeople',fmt(total));set('mgPaid',fmt(paid));
+  set('mgRemain',total?fmt(Math.max(0,total-paid)):'—');
+  set('mgPct',total?Math.min(100,Math.round(paid/total*100))+'٪':'—');
 }
 function pickMember(prefix,btn){
   var box=document.getElementById(prefix+'MemberPick');
@@ -924,13 +962,83 @@ function saveReceipt(){
   fpPromise.then(function(fp){
     var list=receiptsRaw();
     for(var i=0;i<list.length;i++){
-      if(fp&&list[i].fingerprint===fp&&!list[i].deleted){toast('هذا الإيصال مسجل من قبل (نفس البصمة)');return}
+      if(fp&&list[i].fingerprint===fp&&!list[i].deleted){toast('تنبيه: هذا الإيصال مسجل من قبل (نفس البصمة)');notifyCommittee('تنبيه تكرار: حاول '+d.member+' إضافة إيصال مسجل من قبل باسم '+d.name,d.member);audit('تنبيه تكرار إيصال',d.name);return}
     }
-    d.id=uid();d.fingerprint=fp||'';d.date=new Date().toISOString();
+    d.id=uid();d.fingerprint=fp||'';d.date=new Date().toISOString();d.status='بانتظار الاعتماد';
+    var _all=namesRaw(),_ex={},_added=0;_all.forEach(function(n){_ex[normName(n.name)]=1});
+    (d.names||[]).forEach(function(nm){var k=normName(nm);if(k&&!_ex[k]){_ex[k]=1;_all.push({id:uid(),name:nm,family:'',addedBy:d.member});_added++}});
+    if(_added)save(NAMES_KEY,_all);
+    if(!d.file)notifyCommittee('تنبيه نقص: سجل '+d.member+' إيصالاً باسم '+d.name+' دون صورة إيصال',d.member);
     list.unshift(d);save(RC_KEY,list);refreshStats();scheduleSync();
     audit('تسجيل إيصال',d.name+' — من قبل '+d.member+' — بصمة '+(fp||'').slice(0,12));
     showWaAlert(d);
   });
+}
+function readReceiptFile(input){
+  var f=input.files&&input.files[0],st=document.getElementById('rcAutoStatus');if(!f)return;
+  if(f.type.indexOf('image/')!==0){if(st)st.textContent='تم إرفاق الملف ✓ ستُحسب بصمته لمنع التكرار عند التسجيل.';return}
+  if(st)st.textContent='جارٍ قراءة صورة الإيصال تلقائياً…';
+  loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
+    return Tesseract.recognize(f,'ara+eng');
+  }).then(function(res){
+    var text=(res&&res.data?res.data.text:'')||'';
+    var nums=text.replace(/[,،]/g,'').match(/\d{3,7}(\.\d{1,2})?/g)||[];
+    var cand=nums.map(Number).filter(function(n){return n>=100&&n<=100000&&n%10===0});
+    if(cand.length){var amt=cand.sort(function(a,b){return Math.abs(a-800)-Math.abs(b-800)})[0];document.getElementById('rcAmount').value=amt}
+    var names=extractNamesFromText(text).filter(function(n){return !/(راجحي|مصرف|تحويل|حساب)/.test(n)});
+    var first=document.getElementById('rcName0');
+    if(first&&!first.value.trim()&&names.length)first.value=names[0];
+    if(st)st.textContent='تمت القراءة التلقائية ✓ راجع الاسم والمبلغ ثم سجّل بضغطة واحدة.';
+  }).catch(function(){if(st)st.textContent='تعذرت القراءة التلقائية — أكمل الاسم والمبلغ يدوياً، والبصمة ومنع التكرار يعملان عند التسجيل.'});
+}
+function approveReceipt(id){
+  if(!requireRole('committee'))return;
+  var list=receiptsRaw(),found=null;
+  list.forEach(function(r){if(r.id===id){r.status='معتمد';r.approvedAt=new Date().toISOString();found=r}});
+  if(!found)return;
+  save(RC_KEY,list);refreshStats();scheduleSync();autoBackup();
+  audit('اعتماد إيصال',found.name+' — شهادة شكر تلقائية');
+  notifyCommittee('تم اعتماد إيصال '+found.name+' وصدرت شهادة شكر تلقائية',found.member);
+  renderMyReceipts();showCertificate(found);
+}
+function showCertificate(r){
+  window._certReceipt=r;
+  document.getElementById('certBody').innerHTML='<div>✦</div><h3>شهادة شكر وتقدير</h3><p>تتقدم لجنة عشيرة القراوعة بخالص الشكر إلى</p><div class="cname">'+esc(r.name)+'</div><p>لفزعته ومساهمته في حملة سداد دية حامد مفلح العواجي العنزي<br>بمبلغ '+fmt(r.amount)+' ريال عن '+fmt(r.count||1)+' فرد</p><p>جزاك الله خيراً، والله لا يضيع أجر المحسنين</p><p><b>لجنة عشيرة القراوعة</b><br>تركي الهولا — راضي العودة — عياش الأسمر العياش</p><p style="font-size:12px;color:#7A5F22">إعداد وتصميم عياش الأسمر العياش</p>';
+  openSheet('certSheet');
+}
+function downloadCertificate(){
+  var r=window._certReceipt;if(!r)return;
+  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة شكر</title><style>body{font-family:"Noto Naskh Arabic",Amiri,serif;background:#FFFEF8}.cert{max-width:700px;margin:40px auto;border:3px double #C9A24B;border-radius:18px;padding:30px;text-align:center;line-height:2}h1{color:#0B3D2E}.n{font-size:28px;font-weight:900;color:#7A5F22}</style></head><body><div class="cert"><h1>شهادة شكر وتقدير</h1><p>تتقدم لجنة عشيرة القراوعة بخالص الشكر إلى</p><div class="n">'+esc(r.name)+'</div><p>لفزعته ومساهمته في حملة سداد دية حامد مفلح العواجي العنزي بمبلغ '+fmt(r.amount)+' ريال</p><p>جزاك الله خيراً، والله لا يضيع أجر المحسنين</p><p><b>لجنة عشيرة القراوعة</b></p></div></body></html>';
+  downloadFile('شهادة-شكر-'+r.name+'.html',html,'text/html;charset=utf-8');
+}
+function renderMergedAudit(){
+  var el=document.getElementById('mergedAudit');if(!el)return;
+  var log=load(AUDIT_KEY,[]).slice(0,30);
+  el.innerHTML=log.length?log.map(function(e){return '<div class="audit-row"><b>'+esc(e.action)+'</b>'+(e.details?' — '+esc(e.details):'')+'<span>'+esc(new Date(e.ts).toLocaleString('ar-SA'))+'</span></div>'}).join(''):'<div class="empty" style="padding:14px">لا حركات بعد.</div>';
+}
+function renderGlobalSearch(){
+  var q=((document.getElementById('globalQ')||{}).value||'').trim(),el=document.getElementById('globalResults');if(!el)return;
+  var members=['تركي الهولا','راضي العودة','عياش الأسمر العياش'];
+  var html='';
+  members.filter(function(m){return !q||m.indexOf(q)>-1}).forEach(function(m){
+    var c=receipts().filter(function(r){return r.member===m}).length;
+    html+='<div class="name-row"><div style="flex:1"><b>'+esc(m)+'</b><span>عضو لجنة • إيصالاته: '+fmt(c)+'</span></div></div>';
+  });
+  namesList().filter(function(n){return !q||n.name.indexOf(q)>-1}).slice(0,50).forEach(function(n,i){
+    var paid=receipts().some(function(r){return (r.names||[]).indexOf(n.name)>-1||r.name===n.name});
+    html+='<div class="name-row"><div class="name-no">'+(i+1)+'</div><div style="flex:1"><b>'+esc(n.name)+'</b><span>'+(paid?'مسدد ✓':'بانتظار السداد')+(n.addedBy?' • أدخله: '+esc(n.addedBy):'')+'</span></div></div>';
+  });
+  receipts().filter(function(r){return !q||r.name.indexOf(q)>-1||(r.member||'').indexOf(q)>-1}).slice(0,50).forEach(function(r){html+=rcRow(r)});
+  el.innerHTML=html||'<div class="empty">لا نتائج مطابقة.</div>';
+}
+function exportAllOneClick(){
+  if(!requireRole('committee'))return;
+  function cell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
+  var lines=['\uFEFFالنوع,الاسم,العدد,المبلغ,الحالة,العضو المُدخل,التاريخ'];
+  namesList().forEach(function(n,i){lines.push(['اسم '+(i+1),cell(n.name),'','','',cell(n.addedBy||''),''].join(','))});
+  receipts().forEach(function(r){lines.push(['إيصال',cell(r.name),r.count||1,r.amount||0,cell(r.status||''),cell(r.member||''),cell(r.date||'')].join(','))});
+  downloadFile('كشف-شامل-لجنة-عشيرة-القراوعة.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  audit('تصدير شامل بضغطة واحدة','');toast('تم التصدير الشامل ✓');
 }
 function sendReceiptWhatsApp(){
   var d=receiptData();
@@ -941,8 +1049,9 @@ function sendReceiptWhatsApp(){
 function rcRow(r){
   var d=r.date?new Date(r.date):null;
   var when=d?d.toLocaleDateString('ar-SA')+' — '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
-  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+(r.member?' • أدخله: '+esc(r.member):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div>'+(isCommittee()?'<button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
+  return '<div class="rc-row"><div style="flex:1"><b>'+esc(r.name)+'</b><span>العدد: '+fmt(r.count||1)+(when?' • '+esc(when):'')+(r.file?' • '+esc(r.file):'')+(r.member?' • أدخله: '+esc(r.member):'')+(r.status?' • '+esc(r.status):'')+'</span>'+(r.fingerprint?'<span class="fp">بصمة: '+esc(r.fingerprint.slice(0,24))+'…</span>':'')+'</div><div class="rc-amt">'+fmt(r.amount)+' ريال</div>'+(isCommittee()&&r.status!=='معتمد'?'<button type="button" class="copy" onclick="approveReceipt(\''+(r.id||'')+'\')">اعتماد</button>':'')+(r.status==='معتمد'?'<button type="button" class="copy" onclick="showCertificateById(\''+(r.id||'')+'\')">شهادة</button>':'')+(isCommittee()?'<button type="button" class="del-btn" title="حذف ناعم" onclick="softDeleteReceipt(\''+(r.id||'')+'\')">🗑</button>':'')+'</div>';
 }
+function showCertificateById(id){var r=receipts().filter(function(x){return x.id===id})[0];if(r)showCertificate(r)}
 function renderContributors(){
   var q=(document.getElementById('contribQ').value||'').trim();
   var all=namesList();
@@ -1162,6 +1271,23 @@ function audit(action,details){
   log.unshift({ts:new Date().toISOString(),action:action,details:details||'',role:currentRole()});
   if(log.length>500)log=log.slice(0,500);
   save(AUDIT_KEY,log);
+  try{autoBackup()}catch(e){}
+  try{renderMajlis()}catch(e){}
+}
+var AUTO_BACKUP_KEY='qarawaa_auto_backup_v2';
+function autoBackup(){
+  try{save(AUTO_BACKUP_KEY,{savedAt:new Date().toISOString(),state:localState()})}catch(e){}
+  renderAutoBackupStatus();
+}
+function renderAutoBackupStatus(){
+  var e=document.getElementById('autoBackupStatus');if(!e)return;
+  var b=load(AUTO_BACKUP_KEY,null);
+  e.textContent=b&&b.savedAt?'نسخ احتياطي تلقائي محفوظ في الجهاز: '+new Date(b.savedAt).toLocaleString('ar-SA')+' — والمزامنة السحابية تتم تلقائياً عند توفر الإعدادات والاتصال.':'النسخ الاحتياطي التلقائي يعمل عند كل تعديل.';
+}
+function notifyCommittee(text,member){
+  var notifs=load(NOTIF_KEY,[]),nid=uid();
+  notifs.unshift({id:nid,ts:new Date().toISOString(),text:text,member:member||''});
+  save(NOTIF_KEY,notifs.slice(0,100));updateBellBadge();scheduleSync();
 }
 function pinHash(pin){var h=5381,i;pin=String(pin);for(i=0;i<pin.length;i++)h=((h<<5)+h+pin.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
 function currentRole(){return load(ROLE_KEY,'viewer')}
@@ -1349,7 +1475,7 @@ function cloudSync(manual){
     .then(function(r){if(!r.ok)throw new Error(r.status);
       sbStatus('تمت المزامنة السحابية ✓ '+new Date().toLocaleTimeString('ar-SA'));
       if(manual)toast('تمت المزامنة السحابية ✓');return true})
-    .catch(function(){sbStatus('تعذرت المزامنة — تحقق من الرابط والمفتاح وجدول campaign_state. بياناتك محفوظة في الجهاز.');
+    .catch(function(){sbStatus('تعذرت المزامنة — تحقق من الرابط والمفتاح وجدول campaign_state. بياناتك محفوظة في الجهاز.');notifyCommittee('تنبيه نقص مزامنة: تعذرت المزامنة السحابية والبيانات محفوظة محلياً','');
       if(manual)toast('تعذرت المزامنة، البيانات محفوظة محلياً');return false});
 }
 var _syncTimer=null;
@@ -1402,7 +1528,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }
 
-applyRoleUI();renderRcNameFields();renderNmNameFields();refreshStats();updateNetState();updateBellBadge();
+applyRoleUI();autoBackup();renderRcNameFields();renderNmNameFields();refreshStats();updateNetState();updateBellBadge();
 cloudSync(false).then(function(){window._notifReady=true;updateBellBadge()});
 setInterval(function(){
   var c=cloudCfg();

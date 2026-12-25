@@ -265,6 +265,80 @@ nav button.active{color:#fff;background:rgba(37,99,235,.85);border-top-color:tra
   main{gap:5px}
 }
 @media(max-width:360px){nav button{font-size:10px;padding:8px 0}.app{grid-template-columns:58px 1fr}}
+
+/* ===== مجلس الفزعة الحي: مفهوم أصلي =====
+   الشاشة مجلس ليلي دائري: ختم الحملة في القلب بحلقة إنجاز،
+   بوابات العمل أقمار حوله، مقاعد اللجنة، ونبض حي أسفله. */
+:root{--night:#0A1628;--night2:#12263F;--gold:#D9B45C;--gold2:#F2D98C;--sand:#F5ECD7;--ink2:#EAF0F7;--mut2:#9FB3C8;--teal:#2FBF9B}
+body{background:#060D1A;color:var(--ink2)}
+.app{max-width:520px;background:#0A1628;background:radial-gradient(120% 70% at 50% -10%,#1B3A5F 0%,#0A1628 55%,#060D1A 100%);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 82% 12%,#F2D98C 50%,transparent 51%),radial-gradient(1.2px 1.2px at 64% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 42%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 90% 48%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 62%,#F2D98C 50%,transparent 51%),radial-gradient(1.2px 1.2px at 45% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 74% 66%,#fff 50%,transparent 51%)}
+header{grid-column:auto;grid-row:auto;padding:12px 18px 0;position:relative;z-index:2}
+.topbar{border-bottom:0;padding-bottom:0}
+.brand{color:var(--sand);font-size:19px}
+.logo{border-color:var(--gold);color:var(--gold);background:rgba(217,180,92,.12);border-radius:50%}
+.bell{background:rgba(255,255,255,.07);border-color:rgba(217,180,92,.4);color:var(--gold2);box-shadow:none}
+main{grid-column:auto;grid-row:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 16px 4px;gap:6px;position:relative;z-index:2}
+.majlis-title{text-align:center;flex:0 0 auto}
+.majlis-title h1{margin:2px 0 0;font-size:clamp(16px,2.5vh,19px);color:#fff;line-height:1.45}
+.majlis-title p{margin:1px 0 0;color:var(--gold2);font-size:13px;font-weight:800}
+.majlis-title .role-chip{background:rgba(217,180,92,.14);border-color:rgba(217,180,92,.55);color:var(--gold2);margin-top:3px;display:inline-block;position:relative;z-index:5}
+/* ساحة المجلس الدائرية */
+.orbit{flex:1 1 auto;min-height:0;position:relative;margin:2px auto 0;width:min(88vw,40vh,360px);aspect-ratio:1/1;max-height:100%}
+.orbit:before,.orbit:after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(217,180,92,.35);inset:4%}
+.orbit:after{inset:17%;border-color:rgba(159,179,200,.25)}
+.seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46%;aspect-ratio:1/1;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--pct,0)*1%),rgba(255,255,255,.14) 0);display:flex;align-items:center;justify-content:center;box-shadow:0 0 44px rgba(217,180,92,.28)}
+.seal-in{width:86%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 32%,#1E4468,#0D2138 72%);border:1.5px solid rgba(217,180,92,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.seal-in .flame{font-size:clamp(20px,3.4vh,27px);line-height:1}
+.seal-in .pct{font-size:clamp(21px,3.8vh,30px);font-weight:900;color:#fff;line-height:1.15}
+.seal-in .pct-lbl{font-size:11.5px;color:var(--mut2);font-weight:800}
+.seal-in .per2{font-size:11px;color:var(--gold2);font-weight:800;margin-top:2px}
+.node{position:absolute;transform:translate(-50%,-50%);width:23%;aspect-ratio:1/1;border-radius:50%;border:1.5px solid rgba(217,180,92,.55);background:rgba(18,38,63,.92);color:var(--sand);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:900;line-height:1.25;padding:4px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:3}
+.node:active{transform:translate(-50%,-50%) scale(.94)}
+.node svg{width:21px;height:21px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node.main-act{background:linear-gradient(160deg,#E9C96E,#C9A24B);color:#241A05;border-color:#F2D98C}
+.node.main-act svg{stroke:#241A05}
+.n-top{top:6%;left:50%}.n-tr{top:27%;left:90%}.n-br{top:73%;left:90%}
+.n-bot{top:94%;left:50%}.n-bl{top:73%;left:10%}.n-tl{top:27%;left:10%}
+.node .up-mini{position:absolute;top:-3px;inset-inline-end:-3px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#04241B;border:2px solid #0A1628;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+/* مقاعد اللجنة */
+.seats{flex:0 0 auto;display:flex;gap:8px}
+.seat{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(217,180,92,.35);border-radius:16px;color:var(--sand);cursor:pointer;padding:7px 4px 6px;text-align:center;font-weight:900;font-size:12.5px;line-height:1.35}
+.seat .av{width:34px;height:34px;margin:0 auto 3px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#E9C96E,#A97C24);color:#241A05;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid rgba(242,217,140,.8)}
+.seat span{display:block;color:var(--mut2);font-size:11px;font-weight:800}
+/* فناجين الأعداد */
+.cups{flex:0 0 auto;display:flex;gap:8px}
+.cup{flex:1;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(159,179,200,.25);border-radius:14px;padding:6px 2px;color:var(--mut2);font-size:11.5px;font-weight:800;line-height:1.4}
+.cup b{display:block;color:#fff;font-size:18px}
+/* نبض المجلس */
+.pulse{flex:0 0 auto;background:rgba(6,13,26,.55);border:1px solid rgba(47,191,155,.4);border-radius:14px;padding:7px 12px}
+.pulse .p-head{display:flex;align-items:center;gap:7px;color:var(--teal);font-weight:900;font-size:12.5px}
+.pulse .dot-live{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(47,191,155,.6);animation:pulseDot 1.8s infinite}
+@keyframes pulseDot{70%{box-shadow:0 0 0 8px rgba(47,191,155,0)}100%{box-shadow:0 0 0 0 rgba(47,191,155,0)}}
+.pulse p{margin:2px 0 5px;color:var(--ink2);font-size:12.5px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faza-dots{display:flex;flex-wrap:wrap;gap:3px;max-height:22px;overflow:hidden}
+.faza-dots i{width:6px;height:6px;border-radius:50%;background:rgba(159,179,200,.35)}
+.faza-dots i.lit{background:var(--gold);box-shadow:0 0 6px rgba(217,180,92,.9)}
+.credit{grid-column:auto;grid-row:auto;margin:6px 16px 8px;background:rgba(217,180,92,.13);border:1.5px solid var(--gold);color:var(--gold2);position:relative;z-index:2}
+.credit b{color:#fff}
+nav{display:none}
+.sheet{background:#0E1E33;color:var(--ink2)}
+.sheet-head h2,.field label,.member b,.bank .num,.sign,.stats-grid b,.import-stats b,.rc-row b,.name-row b{color:var(--sand)}
+.member,.rc-row,.name-row,.stats-grid div,.import-stats div,.audit-row,.switch-row{background:rgba(255,255,255,.06);border-color:rgba(159,179,200,.25);color:var(--ink2)}
+.field input,textarea,.member-pick button{background:rgba(255,255,255,.08);border-color:rgba(217,180,92,.4);color:#fff}
+.bank{border-color:var(--gold);background:rgba(217,180,92,.08)}
+.statement-text{color:var(--ink2)}
+@media(max-height:700px){
+  .seat .av{width:29px;height:29px}.seat{padding:5px 3px 4px;font-size:12px}
+  .cup b{font-size:16px}.pulse p{font-size:12px}
+  .node{font-size:11px}.node svg{width:18px;height:18px}
+}
+@media(max-height:600px){
+  .majlis-title p{display:none}.brand{font-size:16px}
+  .seat span{display:none}.faza-dots{display:none}
+  .cup{padding:4px 2px}.pulse{padding:5px 10px}
+  .credit{font-size:11px;padding:4px 8px}
+}
 </style>
 </head>
 <body>
@@ -285,57 +359,61 @@ nav button.active{color:#fff;background:rgba(37,99,235,.85);border-top-color:tra
 </header>
 
 <main>
-  <section class="campaign">
-    <div class="camp-top"><span class="camp-badge">الحملة النشطة</span><span class="role-chip" id="roleChip">👁 مشاهد</span></div>
+  <div class="majlis-title">
     <h1>حملة سداد دية حامد مفلح العواجي العنزي</h1>
-    <p class="per">المساهمة المقررة: 800 ريال لكل فرد</p>
-    <p class="camp-pct">نسبة الإنجاز: <span id="campPct">—</span></p>
-    <div class="camp-bar"><i id="campBar"></i></div>
-    <div class="camp-meta"><span>عدد المسجلين: <b id="campPeople">0</b> فرد</span><span>•</span><span>المسدد: <b id="campPaidPeople">0</b> فرد</span><span>•</span><span>المتبقي: <b id="campRemain">—</b></span></div>
-    <button type="button" class="camp-upload committee-only" onclick="openSheet('receiptSheet')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
-      رفع إيصال السداد
+    <p>مجلس الفزعة الحي — 800 ريال لكل فرد</p>
+    <span class="role-chip" id="roleChip">👁 مشاهد</span>
+  </div>
+
+  <section class="orbit" aria-label="مجلس الفزعة">
+    <div class="seal" id="sealRing"><div class="seal-in">
+      <div class="flame">🔥</div>
+      <div class="pct" id="campPct">—</div>
+      <div class="pct-lbl">نسبة الإنجاز</div>
+      <div class="per2">نار الفزعة مشتعلة</div>
+    </div></div>
+    <div style="display:none"><i id="campBar"></i></div>
+
+    <button type="button" class="node main-act n-top committee-only" onclick="openSheet('receiptSheet')">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>رفع إيصال
     </button>
-    <button type="button" class="camp-upload viewer-only" onclick="openSheet('campaignSheet')">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      لوحة الإنجازات
+    <button type="button" class="node main-act n-top viewer-only" onclick="openSheet('campaignSheet')">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الإنجازات
+    </button>
+    <button type="button" class="node n-tr" onclick="openSheet('contributorsSheet')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>كشف المساهمين
+      <span class="up-mini committee-only" title="رفع الأسماء" onclick="event.stopPropagation();openSheet('namesUploadSheet')">⬆</span>
+    </button>
+    <button type="button" class="node n-br" onclick="openSheet('statementSheet')">
+      <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>البيانات الرسمية
+    </button>
+    <button type="button" class="node n-bot" onclick="openSheet('committeeSheet')">
+      <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>أعضاء اللجنة
+    </button>
+    <button type="button" class="node n-bl" onclick="openSheet('myReceiptsSheet')">
+      <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إيصالاتي
+    </button>
+    <button type="button" class="node n-tl" onclick="openSheet('noticesSheet')">
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>التنويهات
     </button>
   </section>
 
-  <div class="sec-head"><h2>إجراءات وسجلات اللجنة</h2><span class="sec-tag">لوحة متابعة</span></div>
-  <section class="services">
-    <button type="button" class="svc committee-only" onclick="openSheet('receiptSheet')">
-      <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/><path d="m9.5 16 2 2 3.5-3.5"/></svg>
-      رفع الإيصالات
-    </button>
-    <button type="button" class="svc viewer-only" onclick="openSheet('campaignSheet')">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      لوحة الإنجازات
-    </button>
-    <div class="svc-wrap">
-      <button type="button" class="svc" onclick="openSheet('contributorsSheet')">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.8"/></svg>
-        كشف المساهمين
-      </button>
-      <button type="button" class="upload-ic committee-only" aria-label="رفع الأسماء" title="رفع الأسماء PDF أو صورة أو Excel" onclick="openSheet('namesUploadSheet')">
-        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9"/><path d="M4 20h16"/></svg>
-      </button>
-    </div>
-    <button type="button" class="svc" onclick="openSheet('statementSheet')">
-      <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>
-      البيانات الرسمية
-    </button>
-    <button type="button" class="svc" onclick="openSheet('committeeSheet')">
-      <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
-      أعضاء اللجنة
-    </button>
+  <section class="seats" aria-label="مقاعد اللجنة">
+    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">ت</span>تركي الهولا<span id="seatTurki">مقعد اللجنة</span></button>
+    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">ر</span>راضي العودة<span id="seatRadi">مقعد اللجنة</span></button>
+    <button type="button" class="seat" onclick="openSheet('committeeSheet')"><span class="av">✦</span>عياش الأسمر<span id="seatAyyash">مقعد اللجنة</span></button>
   </section>
 
-  <div class="sec-head"><h2>سجل التنويهات</h2><button type="button" onclick="openSheet('noticesSheet')">عرض الكل</button></div>
-  <section class="notice">
-    <h3>بدء استقبال إيصالات الحملة</h3>
-    <p>يرجى إرفاق صورة الإيصال مع الاسم الكامل (القروعي) والعدد</p>
-    <div class="row"><span>اليوم، 09:00 ص</span><span class="approved">✓ معتمد</span></div>
+  <section class="cups">
+    <div class="cup"><b id="campPeople">0</b>المسجلون</div>
+    <div class="cup"><b id="campPaidPeople">0</b>المسددون</div>
+    <div class="cup"><b id="campRemain">—</b>المتبقي</div>
+  </section>
+
+  <section class="pulse" aria-label="نبض المجلس">
+    <div class="p-head"><span class="dot-live"></span>نبض المجلس — آخر حركة</div>
+    <p id="pulseText">بدء استقبال إيصالات الحملة — يرجى إرفاق صورة الإيصال مع الاسم الكامل والعدد ✓ معتمد</p>
+    <div class="faza-dots" id="fazaDots" title="كل نقطة فرد، والمضيئة مسدد"></div>
   </section>
 </main>
 <div class="credit"><span class="credit-ic">✦</span><span>إعداد وتصميم <b>عياش الأسمر العياش</b></span></div>
@@ -1188,6 +1266,38 @@ setInterval(function(){
   var c=cloudCfg();
   if(c.url&&c.key&&navigator.onLine&&!document.hidden)cloudSync(false);
 },60000);
+</script>
+
+<script>
+/* مجلس الفزعة: حلقة الختم + نقاط الفزعة + نبض حي + عدّادات المقاعد */
+function renderMajlis(){
+  try{
+    var total=namesList().length, list=receipts(), paid=0, i;
+    var byMember={};
+    for(i=0;i<list.length;i++){paid+=Number(list[i].count||1);var m=list[i].member||'';byMember[m]=(byMember[m]||0)+1}
+    var pct=total>0?Math.min(100,Math.round(paid/total*100)):0;
+    var ring=document.getElementById('sealRing');
+    if(ring)ring.style.setProperty('--pct',pct);
+    var dots=document.getElementById('fazaDots');
+    if(dots){
+      var n=Math.min(total,140), lit=total>0?Math.round(n*Math.min(1,paid/total)):0, h='';
+      if(n===0){h='<i></i><i></i><i></i>'}
+      for(i=0;i<n;i++)h+='<i class="'+(i<lit?'lit':'')+'"></i>';
+      dots.innerHTML=h;
+    }
+    var seats={'seatTurki':'تركي الهولا','seatRadi':'راضي العودة','seatAyyash':'عياش الأسمر العياش'};
+    for(var id in seats){var el=document.getElementById(id);if(el){var c=byMember[seats[id]]||0;el.textContent=c>0?('أدخل '+c+' إيصال'):'مقعد اللجنة'}}
+    var pulse=document.getElementById('pulseText');
+    if(pulse){
+      var notifs=load(NOTIF_KEY,[]), auditLog=load(AUDIT_KEY,[]), msg='';
+      if(notifs.length&&notifs[0].text)msg=notifs[0].text;
+      else if(auditLog.length){var a=auditLog[0];msg=(a.action||'')+(a.details?' — '+a.details:'')}
+      else if(list.length){var r=list[list.length-1];msg='آخر إيصال: '+r.name+' ('+(r.count||1)+' فرد)'}
+      if(msg)pulse.textContent=msg;
+    }
+  }catch(e){}
+}
+(function(){var _rs=refreshStats;refreshStats=function(){_rs();renderMajlis()};renderMajlis();setInterval(renderMajlis,15000)})();
 </script>
 </body>
 </html>

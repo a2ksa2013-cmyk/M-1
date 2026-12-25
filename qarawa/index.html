@@ -593,6 +593,7 @@ main{gap:8px}
     <button type="button" onclick="openSheet('statementSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h7M9 17h7"/></svg>البيانات الرسمية</button>
     <button type="button" onclick="openSheet('searchSheet')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>بحث شامل</button>
     <button type="button" onclick="openSheet('myReceiptsSheet')"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z"/><path d="M9 7h6M9 11h6"/></svg>إيصالاتي</button>
+    <button type="button" id="installBtn" onclick="installApp()" aria-label="تثبيت التطبيق على آيفون أو أندرويد أو الكمبيوتر"><svg viewBox="0 0 24 24"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>تثبيت التطبيق</button>
   </nav>
 
   <section class="update-bar">
@@ -715,6 +716,18 @@ main{gap:8px}
     <div class="sheet-head"><h2>شهادة شكر</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
     <div class="cert" id="certBody"></div>
     <button type="button" class="btn gold" onclick="window.print()">تنزيل الشهادة PDF</button>
+  </div>
+</div>
+<!-- تثبيت التطبيق -->
+<div class="overlay" id="installSheet" onclick="if(event.target===this)closeSheets()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>تثبيت التطبيق</h2><button type="button" class="close" onclick="closeSheets()">✕</button></div>
+    <div class="statement-text" id="installHelp">
+      <p><b>آيفون وآيباد:</b> افتح الرابط في سفاري، ثم زر المشاركة ⬆، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».</p>
+      <p><b>أندرويد:</b> اضغط زر «تثبيت التطبيق»، أو من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+      <p><b>الكمبيوتر:</b> اضغط زر «تثبيت التطبيق»، أو أيقونة التثبيت في شريط عنوان المتصفح، ثم «تثبيت».</p>
+    </div>
+    <button type="button" class="btn gold" id="installNowBtn" onclick="installApp(true)">تثبيت الآن</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1424,6 +1437,28 @@ function uploadFor(member){
   var f=document.getElementById('rcFile');f.value='';f.click();
 }
 (function(){var _rs=refreshStats;refreshStats=function(){_rs();renderMajlis()};renderMajlis();setInterval(renderMajlis,15000)})();
+
+/* تثبيت التطبيق: آيفون وأندرويد والكمبيوتر */
+var deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstallPrompt=e});
+window.addEventListener('appinstalled',function(){deferredInstallPrompt=null;var b=document.getElementById('installBtn');if(b)b.style.display='none';closeSheets();toast('تم تثبيت التطبيق ✓')});
+function isStandaloneApp(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+function isIOSDevice(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function installApp(fromSheet){
+  if(isStandaloneApp()){toast('التطبيق مثبت ويعمل الآن ✓');return}
+  if(deferredInstallPrompt){
+    var promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+    promptEvent.prompt();
+    if(promptEvent.userChoice)promptEvent.userChoice.then(function(choice){
+      if(choice&&choice.outcome==='accepted')toast('جارٍ تثبيت التطبيق ✓');
+      else if(!fromSheet)openSheet('installSheet');
+    });
+    return;
+  }
+  if(!fromSheet||isIOSDevice()){openSheet('installSheet');return}
+  toast('من قائمة المتصفح اختر: تثبيت التطبيق');
+}
+if(isStandaloneApp()){var _ib=document.getElementById('installBtn');if(_ib)_ib.style.display='none'}
 </script>
 </body>
 </html>

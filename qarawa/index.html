@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لجنة شؤون القراوعة — حملة سداد الدية</title>
 <meta name="description" content="لجنة شؤون القراوعة: حملة سداد دية حامد مفلح العواجي العنزي، رفع الإيصالات، البيانات الرسمية، وأعضاء اللجنة.">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#0E4D3A">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -172,6 +172,19 @@ body:not(.viewer) .viewer-only{display:none!important}
   .overlay{align-items:center;padding:20px}
   .sheet{border-radius:24px}
 }
+
+/* النموذج المختار من المخزون: لجنة شؤون عشيرة/حملة دية (احترافي) + شاشة واحدة دون تمرير + لوحة لجان وعشيرة أخضر داكن وذهبي تراثي */
+:root{--lead:#0E4D3A;--lead2:#0B3D2E;--accent:#C9A24B;--bg:#FAF6EC;--card:#FFFFFF;--ink:#1E2A24;--muted:#5A6B62}
+body{background:#EDE4CF;color:var(--ink)}
+.app{background:#FAF6EC;background:linear-gradient(180deg,#FDFAF1,#FAF6EC)}
+.brand,.sec-head h2,.notice h3{color:var(--lead)}
+.campaign{background:#0E4D3A;background-image:linear-gradient(150deg,#11614A,#0B3D2E);border-color:var(--accent)}
+.camp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.role-chip{flex:0 0 auto;background:rgba(255,255,255,.13);border:1px solid rgba(201,162,75,.75);color:#F7EBC8;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+.svc svg{width:clamp(32px,4.6vh,37px);height:clamp(32px,4.6vh,37px);padding:7px;stroke:#9A741F;background:#FBF3DE}
+.credit{background:#0E4D3A;background:linear-gradient(90deg,#0B3D2E,#11614A);border-color:var(--accent)}
+@media(max-height:700px){.svc svg{width:32px;height:32px;padding:6px}.role-chip{font-size:11px;padding:1px 8px}}
+@media(max-height:600px){.svc svg{width:26px;height:26px;padding:4px}}
 </style>
 </head>
 <body>
@@ -193,7 +206,7 @@ body:not(.viewer) .viewer-only{display:none!important}
 
 <main>
   <section class="campaign">
-    <span class="camp-badge">الحملة النشطة</span>
+    <div class="camp-top"><span class="camp-badge">الحملة النشطة</span><span class="role-chip" id="roleChip">👁 مشاهد</span></div>
     <h1>حملة سداد دية حامد مفلح العواجي العنزي</h1>
     <p class="per">المساهمة المقررة: 800 ريال لكل فرد</p>
     <p class="camp-pct">نسبة الإنجاز: <span id="campPct">—</span></p>
@@ -853,7 +866,7 @@ function audit(action,details){
 function pinHash(pin){var h=5381,i;pin=String(pin);for(i=0;i<pin.length;i++)h=((h<<5)+h+pin.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
 function currentRole(){return load(ROLE_KEY,'viewer')}
 function isCommittee(){return roleRank(currentRole())>=2}
-function applyRoleUI(){document.body.classList.toggle('viewer',!isCommittee())}
+function applyRoleUI(){document.body.classList.toggle('viewer',!isCommittee());var c=document.getElementById('roleChip');if(c){var r=currentRole();c.textContent=r==='admin'?'◆ مسؤول اللجنة':r==='committee'?'◆ عضو لجنة':'👁 مشاهد'}}
 function roleRank(r){return r==='admin'?3:r==='committee'?2:1}
 function requireRole(min,label){
   if(roleRank(currentRole())>=roleRank(min))return true;

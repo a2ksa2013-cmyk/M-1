@@ -645,8 +645,8 @@ main{gap:8px}
     </div>
     <div id="memberPageConfirm" style="display:none;background:#FFF8E6;border:2px solid #C9A24B;color:#0B3D2E;border-radius:16px;padding:14px 16px;margin:12px 0;font-weight:700;line-height:2;text-align:right"></div>
     <button type="button" class="member-page-upload member-page-wa" id="memberPageSendNow" style="display:none" onclick="confirmSendToCommittee()">
-      تأكيد وإرسال للجنة
-      <small>يصل الإيصال والاسم والإشعار لأعضاء اللجنة داخل التطبيق تلقائياً — دون واتساب</small>
+      تأكيد وإرسال مباشرة لواتساب
+      <small>يُحفظ للجنة تلقائياً ثم يُرسل الإيصال والرسالة معاً لواتساب العضو</small>
     </button>
     <button type="button" class="member-page-back" id="memberPageShareFile" style="display:none" onclick="shareViewerReceiptFile()">أو إرسال الصورة مع الرسالة معاً (اختر واتساب ثم العضو)</button>
     <input type="file" id="viewerReceiptFile" accept="*/*" style="display:none" onchange="sendViewerReceipt(this)">
@@ -1916,7 +1916,7 @@ function showViewerConfirm(parsed){
       esc(parsed.names.length?parsed.names.join('، '):'لم يُقرأ الاسم')+
       '<br>عدد الأفراد: '+fmt(parsed.count||1)+
       '<br>مبلغ التحويل: '+fmt(parsed.amount||0)+' ريال سعودي'+
-      '<br>إن كانت صحيحة اضغط «تأكيد وإرسال للجنة» وسيصلهم تلقائياً داخل التطبيق.';
+      '<br>إن كانت صحيحة اضغط «تأكيد وإرسال مباشرة لواتساب».';
   }else{
     box.innerHTML='⚠ تعذرت قراءة الاسم والمبلغ من الإيصال تلقائياً — تأكد من وضوح الصورة قبل الإرسال.';
   }
@@ -2009,31 +2009,26 @@ function receiptThumb(file){
     rd.onerror=function(){res('')};rd.readAsDataURL(file);
   });
 }
-/* زر التأكيد يكفي: ضغطة واحدة ترسل الإيصال والاسم والإشعار تلقائياً
-   لأعضاء اللجنة داخل التطبيق بالمزامنة السحابية، دون تحويل إلى واتساب.
-   حدّ واتساب بصدق: لا توجد طريقة رسمية لإرسال رسالة واتساب صامتة من
-   موقع/تطبيق ويب؛ الإرسال التلقائي داخل واتساب نفسه يتطلب حساب
-   WhatsApp Business Platform برقم مخصص وخادماً، وهو غير مهيأ هنا. */
-function confirmSendToCommittee(){
-  if(window._viewerSent){toast('أُرسل إيصالك للجنة من قبل ✓');return}
-  var member=window._memberPage||currentMember();
-  var file=window._viewerReceiptFile;
-  var btn=document.getElementById('memberPageSendNow');
-  if(btn){btn.disabled=true;btn.style.opacity='.65'}
-  toast('جارٍ إرسال إيصالك للجنة تلقائياً…');
+/* الإرسال المباشر للواتساب بأقصى حد ممكن بضغطة تأكيد واحدة:
+   ١) يُحفظ الإيصال والاسم والإشعار للجنة تلقائياً داخل التطبيق بالمزامنة.
+   ٢) تُفتح فوراً مشاركة الجهاز بالإيصال ونص الرسالة معاً ليختار المرسل
+      واتساب ثم العضو، فيصل الإيصال مع الرسالة.
+   ٣) إن لم يدعم الجهاز مشاركة الملفات: تنقّل مباشر لمحادثة العضو في
+      تطبيق واتساب بالنص الجاهز (لا واتساب ويب، ولا إطار منبثق).
+   حدّ واتساب بصدق: لا توجد طريقة رسمية لإرسال رسالة أو مرفق واتساب
+   صامتاً إلى رقم بعينه من موقع/تطبيق ويب؛ اختيار واتساب والمحادثة أو
+   ضغط إرسال داخل واتساب خطوة يفرضها واتساب نفسه، والإرسال الصامت
+   الكامل يتطلب WhatsApp Business Platform برقم مخصص وخادماً. */
+function deliverReceiptToCommittee(member,file){
   var ready=window._viewerParsePromise?window._viewerParsePromise.catch(function(){return null}):Promise.resolve(window._viewerParsed);
-  ready.then(function(parsed){
+  return ready.then(function(parsed){
     parsed=parsed||window._viewerParsed||{names:[],count:1,amount:0};
     var fpPromise=(file&&file.arrayBuffer)?file.arrayBuffer().then(sha256Hex).catch(function(){return ''}):Promise.resolve('');
     return Promise.all([fpPromise,receiptThumb(file)]).then(function(vals){
       var fp=vals[0],img=vals[1]||'';
       var list=receiptsRaw();
       for(var i=0;i<list.length;i++){
-        if(fp&&list[i].fingerprint===fp&&!list[i].deleted){
-          window._viewerSent=true;
-          toast('هذا الإيصال وصل للجنة من قبل ✓ لا حاجة لإعادة الإرسال');
-          return null;
-        }
+        if(fp&&list[i].fingerprint===fp&&!list[i].deleted)return 'dup';
       }
       var names=(parsed.names||[]).filter(Boolean);
       var d={
@@ -2054,16 +2049,53 @@ function confirmSendToCommittee(){
       audit('إيصال وارد بتأكيد المرسل',d.name+' — العدد '+d.count+' — مبلغ التحويل '+d.amount+' ريال سعودي — إلى '+member);
       notifyCommittee('📩 إيصال جديد وصل تلقائياً داخل التطبيق إلى '+member+'\nالاسم: '+d.name+'\nعدد الأفراد: '+fmt(d.count)+'\nمبلغ التحويل: '+fmt(d.amount)+' ريال سعودي\nبانتظار اعتماد اللجنة',member);
       refreshStats();
-      window._viewerSent=true;
-      var box=document.getElementById('memberPageConfirm');
-      return cloudSync(false).then(function(ok){
-        if(box){box.style.display='block';box.innerHTML=ok?
-          '✓ تم الإرسال للجنة تلقائياً داخل التطبيق — وصل الإيصال والاسم والإشعار لأعضاء اللجنة، جزاك الله خيراً.':
-          '✓ حُفظ إيصالك في التطبيق وسيُرسل للجنة تلقائياً عند عودة الاتصال، جزاك الله خيراً.'}
-        toast(ok?'تم الإرسال للجنة تلقائياً ✓ جزاك الله خيراً':'حُفظ الإيصال وسيُرسل تلقائياً عند عودة الاتصال ✓');
-      });
+      return cloudSync(false);
     });
+  });
+}
+function confirmSendToCommittee(){
+  if(window._viewerSent){toast('أُرسل إيصالك من قبل ✓');return}
+  var member=window._memberPage||currentMember();
+  var num=MEMBER_WA[member];
+  var file=window._viewerReceiptFile;
+  var btn=document.getElementById('memberPageSendNow');
+  if(btn){btn.disabled=true;btn.style.opacity='.65'}
+  window._viewerSent=true;
+  var text=memberWaText(member);
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(function(){})}catch(e){}
+  /* مشاركة الإيصال مع الرسالة فوراً داخل ضغطة التأكيد نفسها،
+     لأن تأخيرها بعد عمليات غير متزامنة يجعل الجهاز يرفضها */
+  var sharePromise=null;
+  if(file&&navigator.share){
+    var payload={files:[file],text:text,title:'إيصال — لجنة عشيرة القراوعة'};
+    if(navigator.canShare&&!navigator.canShare(payload)){
+      payload=navigator.canShare({files:[file]})?{files:[file]}:null;
+    }
+    if(payload){
+      toast('اختر واتساب ثم '+member+' — الإيصال والرسالة معاً');
+      sharePromise=navigator.share(payload).then(function(){return 'shared'}).catch(function(e){
+        return (e&&e.name==='AbortError')?'aborted':'failed';
+      });
+    }
+  }
+  deliverReceiptToCommittee(member,file).then(function(ok){
+    var box=document.getElementById('memberPageConfirm');
+    if(box){box.style.display='block';box.innerHTML=(ok==='dup')?
+      '✓ هذا الإيصال وصل للجنة من قبل — لا حاجة لإعادة الإرسال.':
+      (ok?'✓ تم الإرسال: حُفظ الإيصال والاسم والإشعار للجنة داخل التطبيق، وأُرسل مباشرة لواتساب العضو، جزاك الله خيراً.':
+          '✓ حُفظ إيصالك في التطبيق وسيصل للجنة تلقائياً عند عودة الاتصال، جزاك الله خيراً.')}
+    if(sharePromise){
+      sharePromise.then(function(r){
+        if(r==='shared')toast('تم إرسال الإيصال مع الرسالة لواتساب ✓ جزاك الله خيراً');
+        else if(r==='failed'&&num)openWhatsAppApp(num,text);
+      });
+    }else if(num){
+      /* لا مشاركة ملفات في هذا الجهاز: مباشرة لمحادثة العضو في تطبيق واتساب */
+      toast('نفتح محادثة '+member+' في واتساب مباشرة — أرسل النص ثم أرفق الإيصال من علامة +');
+      openWhatsAppApp(num,text);
+    }
   }).catch(function(){
+    window._viewerSent=false;
     if(btn){btn.disabled=false;btn.style.opacity=''}
     toast('تعذر الإرسال — تأكد من الاتصال ثم اضغط التأكيد مرة أخرى');
   });

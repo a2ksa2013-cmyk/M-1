@@ -506,6 +506,11 @@ main{gap:8px}
 .cert h3{color:#0B3D2E;margin:0;font-size:22px}.cert .cname{font-size:24px;font-weight:900;color:#7A5F22}
 .auto-note{font-size:12.5px;color:#43584F;line-height:1.8;margin:4px 0}
 @media print{body>*{display:none!important}#certSheet{display:block!important;position:static}#certSheet .sheet{box-shadow:none;max-height:none}#certSheet button{display:none}}
+@media(max-width:380px){
+  .mcard{padding:10px 11px;gap:7px}.mcard-av{width:34px;height:34px}
+  .mcard-info{gap:8px}.mcard-info b{font-size:15px}.mcard-info span{font-size:11px;white-space:normal;line-height:1.5}
+  .upload-btn{padding:8px 10px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -829,8 +834,9 @@ function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.s
 function setNav(btn){var bs=document.querySelectorAll('nav button');for(var i=0;i<bs.length;i++)bs[i].classList.remove('active');if(btn)btn.classList.add('active')}
 function openSheet(id,btn){
   if((id==='receiptSheet'||id==='namesUploadSheet')&&!isCommittee()){toast('التحكم لأعضاء اللجنة فقط — فعّل دور اللجنة من الإعدادات ⚙');return}
+  var _el=document.getElementById(id);if(!_el)return;
   closeSheets(true);
-  document.getElementById(id).classList.add('show');
+  _el.classList.add('show');
   if(btn)setNav(btn);
   if(id==='contributorsSheet')renderContributors();
   if(id==='myReceiptsSheet')renderMyReceipts();
@@ -1524,7 +1530,7 @@ function exportCsv(){
 }
 window.addEventListener('online',function(){updateNetState();toast('عاد الاتصال — جارٍ المزامنة');cloudSync(false)});
 window.addEventListener('offline',function(){updateNetState();toast('انقطع الاتصال — يعمل التطبيق دون اتصال')});
-if('serviceWorker' in navigator&&location.protocol==='https:'){
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }
 

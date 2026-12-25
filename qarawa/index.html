@@ -634,19 +634,17 @@ main{gap:8px}
     </button>
     <button type="button" class="member-page-upload member-page-wa" id="memberPageWaBtn" style="display:none" onclick="pickViewerReceipt()">
       <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 3 1.5c-.5 1.5-1.5 2-3 2-5.5 0-10-4.5-10-10 0-1.5.5-2.5 2-3l1.5 3-1.5 1.5Z"/></svg>
-      إرسال إيصال عبر واتساب
+      تحميل الإيصال
       <small>صورة أو PDF أو Word — جميع الصيغ</small>
     </button>
     <div class="member-page-ready" id="memberPageReady">
       <img id="memberPageReadyImg" alt="صورة الإيصال المختارة" style="display:none">
       <div class="fname" id="memberPageReadyName"></div>
-      <div class="rtext" id="memberPageReadyText"></div>
     </div>
     <button type="button" class="member-page-upload member-page-wa" id="memberPageSendNow" style="display:none" onclick="shareViewerReceiptNow()">
-      إرسال الآن إلى واتساب العضو
-      <small>الصورة ونص الرسالة الجاهز معاً</small>
+      إرسال
+      <small>إلى واتساب العضو — الإيصال ونص الرسالة الجاهز معاً</small>
     </button>
-    <button type="button" class="member-page-open" id="memberPageWaOpen" style="display:none" onclick="openMemberWhatsApp()">فتح واتساب العضو مباشرة</button>
     <input type="file" id="viewerReceiptFile" accept="*/*" style="display:none" onchange="sendViewerReceipt(this)">
     <button type="button" class="member-page-back" onclick="closeSheets()">رجوع</button>
   </div>
@@ -1641,11 +1639,9 @@ function openMemberPage(member){
   var hint=document.getElementById('memberPageHint');
   var up=document.getElementById('memberPageUploadBtn');
   var wa=document.getElementById('memberPageWaBtn');
-  var open=document.getElementById('memberPageWaOpen');
-  if(hint)hint.innerHTML=committee?'اضغط الزر الكبير<br>لرفع صورة الإيصال':'أرسل إيصالك إلى واتساب<br>'+member;
+  if(hint){hint.style.display='';hint.innerHTML=committee?'اضغط الزر الكبير<br>لرفع صورة الإيصال':'حمّل إيصالك وسنرسله<br>إلى واتساب '+member}
   if(up)up.style.display=committee?'flex':'none';
   if(wa)wa.style.display=committee?'none':'flex';
-  if(open)open.style.display=committee?'none':'block';
   window._viewerReceiptFile=null;
   var ready=document.getElementById('memberPageReady');if(ready)ready.style.display='none';
   var sendNow=document.getElementById('memberPageSendNow');if(sendNow)sendNow.style.display='none';
@@ -1682,8 +1678,8 @@ function sendViewerReceipt(input){
   var file=input&&input.files&&input.files[0];
   if(!file)return;
   var member=window._memberPage||currentMember();
-  /* خطوة أولى: حفظ الملف المختار وعرضه مع نص الرسالة الجاهز،
-     ثم الإرسال بضغطة زر مباشرة حتى لا يرفض الجهاز المشاركة بعد اختيار الصورة */
+  /* مجرد تحميل الصورة/الملف يجهّز الإرسال تلقائياً، ويبقى زر «إرسال» واحد
+     يقوم التطبيق عنده بمهمة إرسال الملف مع نص الرسالة الجاهز معاً */
   if(!file.type){
     var ext=(file.name.split('.').pop()||'').toLowerCase();
     var mime={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}[ext]||'application/octet-stream';
@@ -1693,11 +1689,9 @@ function sendViewerReceipt(input){
   var ready=document.getElementById('memberPageReady');
   var img=document.getElementById('memberPageReadyImg');
   var fname=document.getElementById('memberPageReadyName');
-  var rtext=document.getElementById('memberPageReadyText');
   var sendNow=document.getElementById('memberPageSendNow');
   var hint=document.getElementById('memberPageHint');
-  if(fname)fname.textContent='✓ '+file.name;
-  if(rtext)rtext.textContent='نص الرسالة الجاهز: «'+memberWaText(member)+'»';
+  if(fname)fname.textContent='✓ تم تحميل الإيصال';
   if(img){
     if(file.type&&file.type.indexOf('image/')===0){img.src=URL.createObjectURL(file);img.style.display='block'}
     else img.style.display='none';
@@ -1705,9 +1699,8 @@ function sendViewerReceipt(input){
   if(ready)ready.style.display='flex';
   if(sendNow)sendNow.style.display='flex';
   var waBtn=document.getElementById('memberPageWaBtn');if(waBtn)waBtn.style.display='none';
-  var openBtn=document.getElementById('memberPageWaOpen');if(openBtn)openBtn.style.display='none';
-  if(hint)hint.innerHTML='تم اختيار الإيصال ✓<br>اضغط «إرسال الآن» لتصل الصورة<br>مع نص الرسالة معاً إلى '+member;
-  toast('تم اختيار الإيصال — اضغط إرسال الآن');
+  if(hint)hint.style.display='none';
+  toast('تم تحميل الإيصال — اضغط إرسال');
 }
 function shareViewerReceiptNow(){
   var file=window._viewerReceiptFile;

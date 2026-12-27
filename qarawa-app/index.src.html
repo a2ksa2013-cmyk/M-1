@@ -65,8 +65,12 @@ header .per{font-size:22px;line-height:1.3}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .grid button{font-family:inherit;font-size:24px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #5e1224;border-radius:18px;padding:18px 6px;cursor:pointer;line-height:1.4}
 .grid button .ic{font-size:34px;display:block}
-body.radi .grid button{font-size:30px;padding:26px 6px}
-body.radi .grid button .ic{font-size:46px}
+body.radi .grid button{font-size:32px;padding:22px 6px;border-width:4px;border-radius:22px}
+body.radi .grid button .ic{font-size:48px}
+body.radi .radi-hide{display:none}
+#waLinkBtn{display:none;background:#e9f9ef;border-color:#128c4a;color:#0b5c30}
+body.radi #waLinkBtn{display:block}
+body.radi .r1{order:1}body.radi .r2{order:2}body.radi .r3{order:3}body.radi .r4{order:4}body.radi .r5{order:5;grid-column:1/-1}
 body.radi .stat .n{font-size:36px}
 .waicon{position:relative}
 .waicon .badge{position:absolute;top:6px;left:10px;background:#1faa55;color:#fff;border-radius:999px;font-size:17px;padding:1px 10px}
@@ -173,16 +177,17 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   </div>
   <div class="lastadd" id="lastAdd">آخر اسم أُضيف: —</div>
   <div class="grid" id="dashGrid">
-    <button data-go="names"><span class="ic">📋</span>الأسماء</button>
-    <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
-    <button id="dashUpload"><span class="ic">👆🧾</span>رفع الإيصال</button>
-    <button data-go="wa" class="waicon"><span class="badge" id="waBadge">0</span><span class="ic">💬</span>إيصالات واتساب</button>
-    <button id="dlExcel"><span class="ic">📊</span>تنزيل Excel</button>
-    <button id="dlPdf"><span class="ic">📕</span>تنزيل PDF</button>
-    <button id="dlImage"><span class="ic">🖼️</span>تنزيل صورة</button>
-    <button id="voiceCmd"><span class="ic">🎤</span>أمر صوتي</button>
-    <button id="printBtn"><span class="ic">🖨️</span>طباعة الكشف</button>
-    <button id="dashUpdate"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button data-go="names" class="r1"><span class="ic">📋</span>الأسماء</button>
+    <button data-go="receipts" class="r3"><span class="ic">🧾</span>الإيصالات</button>
+    <button id="dashUpload" class="r2"><span class="ic">👆🧾</span>رفع الإيصال</button>
+    <button data-go="wa" class="waicon radi-hide"><span class="badge" id="waBadge">0</span><span class="ic">💬</span>إيصالات واتساب</button>
+    <button id="dlExcel" class="radi-hide"><span class="ic">📊</span>تنزيل Excel</button>
+    <button id="dlPdf" class="radi-hide"><span class="ic">📕</span>تنزيل PDF</button>
+    <button id="dlImage" class="radi-hide"><span class="ic">🖼️</span>تنزيل صورة</button>
+    <button id="voiceCmd" class="r4"><span class="ic">🎤</span>أمر صوتي</button>
+    <button id="printBtn" class="radi-hide"><span class="ic">🖨️</span>طباعة الكشف</button>
+    <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
   </div>
   <div class="credit" id="syncNote"></div>
@@ -213,8 +218,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
       <div><label>العدد</label><input id="pvCount" type="number" inputmode="numeric" min="0"></div>
       <div><label>المبلغ (ريال)</label><input id="pvAmount" type="number" inputmode="numeric" min="0"></div>
     </div>
-    <label>رقم العملية (أساس منع التكرار)</label>
-    <input id="pvOpNo" type="text" inputmode="numeric" dir="ltr" style="text-align:center" placeholder="يُستخرج من الإيصال تلقائياً">
+    <input id="pvOpNo" type="hidden">
     <div id="pvAudit" style="font-size:22px;text-align:center;margin-top:10px;line-height:1.6"></div>
     <div id="pvDoubt" class="hidden" role="alert" style="font-size:22px;line-height:1.8;margin-top:10px;background:#fdecec;border:3px solid #a11;border-radius:12px;padding:10px"></div>
     <label id="pvDoubtOkWrap" class="hidden" style="font-size:22px;font-weight:700;line-height:1.7;margin-top:10px;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">
@@ -223,6 +227,20 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     </label>
     <button class="primary" id="pvConfirm">تأكيد وتسجيل</button>
     <button class="secondary" id="pvCancel">إلغاء</button>
+  </div>
+</div>
+
+<!-- ربط واتساب (راضي) -->
+<div class="modal hidden" id="waLinkModal">
+  <div class="sheet">
+    <h2>💬 ربط واتساب</h2>
+    <p style="font-size:24px;line-height:1.8;text-align:center">من واتساب إلى التطبيق مباشرة:<br>
+    <b>أندرويد:</b> في واتساب اضغط مشاركة الصورة واختر «لجنة القراوعة» فيصل الإيصال هنا مباشرة.<br>
+    <b>آيفون:</b> احفظ الصورة من واتساب ثم اخترها بالزر الكبير تحت، أو انسخها والصقها.</p>
+    <button class="primary" id="waPickBtn" style="font-size:30px;padding:20px">⬇️ اختيار إيصال من واتساب</button>
+    <button class="secondary" id="waPasteBtn" style="font-size:26px;padding:16px">📋 لصق صورة منسوخة</button>
+    <button class="secondary" id="waOpenBtn" style="font-size:26px;padding:16px">💬 فتح واتساب</button>
+    <button class="secondary" id="waLinkClose">إغلاق</button>
   </div>
 </div>
 
@@ -405,7 +423,7 @@ $('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSea
 
 /* ---------- استخراج الإيصال ---------- */
 var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
-var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr'];
+var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr','القر','القرو','القروع','القراو','القراوع','القرعي','القرعوي','قروعي'];
 function cleanNameChunk(chunk){
   var words=String(chunk||'').replace(/[:：\-–—_#*()\[\]|]/g,' ').split(/\s+/).filter(function(w){
     if(!/^[؀-ۿ]{2,}$/.test(w))return false;
@@ -426,7 +444,9 @@ function remarkNames(clean){
   /* الملاحظات قد تنقسم على سطرين في OCR: الرقم في نهاية السطر الأول
      والاسم في بداية الثاني، وكلمة Remark قد تقع بينهما، فلا نقطع
      عند أول سطر أبداً؛ نضمّ السطور ونحذف عناوين الحقل أينما وقعت. */
-  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\s+/g,' ');
+  seg=seg.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0];
+  /* نحذف المبلغ والعملة من مقطع الأسماء حتى لا يبتلع آخر اسم */
+  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\b(?:SAR|SR)\b/gi,' ').replace(/ريال(?:\s*سعودي)?/g,' ').replace(/\d{1,3}(?:[,.]\d{3})+(?:\.\d{1,2})?/g,' ').replace(/\b\d{3,}(?:\.\d{1,2})?\b/g,' ').replace(/\s+/g,' ');
   var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
@@ -440,8 +460,31 @@ function remarkNames(clean){
   if(names.length>=2)return names;
   return[];
 }
+/* سلسلة أسماء مرقّمة 1..ن في أي موضع من الإيصال */
+function numberedNames(clean){
+  var seg=clean.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0].replace(/\bRemark\b/gi,' ').replace(/\b(?:SAR|SR)\b/gi,' ').replace(/ريال(?:\s*سعودي)?/g,' ').replace(/\d{1,3}(?:[,.]\d{3})+(?:\.\d{1,2})?/g,' ').replace(/\b\d{3,}(?:\.\d{1,2})?\b/g,' ').replace(/\s+/g,' ');
+  var names=[],re=/(?:^|\s)(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
+  while((mm=re.exec(seg))){
+    var num=parseInt(mm[1],10);
+    if(num!==expect||seen[num]){if(num===1&&!names.length){expect=1;seen={}}else continue}
+    var name=cleanNameChunk(mm[2]);
+    if(!name||name.split(' ').length>5)continue;
+    seen[num]=1;expect=num+1;names.push(name);
+  }
+  return names.length>=2?names:[];
+}
 var COMMON_NAMES=['سيف','فهد','سعد','حمد','محمد','احمد','أحمد','خالد','سالم','ناصر','راشد','ماجد','طارق','عمر','علي','حسن','حسين','يوسف','ابراهيم','إبراهيم','عبدالله','عبدالرحمن','عبدالعزيز','عبدالكريم','سلطان','فيصل','تركي','راضي','عياش','مطير','مفرح','حمدان','نادر','منصور','مشعل','بندر','وليد','زياد','راكان','نواف','طلال','مازن','سامي','هاني','وائل','ثامر','غازي','دحام','فرحان','شبيب','عقاب','هذال','متعب','سطام','ضيف','عيد','جابر','صالح','عودة','حضيري','الهولا','العنزي','القروعي'];
 function baseName(n){return String(n||'').trim().replace(/\s+القروعي$/,'').trim()}
+/* توحيد نهاية الاسم: القراءة قد تقطع «القروعي» إلى «القر» أو تكررها،
+   فنحذف أي ذيل مقطوع أو مكرر قبلها ونضعها مرة واحدة فقط. */
+function normalizeQarawi(n){
+  var words=String(n||'').trim().split(/\s+/).filter(Boolean);
+  var tails=['القر','القرو','القروع','القراو','القراوع','القراوعة','القراوعي','القرعي','القرعوي','قروعي','القروعي'];
+  while(words.length>1&&tails.indexOf(words[words.length-1])>-1)words.pop();
+  if(!words.length)return'';
+  if(words.length===1&&tails.indexOf(words[0])>-1)return'القروعي';
+  return words.join(' ')+' القروعي';
+}
 function isGarbledName(n){
   var words=baseName(n).split(/\s+/).filter(Boolean);
   if(!words.length)return true;
@@ -466,15 +509,17 @@ function isDoubtfulName(n,allNames){
 /* رقم العملية: التأكيد الأساسي لمنع تكرار الإيصال */
 var KNOWN_NON_OP=['118000010006080954930','4980000118608010954930'];
 function cleanOpNo(s){
-  var d=String(s||'').replace(/\D/g,'');
-  if(d.length<6||d.length>24)return '';
+  var d=String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(d.length<6||d.length>30)return '';
+  if(!/\d/.test(d))return '';
   if(KNOWN_NON_OP.indexOf(d)>-1)return '';
   if(/^9665\d{8}$/.test(d)||/^05\d{8}$/.test(d))return '';
   if(/^(19|20)\d{6}$/.test(d))return '';
+  if(/^920003344$/.test(d))return '';
   return d;
 }
 function extractOperationNo(clean){
-  var labeled=clean.match(/(?:رقم\s*العملية|العملية\s*رقم|رقم\s*المرجع|رقم\s*الحوالة|رقم\s*التحويل|رقم\s*التنفيذ|operation\s*(?:no\.?|number|id)?|transaction\s*(?:id|no\.?|number)?|reference\s*(?:no\.?|number)?|ref\.?\s*no\.?)\D{0,24}?([0-9][0-9\s-]{5,32}[0-9])/i);
+  var labeled=clean.match(/(?:رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند|الفاتورة|الطلب)|العملية\s*رقم|operation\s*(?:no\.?|number|id)?|transaction\s*(?:id|no\.?|number)?|reference\s*(?:no\.?|number)?|ref\.?\s*no\.?|trace\s*(?:no\.?|number)?|rrn|stan)\W{0,24}?([A-Za-z]{1,4}\d[A-Za-z0-9-]{4,30}|\d[\d\s-]{5,32}\d)/i);
   if(labeled){var v=cleanOpNo(labeled[1]);if(v)return v}
   /* احتياط: أطول رقم طويل ليس حساباً ولا جوالاً ولا تاريخاً */
   var cands=[],re=/(?:^|\D)(\d{10,20})(?=\D|$)/g,m;
@@ -483,16 +528,29 @@ function extractOperationNo(clean){
   return cands[0]||'';
 }
 function parseReceiptText(text){
-  var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+  var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})
+    .replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})
+    .replace(/٬/g,',').replace(/٫/g,'.');
   var amount=0,m;
-  var sar=clean.match(/(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?\s*(?:SAR|ريال|ر\.س)/i);
-  if(sar)amount=parseInt(sar[1].replace(/[,\s]/g,''),10);
+  /* المبلغ بكل صيغه: قبل العملة أو بعدها، وبفواصل آلاف أو كسور صفرية،
+     أو بجوار عنوان «المبلغ/Amount» */
+  var NUM='(\\d{1,3}(?:[,\\s.]\\d{3})+|\\d{3,7})(?:\\.\\d{1,2})?';
+  var sar=clean.match(new RegExp(NUM+'\\s*(?:SAR|SR|ريال(?:\\s*سعودي)?|ر\\.س)','i'))
+    ||clean.match(new RegExp('(?:SAR|SR|ريال(?:\\s*سعودي)?|ر\\.س)\\s*[:：]?\\s*'+NUM,'i'))
+    ||clean.match(new RegExp('(?:المبلغ|مبلغ\\s*التحويل|قيمة\\s*التحويل|amount|total)\\D{0,16}?'+NUM,'i'));
+  if(sar)amount=parseInt(sar[1].replace(/[,\s.]/g,''),10);
   if(!amount){
-    var amounts=[];var re=/(?:^|\D)(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?(?=\D|$)/g;
-    while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s]/g,''),10);if(v>=100&&v<=1000000&&v%100===0)amounts.push(v)}
-    if(amounts.length)amount=Math.max.apply(null,amounts);
+    var amounts=[];var re=new RegExp('(?:^|\\D)'+NUM+'(?=\\D|$)','g');
+    while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s.]/g,''),10);if(v>=100&&v<=1000000&&v%100===0)amounts.push(v)}
+    if(amounts.length){
+      /* مبلغ المساهمة من مضاعفات 800 عادة، نقدّمه على أي رقم آخر */
+      var mult=amounts.filter(function(v){return v%PER===0});
+      amount=Math.max.apply(null,mult.length?mult:amounts);
+    }
   }
   var names=remarkNames(clean);
+  if(!names.length)names=numberedNames(clean);
   if(!names.length){
     clean.split(/[\n\r|؛;،,]+/).forEach(function(line){
       var raw=line;
@@ -511,19 +569,59 @@ function parseReceiptText(text){
   }
   /* حذف الأسماء المشوهة من القراءة: كلمات قصيرة متكسرة أو حروف مكررة */
   names=names.filter(function(n){return !isGarbledName(n)});
-  /* إضافة «القروعي» تلقائياً نهاية كل اسم مستخرج لا ينتهي بها */
-  names=names.map(function(n){
-    n=n.trim();
-    return /(^|\s)القروعي$/.test(n)?n:n+' القروعي';
-  });
+  /* إضافة «القروعي» مرة واحدة نهاية كل اسم، وحذف «القر» المقطوعة قبلها */
+  names=names.map(normalizeQarawi).filter(Boolean);
   var count=names.length?names.length:(amount?Math.round(amount/PER):0);
-  return{names:names,count:count,amount:amount,opNo:extractOperationNo(clean)};
+  /* إن لم يُقرأ المبلغ من الإيصال يُحسب العدد × 800 ويظهر في المعاينة */
+  var amountRead=amount>0;
+  if(!amount&&count)amount=count*PER;
+  return{names:names,count:count,amount:amount,amountRead:amountRead,opNo:extractOperationNo(clean)};
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function ocrCanvas(file,y0,y1,maxW){
+  return new Promise(function(res){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      try{
+        var sy=Math.round(im.naturalHeight*y0),sh=Math.round(im.naturalHeight*(y1-y0));
+        var scale=Math.min(1,maxW/im.naturalWidth);
+        var cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(im.naturalWidth*scale));
+        cv.height=Math.max(1,Math.round(sh*scale));
+        var x=cv.getContext('2d');
+        x.fillStyle='#ffffff';x.fillRect(0,0,cv.width,cv.height);
+        x.drawImage(im,0,sy,im.naturalWidth,sh,0,0,cv.width,cv.height);
+        var d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+        for(var i=0;i<p.length;i+=4){
+          var g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];
+          g=g<150?g*0.75:Math.min(255,150+(g-150)*1.5);
+          p[i]=p[i+1]=p[i+2]=g;
+        }
+        x.putImageData(d,0,0);
+        URL.revokeObjectURL(url);res(cv);
+      }catch(e){URL.revokeObjectURL(url);res(file)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);res(file)};
+    im.src=url;
+  });
+}
 function ocrImage(file){
   return loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
-    return Tesseract.recognize(file,'ara+eng');
-  }).then(function(r){return r.data.text});
+    return ocrCanvas(file,0,1,2000);
+  }).then(function(cv){
+    return Tesseract.recognize(cv,'ara+eng');
+  }).then(function(r){
+    var text=r.data.text,p=parseReceiptText(text);
+    /* المبلغ المحسوب من العدد لا يكفي: نتأكد أنه قُرئ فعلاً من الإيصال
+       بأن يكون من مضاعفات أو مذكوراً، وإلا مرور ثانٍ على الأعلى حيث المبلغ */
+    if(p.names.length&&p.amountRead)return text;
+    /* لم تظهر الأسماء: مرور ثانٍ مكبّر على النصف الأسفل حيث الملاحظات،
+       وإن ظهرت الأسماء دون مبلغ فالمرور على النصف الأعلى حيث المبلغ */
+    var y0=p.names.length?0:0.45,y1=p.names.length?0.55:1;
+    return ocrCanvas(file,y0,y1,2400).then(function(cv){
+      return Tesseract.recognize(cv,'ara+eng');
+    }).then(function(r2){return text+'\n'+r2.data.text});
+  });
 }
 function pdfText(file){
   return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js').then(function(){
@@ -577,7 +675,11 @@ function prepareReceiptData(f){
   });
 }
 function openPreview(parsed,note){
-  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),12);
+  parsed.names=(parsed.names||[]).map(normalizeQarawi).filter(Boolean);
+  if(!parsed.count&&parsed.names.length)parsed.count=parsed.names.length;
+  /* خانة المبلغ لا تظهر فارغة مع وجود أسماء/عدد: العدد × 800 */
+  if(!parsed.amount&&parsed.count)parsed.amount=parsed.count*PER;
+  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),8);
   $('pvCount').value=parsed.count||'';
   $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
@@ -618,6 +720,9 @@ function startUpload(source){
 $('uploadBtn').onclick=function(){startUpload('app')};
 $('fileInput').addEventListener('change',function(){
   var f=this.files&&this.files[0];if(!f)return;
+  handleReceiptFile(f);
+});
+function handleReceiptFile(f){
   pendingFileName=f.name||'إيصال';pendingFile=f;
   pendingReady=prepareReceiptData(f);
   toast('جارٍ قراءة الإيصال…');
@@ -629,7 +734,7 @@ $('fileInput').addEventListener('change',function(){
   }).catch(function(){
     openPreview({names:[],count:0,amount:0},'تعذّرت القراءة التلقائية، اكتب الأسماء والعدد والمبلغ ثم أكّد');
   });
-});
+}
 $('pvCancel').onclick=function(){$('previewModal').classList.add('hidden')};
 $('pvConfirm').onclick=function(){
   /* ننتظر تجهيز صورة الإيصال المحفوظة قبل التسجيل */
@@ -660,6 +765,9 @@ function findDuplicateReceipt(a){
 }
 function doConfirm(){
   var a=auditPreview();
+  a.names=a.names.map(normalizeQarawi).filter(Boolean);
+  if(!a.count)a.count=a.names.length;
+  if(!a.amount)a.amount=a.count*PER;
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
   if(findDuplicateReceipt(a)){
     alert('هذا الإيصال تم إضافته سابقاً');
@@ -689,7 +797,7 @@ function doConfirm(){
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
 function waMessage(){
   var numbered=lastReceipt.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');
-  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال'+(lastReceipt.opNo?'\nرقم العملية: '+lastReceipt.opNo:'');
+  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال';
 }
 function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
@@ -837,7 +945,7 @@ function renderList(kind){
       return '<section class="rcard">'+media+
         '<div class="rnames">'+(names||'—')+'</div>'+
         '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
-        'التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
+        'التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
         (r.img?'<button class="secondary" data-open-receipt="'+r.id+'">🧾 عرض الإيصال</button>':'')+
         '</section>';
     }).join('');
@@ -870,7 +978,7 @@ function openReceipt(id){
   $('receiptFrame').classList.toggle('hidden',!isPdf);
   if(isPdf)$('receiptFrame').src=r.img;else $('receiptImg').src=r.img;
   $('receiptNames').innerHTML=(r.names||[]).map(function(n,i){return fmt(i+1)+'- '+esc(n)}).join('<br>');
-  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'');
+  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'');
   $('receiptModal').classList.remove('hidden');
 }
 $('receiptClose').onclick=function(){$('receiptModal').classList.add('hidden');$('receiptFrame').src='about:blank'};
@@ -946,6 +1054,34 @@ function restoreAllNames(){
 document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
 $('dashUpload').onclick=function(){startUpload('app')};
 $('waUploadBtn').onclick=function(){startUpload('whatsapp')};
+$('waLinkBtn').onclick=function(){$('waLinkModal').classList.remove('hidden')};
+$('waLinkClose').onclick=function(){$('waLinkModal').classList.add('hidden')};
+$('waPickBtn').onclick=function(){$('waLinkModal').classList.add('hidden');startUpload('whatsapp')};
+$('waOpenBtn').onclick=function(){location.href='whatsapp://'};
+$('waPasteBtn').onclick=function(){
+  if(!navigator.clipboard||!navigator.clipboard.read){toast('اللصق غير مدعوم هنا، اختر الصورة بالزر الكبير');return}
+  navigator.clipboard.read().then(function(items){
+    for(var i=0;i<items.length;i++){
+      var t=items[i].types.filter(function(x){return x.indexOf('image/')===0})[0];
+      if(t)return items[i].getType(t).then(function(b){
+        $('waLinkModal').classList.add('hidden');uploadSource='whatsapp';
+        handleReceiptFile(new File([b],'إيصال-واتساب.png',{type:b.type}));
+      });
+    }
+    toast('لا صورة منسوخة، انسخ صورة الإيصال من واتساب أولاً');
+  }).catch(function(){toast('تعذّر اللصق، اختر الصورة بالزر الكبير')});
+};
+/* إيصال شاركه راضي من واتساب إلى التطبيق (أندرويد) */
+if(/[?&]shared=whatsapp/.test(location.search)&&window.caches){
+  caches.open('qarawa-shared').then(function(c){return c.match('shared-receipt')}).then(function(r){
+    if(!r)return null;
+    return r.blob().then(function(b){
+      caches.open('qarawa-shared').then(function(c){c.delete('shared-receipt')});
+      uploadSource='whatsapp';
+      handleReceiptFile(new File([b],'إيصال-واتساب'+(b.type==='application/pdf'?'.pdf':'.jpg'),{type:b.type||'image/jpeg'}));
+    });
+  }).catch(function(){});
+}
 /* ---------- إدارة عياش فقط: المكرر والتصفير ---------- */
 function isAyashAdmin(){return !!(me&&me.id==='ayash')}
 function duplicateExtras(){
@@ -1181,7 +1317,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v17';
+var APP_BUILD='v20';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

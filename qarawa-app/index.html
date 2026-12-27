@@ -423,7 +423,7 @@ $('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSea
 
 /* ---------- استخراج الإيصال ---------- */
 var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
-var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr'];
+var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr','القر','القرو','القروع','القراو','القراوع','القرعي','القرعوي','قروعي'];
 function cleanNameChunk(chunk){
   var words=String(chunk||'').replace(/[:：\-–—_#*()\[\]|]/g,' ').split(/\s+/).filter(function(w){
     if(!/^[؀-ۿ]{2,}$/.test(w))return false;
@@ -445,7 +445,8 @@ function remarkNames(clean){
      والاسم في بداية الثاني، وكلمة Remark قد تقع بينهما، فلا نقطع
      عند أول سطر أبداً؛ نضمّ السطور ونحذف عناوين الحقل أينما وقعت. */
   seg=seg.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0];
-  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\d{6,}/g,' ').replace(/\s+/g,' ');
+  /* نحذف المبلغ والعملة من مقطع الأسماء حتى لا يبتلع آخر اسم */
+  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\b(?:SAR|SR)\b/gi,' ').replace(/ريال(?:\s*سعودي)?/g,' ').replace(/\d{1,3}(?:[,.]\d{3})+(?:\.\d{1,2})?/g,' ').replace(/\b\d{3,}(?:\.\d{1,2})?\b/g,' ').replace(/\s+/g,' ');
   var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
@@ -461,7 +462,7 @@ function remarkNames(clean){
 }
 /* سلسلة أسماء مرقّمة 1..ن في أي موضع من الإيصال */
 function numberedNames(clean){
-  var seg=clean.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0].replace(/\bRemark\b/gi,' ').replace(/\d{6,}/g,' ').replace(/\s+/g,' ');
+  var seg=clean.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0].replace(/\bRemark\b/gi,' ').replace(/\b(?:SAR|SR)\b/gi,' ').replace(/ريال(?:\s*سعودي)?/g,' ').replace(/\d{1,3}(?:[,.]\d{3})+(?:\.\d{1,2})?/g,' ').replace(/\b\d{3,}(?:\.\d{1,2})?\b/g,' ').replace(/\s+/g,' ');
   var names=[],re=/(?:^|\s)(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
@@ -474,6 +475,16 @@ function numberedNames(clean){
 }
 var COMMON_NAMES=['سيف','فهد','سعد','حمد','محمد','احمد','أحمد','خالد','سالم','ناصر','راشد','ماجد','طارق','عمر','علي','حسن','حسين','يوسف','ابراهيم','إبراهيم','عبدالله','عبدالرحمن','عبدالعزيز','عبدالكريم','سلطان','فيصل','تركي','راضي','عياش','مطير','مفرح','حمدان','نادر','منصور','مشعل','بندر','وليد','زياد','راكان','نواف','طلال','مازن','سامي','هاني','وائل','ثامر','غازي','دحام','فرحان','شبيب','عقاب','هذال','متعب','سطام','ضيف','عيد','جابر','صالح','عودة','حضيري','الهولا','العنزي','القروعي'];
 function baseName(n){return String(n||'').trim().replace(/\s+القروعي$/,'').trim()}
+/* توحيد نهاية الاسم: القراءة قد تقطع «القروعي» إلى «القر» أو تكررها،
+   فنحذف أي ذيل مقطوع أو مكرر قبلها ونضعها مرة واحدة فقط. */
+function normalizeQarawi(n){
+  var words=String(n||'').trim().split(/\s+/).filter(Boolean);
+  var tails=['القر','القرو','القروع','القراو','القراوع','القراوعة','القراوعي','القرعي','القرعوي','قروعي','القروعي'];
+  while(words.length>1&&tails.indexOf(words[words.length-1])>-1)words.pop();
+  if(!words.length)return'';
+  if(words.length===1&&tails.indexOf(words[0])>-1)return'القروعي';
+  return words.join(' ')+' القروعي';
+}
 function isGarbledName(n){
   var words=baseName(n).split(/\s+/).filter(Boolean);
   if(!words.length)return true;
@@ -517,14 +528,26 @@ function extractOperationNo(clean){
   return cands[0]||'';
 }
 function parseReceiptText(text){
-  var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+  var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})
+    .replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})
+    .replace(/٬/g,',').replace(/٫/g,'.');
   var amount=0,m;
-  var sar=clean.match(/(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?\s*(?:SAR|ريال|ر\.س)/i);
-  if(sar)amount=parseInt(sar[1].replace(/[,\s]/g,''),10);
+  /* المبلغ بكل صيغه: قبل العملة أو بعدها، وبفواصل آلاف أو كسور صفرية،
+     أو بجوار عنوان «المبلغ/Amount» */
+  var NUM='(\\d{1,3}(?:[,\\s.]\\d{3})+|\\d{3,7})(?:\\.\\d{1,2})?';
+  var sar=clean.match(new RegExp(NUM+'\\s*(?:SAR|SR|ريال(?:\\s*سعودي)?|ر\\.س)','i'))
+    ||clean.match(new RegExp('(?:SAR|SR|ريال(?:\\s*سعودي)?|ر\\.س)\\s*[:：]?\\s*'+NUM,'i'))
+    ||clean.match(new RegExp('(?:المبلغ|مبلغ\\s*التحويل|قيمة\\s*التحويل|amount|total)\\D{0,16}?'+NUM,'i'));
+  if(sar)amount=parseInt(sar[1].replace(/[,\s.]/g,''),10);
   if(!amount){
-    var amounts=[];var re=/(?:^|\D)(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?(?=\D|$)/g;
-    while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s]/g,''),10);if(v>=100&&v<=1000000&&v%100===0)amounts.push(v)}
-    if(amounts.length)amount=Math.max.apply(null,amounts);
+    var amounts=[];var re=new RegExp('(?:^|\\D)'+NUM+'(?=\\D|$)','g');
+    while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s.]/g,''),10);if(v>=100&&v<=1000000&&v%100===0)amounts.push(v)}
+    if(amounts.length){
+      /* مبلغ المساهمة من مضاعفات 800 عادة، نقدّمه على أي رقم آخر */
+      var mult=amounts.filter(function(v){return v%PER===0});
+      amount=Math.max.apply(null,mult.length?mult:amounts);
+    }
   }
   var names=remarkNames(clean);
   if(!names.length)names=numberedNames(clean);
@@ -546,13 +569,13 @@ function parseReceiptText(text){
   }
   /* حذف الأسماء المشوهة من القراءة: كلمات قصيرة متكسرة أو حروف مكررة */
   names=names.filter(function(n){return !isGarbledName(n)});
-  /* إضافة «القروعي» تلقائياً نهاية كل اسم مستخرج لا ينتهي بها */
-  names=names.map(function(n){
-    n=n.trim();
-    return /(^|\s)القروعي$/.test(n)?n:n+' القروعي';
-  });
+  /* إضافة «القروعي» مرة واحدة نهاية كل اسم، وحذف «القر» المقطوعة قبلها */
+  names=names.map(normalizeQarawi).filter(Boolean);
   var count=names.length?names.length:(amount?Math.round(amount/PER):0);
-  return{names:names,count:count,amount:amount,opNo:extractOperationNo(clean)};
+  /* إن لم يُقرأ المبلغ من الإيصال يُحسب العدد × 800 ويظهر في المعاينة */
+  var amountRead=amount>0;
+  if(!amount&&count)amount=count*PER;
+  return{names:names,count:count,amount:amount,amountRead:amountRead,opNo:extractOperationNo(clean)};
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function ocrCanvas(file,y0,y1,maxW){
@@ -588,10 +611,14 @@ function ocrImage(file){
   }).then(function(cv){
     return Tesseract.recognize(cv,'ara+eng');
   }).then(function(r){
-    var text=r.data.text;
-    if(parseReceiptText(text).names.length)return text;
-    /* لم تظهر الأسماء: مرور ثانٍ مكبّر على النصف الأسفل حيث الملاحظات */
-    return ocrCanvas(file,0.45,1,2400).then(function(cv){
+    var text=r.data.text,p=parseReceiptText(text);
+    /* المبلغ المحسوب من العدد لا يكفي: نتأكد أنه قُرئ فعلاً من الإيصال
+       بأن يكون من مضاعفات أو مذكوراً، وإلا مرور ثانٍ على الأعلى حيث المبلغ */
+    if(p.names.length&&p.amountRead)return text;
+    /* لم تظهر الأسماء: مرور ثانٍ مكبّر على النصف الأسفل حيث الملاحظات،
+       وإن ظهرت الأسماء دون مبلغ فالمرور على النصف الأعلى حيث المبلغ */
+    var y0=p.names.length?0:0.45,y1=p.names.length?0.55:1;
+    return ocrCanvas(file,y0,y1,2400).then(function(cv){
       return Tesseract.recognize(cv,'ara+eng');
     }).then(function(r2){return text+'\n'+r2.data.text});
   });
@@ -648,6 +675,10 @@ function prepareReceiptData(f){
   });
 }
 function openPreview(parsed,note){
+  parsed.names=(parsed.names||[]).map(normalizeQarawi).filter(Boolean);
+  if(!parsed.count&&parsed.names.length)parsed.count=parsed.names.length;
+  /* خانة المبلغ لا تظهر فارغة مع وجود أسماء/عدد: العدد × 800 */
+  if(!parsed.amount&&parsed.count)parsed.amount=parsed.count*PER;
   $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),8);
   $('pvCount').value=parsed.count||'';
   $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
@@ -734,6 +765,9 @@ function findDuplicateReceipt(a){
 }
 function doConfirm(){
   var a=auditPreview();
+  a.names=a.names.map(normalizeQarawi).filter(Boolean);
+  if(!a.count)a.count=a.names.length;
+  if(!a.amount)a.amount=a.count*PER;
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
   if(findDuplicateReceipt(a)){
     alert('هذا الإيصال تم إضافته سابقاً');
@@ -1283,7 +1317,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v19';
+var APP_BUILD='v20';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

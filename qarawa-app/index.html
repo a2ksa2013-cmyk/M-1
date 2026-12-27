@@ -360,6 +360,13 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
  #view-dash .smallicons #dashErrors .ic,body.radi #view-dash .smallicons #dashErrors .ic{font-size:20px}
  #view-dash .maincards{min-height:64px}#view-dash .bigbtn{min-height:72px}
 }
+#view-dash .smallicons{grid-template-columns:repeat(5,1fr);gap:6px}
+#view-dash .smallicons button{font-size:15px;padding:8px 1px}
+body.radi #view-dash .smallicons button{font-size:17px}
+#view-dash .smallicons #dashErrors{font-size:15px;padding:8px 1px}
+body.radi #view-dash .smallicons #dashErrors{font-size:17px}
+@media (max-height:800px){#view-dash .smallicons button,#view-dash .smallicons #dashErrors{font-size:13px;padding:6px 1px}body.radi #view-dash .smallicons button,body.radi #view-dash .smallicons #dashErrors{font-size:15px}}
+@media (max-height:620px){#view-dash .smallicons button,#view-dash .smallicons #dashErrors,body.radi #view-dash .smallicons button,body.radi #view-dash .smallicons #dashErrors{font-size:12px;padding:5px 1px}}
 </style>
 </head>
 <body>
@@ -435,6 +442,7 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
   <button class="reportcard" id="dashReportFull" style="background:#5e1224"><span class="ic">🧾</span>تقرير مدعم بإيصالاته</button>
   <div class="smallicons">
     <button class="s-err" id="dashErrors"><span class="ic">🔎</span>تدقيق الأخطاء والمكرر</button>
+    <button id="campaignLinkBtn" type="button"><span class="ic">🔗</span>رابط الحملة</button>
     <button data-go="trash"><span class="ic">🗑️</span>المحذوفات</button>
     <button class="hasupd" id="settingsBtn"><span class="ic">⚙️</span>الإعدادات<span class="upd-badge">جديد</span></button>
     <button class="s-out" id="logoutBtn"><span class="ic">🚪</span>خروج</button>
@@ -1480,6 +1488,7 @@ function logout(){
   toast('تم تسجيل الخروج، رجعت الواجهة');
 }
 $('logoutBtn').onclick=logout;
+$('campaignLinkBtn').onclick=function(){window.open('https://deyyah.com/','_blank','noopener')};
 /* أيقونات الأعضاء بالواجهة: الدخول منها مباشرة بالرقم السري،
    والصلاحية باقية حتى الخروج فمن له جلسة يرجع للوحته دون رقم،
    وعياش يدخل حسابي تركي وراضي كما هو في askPin. */
@@ -2480,7 +2489,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v50';
+var APP_BUILD='v51';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

@@ -569,6 +569,8 @@ function auditPreview(){
   if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة <bdi dir="ltr">'+fmt(names.length)+'</bdi> والعدد المدخل <bdi dir="ltr">'+fmt(count)+'</bdi>');
   if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(count*PER)+'</bdi> والمبلغ <bdi dir="ltr">'+fmt(amount)+'</bdi>، راجع التدقيق');
   if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(amount)+'</bdi> يطابق المبلغ</span>');
+  if(names.length&&amount&&typeof findDuplicateReceipt==='function'&&findDuplicateReceipt({names:names,amount:amount}))
+    msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً، ولن يُضاف مرة أخرى</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
   var doubtful=[];
@@ -612,9 +614,35 @@ $('pvConfirm').onclick=function(){
   if(pendingReady){var p=pendingReady;pendingReady=null;p.then(function(){doConfirm()});return}
   doConfirm();
 };
+/* بصمة الإيصال لمنع إضافته أكثر من مرة */
+function receiptFingerprint(names,amount,img){
+  var s=(names||[]).map(norm).sort().join('|')+'#'+(amount||0)+'#'+(img?img.length:0);
+  var h=2166136261;
+  function mix(str){for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}}
+  mix(s);
+  if(img){mix(img.slice(0,4000));mix(img.slice(Math.floor(img.length/2),Math.floor(img.length/2)+4000));mix(img.slice(-4000))}
+  return 'fp'+(h>>>0).toString(36)+'-'+s.length;
+}
+function findDuplicateReceipt(a){
+  var fp=receiptFingerprint(a.names,a.amount,pendingImg||'');
+  var key=a.names.map(norm).sort().join('|')+'#'+a.amount;
+  for(var i=0;i<S.receipts.length;i++){
+    var r=S.receipts[i];
+    var rfp=r.fp||receiptFingerprint(r.names,r.amount,r.img||'');
+    if(rfp===fp)return r;
+    var rkey=(r.names||[]).map(norm).sort().join('|')+'#'+r.amount;
+    if(rkey===key&&(!pendingImg||!r.img))return r;
+  }
+  return null;
+}
 function doConfirm(){
   var a=auditPreview();
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
+  if(findDuplicateReceipt(a)){
+    alert('هذا الإيصال تم إضافته سابقاً');
+    toast('هذا الإيصال تم إضافته سابقاً');
+    return;
+  }
   if(a.doubtful&&a.doubtful.length&&!$('pvDoubtOk').checked){
     toast('عدّل الأسماء المبرزة بالأحمر ثم أكّد عليها قبل الإرسال');
     $('pvDoubt').scrollIntoView({behavior:'smooth',block:'center'});
@@ -628,7 +656,7 @@ function doConfirm(){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
     if(!exists)S.participants.push({id:uid(),name:name,amount:perName,receiptId:rid,source:uploadSource,by:by,ts:now+idx});
   });
-  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',ts:now};
+  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',fp:receiptFingerprint(a.names,a.amount,pendingImg||''),ts:now};
   lastReceiptFile=pendingFile;
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
@@ -1130,7 +1158,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v15';
+var APP_BUILD='v16';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

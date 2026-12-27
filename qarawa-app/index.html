@@ -197,7 +197,7 @@ tr:nth-child(even) td{background:#fff8e6}
     <h2>تم التسجيل ✓</h2>
     <p class="dua">جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p>
     <button class="primary" id="duaWa">💬 إرسال الإيصال والأسماء للجنة الثلاثة</button>
-    <div style="font-size:20px;text-align:center;margin-top:8px;line-height:1.6">اختر واتساب وحدّد أعضاء اللجنة الثلاثة ثم اضغط إرسال، فتصلهم صورة الإيصال والأسماء مرقّمة معاً.<br>أو أرسل لكل عضو مباشرة:</div>
+    <div style="font-size:20px;text-align:center;margin-top:8px;line-height:1.6">يفتح واتساب مباشرة لعضو بعد عضو من اللجنة، والرسالة والأسماء مرقّمة جاهزة؛ ارجع واضغط الزر مرة أخرى للعضو التالي، ولإرفاق صورة الإيصال اضغط + في المحادثة.<br>أو أرسل لعضو واحد مباشرة:</div>
     <button class="secondary" data-wa-member="0">💬 إرسال لتركي صالح الهولا</button>
     <button class="secondary" data-wa-member="1">💬 إرسال لراضي عودة حضيري</button>
     <button class="secondary" data-wa-member="2">💬 إرسال لعياش الأسمر العياش</button>
@@ -421,7 +421,7 @@ $('pvConfirm').onclick=function(){
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
   cloudPush();refresh();
-  $('duaModal').classList.remove('hidden');
+  waQueue=null;refreshWaButtons();$('duaModal').classList.remove('hidden');
 };
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
 function waMessage(){
@@ -431,30 +431,48 @@ function waMessage(){
 function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
 }
+var waQueue=null,waQueueReceipt=null;
+function waRecipients(){
+  var self=actingAs||me;
+  return MEMBERS.filter(function(m){return !self||m.id!==self.id});
+}
+function refreshWaButtons(){
+  var self=actingAs||me;
+  document.querySelectorAll('[data-wa-member]').forEach(function(b){
+    var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
+    b.style.display=(self&&member.id===self.id)?'none':'';
+  });
+}
+function openWhatsApp(phone,msg){
+  copyText(msg);
+  var opened=false;
+  function onVis(){if(document.hidden)opened=true;}
+  document.addEventListener('visibilitychange',onVis);
+  window.location.href='whatsapp://send?phone='+phone+'&text='+encodeURIComponent(msg);
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange',onVis);
+    if(!opened&&!document.hidden){
+      window.location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+    }
+  },1600);
+}
 $('duaWa').onclick=function(){
   if(!lastReceipt)return;
-  var msg=waMessage();
-  copyText(msg);
-  var file=lastReceiptFile;
-  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],text:msg,title:'إيصال حملة دية حامد مفلح العواجي'}).catch(function(){});
-    toast('اختر واتساب وحدّد أعضاء اللجنة الثلاثة ثم اضغط إرسال');
-    return;
+  if(!waQueue||waQueueReceipt!==lastReceipt.id||!waQueue.length){
+    waQueue=waRecipients().slice();waQueueReceipt=lastReceipt.id;
   }
-  if(navigator.share){
-    navigator.share({text:msg,title:'إيصال حملة دية حامد مفلح العواجي'}).catch(function(){});
-    toast('اختر واتساب وحدّد الأعضاء الثلاثة، وأرفق صورة الإيصال من +');
-    return;
-  }
-  toast('المشاركة غير مدعومة هنا، استخدم أزرار الأعضاء بالأسفل');
+  var member=waQueue.shift();
+  if(!member){toast('لا يوجد عضو آخر للإرسال له');return}
+  toast('يفتح واتساب '+member.name+(waQueue.length?'، ارجع واضغط الزر مرة أخرى للعضو التالي':'، وهو آخر عضو'));
+  openWhatsApp(member.wa,waMessage());
 };
 document.querySelectorAll('[data-wa-member]').forEach(function(b){
   b.onclick=function(){
     if(!lastReceipt)return;
     var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
-    var msg=waMessage();
-    copyText(msg);
-    window.location.href='https://wa.me/'+member.wa+'?text='+encodeURIComponent(msg);
+    var self=actingAs||me;
+    if(self&&member.id===self.id){toast('هذا رقمك، اختر عضواً آخر من اللجنة');return}
+    openWhatsApp(member.wa,waMessage());
   };
 });
 

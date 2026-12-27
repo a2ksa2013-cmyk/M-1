@@ -112,7 +112,8 @@ tr:nth-child(even) td{background:#fff8e6}
     <div id="searchResult"></div>
   </section>
   <div class="footrow">
-    <button class="smallbtn" id="installBtn">📲 تثبيت التطبيق</button>
+    <button class="smallbtn" id="installBtn">📲 تثبيت</button>
+    <button class="smallbtn" id="updateBtn">🔄 تحديث التطبيق</button>
     <button class="smallbtn" id="committeeBtn">👥 اللجنة</button>
   </div>
   <div class="credit">إعداد وتصميم عياش الأسمر العياش</div>
@@ -154,7 +155,10 @@ tr:nth-child(even) td{background:#fff8e6}
     <button id="dlPdf"><span class="ic">📕</span>تنزيل PDF</button>
     <button id="dlImage"><span class="ic">🖼️</span>تنزيل صورة</button>
     <button id="voiceCmd"><span class="ic">🎤</span>أمر صوتي</button>
+    <button id="shareNamesImage"><span class="ic">🖼️</span>إرسال الأسماء صورة</button>
+    <button id="shareNamesPdf"><span class="ic">📕</span>إرسال الأسماء PDF</button>
     <button id="printBtn"><span class="ic">🖨️</span>طباعة الكشف</button>
+    <button id="dashUpdate"><span class="ic">🔄</span>تحديث التطبيق</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
   </div>
   <div class="credit" id="syncNote"></div>
@@ -186,6 +190,8 @@ tr:nth-child(even) td{background:#fff8e6}
       <div><label>المبلغ (ريال)</label><input id="pvAmount" type="number" inputmode="numeric" min="0"></div>
     </div>
     <div id="pvAudit" style="font-size:22px;text-align:center;margin-top:10px;line-height:1.6"></div>
+    <button class="secondary" id="pvShareImage">🖼️ إرسال الأسماء صورة</button>
+    <button class="secondary" id="pvSharePdf">📕 إرسال الأسماء PDF</button>
     <button class="primary" id="pvConfirm">تأكيد وتسجيل</button>
     <button class="secondary" id="pvCancel">إلغاء</button>
   </div>
@@ -197,11 +203,23 @@ tr:nth-child(even) td{background:#fff8e6}
     <h2>تم التسجيل ✓</h2>
     <p class="dua">جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p>
     <div style="font-size:21px;text-align:center;margin-top:8px;line-height:1.7;font-weight:700">أرسل لعضو اللجنة عبر واتساب:</div>
-    <div role="alert" style="font-size:20px;text-align:center;margin:8px 0;line-height:1.7;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">⚠️ تنبيه: بعد فتح واتساب أرفق صورة الإيصال من زر + في المحادثة ثم أرسل.</div>
+    <div role="alert" style="font-size:20px;text-align:center;margin:8px 0;line-height:1.7;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">اضغط اسم العضو، وسيُرسل التطبيق صورة الإيصال والأسماء مرقّمة معاً؛ اختر واتساب ثم اسم العضو في قائمة المشاركة.</div>
     <button class="secondary" data-wa-member="0">💬 إرسال لتركي صالح الهولا</button>
     <button class="secondary" data-wa-member="1">💬 إرسال لراضي عودة حضيري</button>
     <button class="secondary" data-wa-member="2">💬 إرسال لعياش الأسمر العياش</button>
     <button class="secondary" id="duaClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- إرسال الأسماء إلى واتساب عضو -->
+<div class="modal hidden" id="shareModal">
+  <div class="sheet">
+    <h2 id="shareTitle">إرسال الأسماء إلى واتساب</h2>
+    <div style="font-size:21px;text-align:center;line-height:1.7">اختر عضو اللجنة، ثم اختر واتساب واسمه في قائمة المشاركة، فيصله الملف جاهزاً.</div>
+    <button class="secondary" data-share-member="0">💬 تركي صالح الهولا</button>
+    <button class="secondary" data-share-member="1">💬 راضي عودة حضيري</button>
+    <button class="secondary" data-share-member="2">💬 عياش الأسمر العياش</button>
+    <button class="secondary" id="shareCancel">إلغاء</button>
   </div>
 </div>
 
@@ -462,9 +480,25 @@ document.querySelectorAll('[data-wa-member]').forEach(function(b){
     var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
     var self=actingAs||me;
     if(self&&member.id===self.id){toast('هذا رقمك، اختر عضواً آخر من اللجنة');return}
-    openWhatsApp(member.wa,waMessage());
+    sendReceiptToMember(member);
   };
 });
+/* التطبيق يرسل صورة الإيصال والأسماء المرقّمة معاً عبر مشاركة الجهاز،
+   فلا يرفقها المرسل يدوياً من زر +. واتساب لا يسمح بإرسال صامت لرقم
+   محدد من تطبيق ويب، فتبقى خطوة واحدة: اختيار واتساب ثم اسم العضو. */
+function sendReceiptToMember(member){
+  var msg=waMessage(),file=lastReceiptFile;
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+    toast('جارٍ إرسال الإيصال والأسماء إلى '+member.name+'…');
+    navigator.share({files:[file],title:'إيصال لجنة عشيرة القراوعة',text:msg})
+      .then(function(){toast('تم إرسال الإيصال والأسماء ✓')})
+      .catch(function(e){if(!e||e.name!=='AbortError')openWhatsApp(member.wa,msg)});
+    return;
+  }
+  /* جهاز لا يدعم مشاركة الملفات: نفتح واتساب العضو بالرسالة المرقّمة */
+  toast('جهازك لا يدعم إرسال الصورة من التطبيق، أرفقها من زر +');
+  openWhatsApp(member.wa,msg);
+}
 
 /* ---------- اللجنة ---------- */
 $('committeeBtn').onclick=function(){show('gate')};
@@ -561,6 +595,7 @@ $('voiceCmd').onclick=function(){
     else if(c.indexOf('اكسل')>-1||c.indexOf('excel')>-1)downloadExcel();
     else if(c.indexOf('بي دي')>-1||c.indexOf('pdf')>-1)downloadPdf();
     else if(c.indexOf('صوره')>-1||c.indexOf('صورة')>-1)downloadImage();
+    else if(c.indexOf('تحديث')>-1)forceUpdate($('dashUpdate'));
     else if(c.indexOf('طباع')>-1)printReport();
     else if(c.indexOf('رجوع')>-1)show('home');
     else toast('لم أفهم الأمر: '+t);
@@ -615,8 +650,8 @@ function downloadExcel(){
   ]);
   saveBlob(blob,'كشف-أسماء-لجنة-القراوعة.xlsx');toast('تم تنزيل Excel ✓');
 }
-function reportCanvas(){
-  var lines=reportLines(),cv=document.createElement('canvas');
+function reportCanvas(lines){
+  lines=lines||reportLines();var cv=document.createElement('canvas');
   cv.width=1240;cv.height=Math.max(700,180+lines.length*56);
   var x=cv.getContext('2d');
   x.fillStyle='#ffffff';x.fillRect(0,0,cv.width,cv.height);
@@ -628,14 +663,13 @@ function reportCanvas(){
   });
   return cv;
 }
-function downloadImage(){reportCanvas().toBlob(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')},'image/png')}
-function downloadPdf(){
-  reportCanvas().toBlob(function(b){
-    b.arrayBuffer().then(function(buf){
-      var img=new Uint8Array(buf),cvW=1240;
-      var imgH=Math.round(842* (180+reportLines().length*56)/1240 * (595/842) *1.414);
-      var pageH=842,pageW=595,drawH=Math.min(pageH-40,imgH),drawW=Math.round(drawH*1240/(180+reportLines().length*56));
-      if(drawW>pageW-40){drawW=pageW-40;drawH=Math.round(drawW*(180+reportLines().length*56)/1240)}
+function canvasBlob(lines,type,q){return new Promise(function(res){reportCanvas(lines).toBlob(res,type,q)})}
+function pdfBlob(lines){
+  return canvasBlob(lines,'image/jpeg',0.92).then(function(b){
+    return b.arrayBuffer().then(function(buf){
+      var img=new Uint8Array(buf),cvH=180+lines.length*56;
+      var pageH=842,pageW=595,drawW=pageW-40,drawH=Math.round(drawW*cvH/1240);
+      if(drawH>pageH-40){drawH=pageH-40;drawW=Math.round(drawH*1240/cvH)}
       var content='q '+drawW+' 0 0 '+drawH+' '+Math.round((pageW-drawW)/2)+' '+Math.round((pageH-drawH)/2)+' cm /Im1 Do Q';
       var objs=[];
       objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
@@ -647,7 +681,7 @@ function downloadPdf(){
       pushStr('%PDF-1.4\n');
       [1,2,3].forEach(function(n){offsets[n]=pos;pushStr(n+' 0 obj\n'+objs[n]+'\nendobj\n')});
       offsets[4]=pos;
-      pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1240 /Height '+(180+reportLines().length*56)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');
+      pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1240 /Height '+cvH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');
       push(img);pushStr('\nendstream\nendobj\n');
       offsets[5]=pos;
       pushStr('5 0 obj\n<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream\nendobj\n');
@@ -655,9 +689,58 @@ function downloadPdf(){
       pushStr('xref\n0 6\n0000000000 65535 f \n');
       for(var n=1;n<=5;n++)pushStr(String(offsets[n]).padStart(10,'0')+' 00000 n \n');
       pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
-      saveBlob(new Blob(parts,{type:'application/pdf'}),'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓');
+      return new Blob(parts,{type:'application/pdf'});
     });
-  },'image/jpeg',0.92);
+  });
+}
+function downloadImage(){canvasBlob(reportLines(),'image/png').then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
+function downloadPdf(){pdfBlob(reportLines()).then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
+/* إرسال مختصر للأسماء صورة أو PDF جاهز: مشاركة الجهاز إن دعمت الملفات،
+   وإلا تنزيل مباشر يرفقه المرسل من + في واتساب. */
+var pendingShare=null;
+function shareNamesFile(lines,kind){
+  pendingShare={lines:lines,kind:kind};
+  $('shareTitle').textContent='إرسال الأسماء '+(kind==='pdf'?'PDF':'صورة')+' إلى واتساب';
+  var self=actingAs||me;
+  document.querySelectorAll('[data-share-member]').forEach(function(b){
+    var member=MEMBERS[parseInt(b.getAttribute('data-share-member'),10)];
+    b.style.display=(self&&member.id===self.id)?'none':'';
+  });
+  $('shareModal').classList.remove('hidden');
+}
+function doShareNames(member){
+  if(!pendingShare)return;
+  var lines=pendingShare.lines,kind=pendingShare.kind,isPdf=kind==='pdf';
+  $('shareModal').classList.add('hidden');
+  var name=isPdf?'أسماء-لجنة-القراوعة.pdf':'أسماء-لجنة-القراوعة.png';
+  toast('جارٍ تجهيز '+(isPdf?'ملف PDF':'الصورة')+' لإرساله إلى '+member.name+'…');
+  var job=isPdf?pdfBlob(lines):canvasBlob(lines,'image/png');
+  job.then(function(blob){
+    var file=null;
+    try{file=new File([blob],name,{type:blob.type})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      return navigator.share({files:[file],title:'أسماء لجنة عشيرة القراوعة',text:'أسماء لجنة عشيرة القراوعة إلى '+member.name})
+        .then(function(){toast('تم إرسال الأسماء ✓')});
+    }
+    /* جهاز لا يدعم مشاركة الملفات: ننزّل الملف ونفتح واتساب العضو مباشرة */
+    saveBlob(blob,name);
+    toast('نُزّل الملف، أرفقه من زر + في محادثة '+member.name);
+    setTimeout(function(){openWhatsApp(member.wa,'السلام عليكم، أرسل لك أسماء لجنة عشيرة القراوعة '+(isPdf?'(PDF)':'(صورة)')+'، أرفق الملف المنزّل من زر +')},900);
+  }).catch(function(e){
+    if(e&&e.name==='AbortError')return;
+    toast('تعذّرت المشاركة، جرّب زر التنزيل');
+  });
+}
+document.querySelectorAll('[data-share-member]').forEach(function(b){
+  b.onclick=function(){doShareNames(MEMBERS[parseInt(b.getAttribute('data-share-member'),10)])};
+});
+$('shareCancel').onclick=function(){$('shareModal').classList.add('hidden')};
+function previewLines(){
+  var a=auditPreview();
+  var lines=['لجنة عشيرة القراوعة','المشاركة بحملة دية حامد مفلح العواجي','العدد: '+(a.count||a.names.length)+'   المبلغ: '+fmt(a.amount)+' ريال',''];
+  a.names.forEach(function(n,i){lines.push((i+1)+'- '+n)});
+  lines.push('','إعداد وتصميم عياش الأسمر العياش');
+  return lines;
 }
 function printReport(){
   var w=window.open('','_blank');
@@ -669,6 +752,10 @@ $('dlExcel').onclick=downloadExcel;
 $('dlPdf').onclick=downloadPdf;
 $('dlImage').onclick=downloadImage;
 $('printBtn').onclick=printReport;
+$('shareNamesImage').onclick=function(){shareNamesFile(reportLines(),'image')};
+$('shareNamesPdf').onclick=function(){shareNamesFile(reportLines(),'pdf')};
+$('pvShareImage').onclick=function(){shareNamesFile(previewLines(),'image')};
+$('pvSharePdf').onclick=function(){shareNamesFile(previewLines(),'pdf')};
 
 /* ---------- التثبيت والتحديث ---------- */
 var deferredInstall=null;
@@ -677,7 +764,29 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v9';
+var APP_BUILD='v10';
+/* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
+   (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
+   بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
+var updating=false;
+function forceUpdate(btn){
+  if(updating)return;
+  updating=true;
+  if(btn){btn.disabled=true;btn.dataset.old=btn.innerHTML;btn.innerHTML='⏳ جارٍ التحديث…'}
+  toast('جارٍ تحديث التطبيق، انتظر لحظة…');
+  saveLocal();
+  var jobs=[];
+  if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k)}))}).catch(function(){}));
+  if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null}).catch(function(){}));
+  jobs.push(fetch('index.html?forceupdate='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).catch(function(){return ''}));
+  Promise.all(jobs).then(function(){
+    try{sessionStorage.removeItem('qarawa-reloaded-for')}catch(e){}
+    location.replace(location.pathname+'?updated='+Date.now());
+  });
+}
+$('updateBtn').onclick=function(){forceUpdate($('updateBtn'))};
+$('dashUpdate').onclick=function(){forceUpdate($('dashUpdate'))};
+
 /* فحص نسخة أحدث عند الفتح والعودة: GitHub يرسل Cache-Control max-age=600
    والمثبت على iOS يُستأنف من الذاكرة دون إعادة فتح، فلا يصل التحديث.
    إن وُجدت نسخة أحدث نعيد التحميل مرة واحدة فقط لكل نسخة (حارس

@@ -214,6 +214,11 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
       <div><label>المبلغ (ريال)</label><input id="pvAmount" type="number" inputmode="numeric" min="0"></div>
     </div>
     <div id="pvAudit" style="font-size:22px;text-align:center;margin-top:10px;line-height:1.6"></div>
+    <div id="pvDoubt" class="hidden" role="alert" style="font-size:22px;line-height:1.8;margin-top:10px;background:#fdecec;border:3px solid #a11;border-radius:12px;padding:10px"></div>
+    <label id="pvDoubtOkWrap" class="hidden" style="font-size:22px;font-weight:700;line-height:1.7;margin-top:10px;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">
+      <input type="checkbox" id="pvDoubtOk" style="width:26px;height:26px;vertical-align:middle">
+      راجعت الأسماء المبرزة بالأحمر وصحّحتها، وأؤكد أنها صحيحة
+    </label>
     <button class="primary" id="pvConfirm">تأكيد وتسجيل</button>
     <button class="secondary" id="pvCancel">إلغاء</button>
   </div>
@@ -433,6 +438,29 @@ function remarkNames(clean){
   if(names.length>=2)return names;
   return[];
 }
+var COMMON_NAMES=['سيف','فهد','سعد','حمد','محمد','احمد','أحمد','خالد','سالم','ناصر','راشد','ماجد','طارق','عمر','علي','حسن','حسين','يوسف','ابراهيم','إبراهيم','عبدالله','عبدالرحمن','عبدالعزيز','عبدالكريم','سلطان','فيصل','تركي','راضي','عياش','مطير','مفرح','حمدان','نادر','منصور','مشعل','بندر','وليد','زياد','راكان','نواف','طلال','مازن','سامي','هاني','وائل','ثامر','غازي','دحام','فرحان','شبيب','عقاب','هذال','متعب','سطام','ضيف','عيد','جابر','صالح','عودة','حضيري','الهولا','العنزي','القروعي'];
+function baseName(n){return String(n||'').trim().replace(/\s+القروعي$/,'').trim()}
+function isGarbledName(n){
+  var words=baseName(n).split(/\s+/).filter(Boolean);
+  if(!words.length)return true;
+  if(words.some(function(w){return /(.)\1\1/.test(w)}))return true;
+  var short=words.filter(function(w){return w.length<=2}).length;
+  if(short>=Math.ceil(words.length/2))return true;
+  var avg=words.reduce(function(s,w){return s+w.length},0)/words.length;
+  if(words.length>1&&avg<3)return true;
+  if(words.length===1&&words[0].length<3)return true;
+  return false;
+}
+/* اسم مشكوك فيه يحتاج تأكيد المرسل وتعديله قبل الإرسال */
+function isDoubtfulName(n,allNames){
+  var base=baseName(n),words=base.split(/\s+/).filter(Boolean);
+  if(isGarbledName(n))return true;
+  if(words.some(function(w){return w.length<=2}))return true;
+  if(words.length===1&&words[0].length<=5&&COMMON_NAMES.indexOf(words[0])<0)return true;
+  if(words.some(function(w){return w.length>=11}))return true;
+  if(allNames&&allNames.filter(function(x){return norm(x)===norm(n)}).length>1)return true;
+  return false;
+}
 function parseReceiptText(text){
   var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
   var amount=0,m;
@@ -460,6 +488,8 @@ function parseReceiptText(text){
       }
     });
   }
+  /* حذف الأسماء المشوهة من القراءة: كلمات قصيرة متكسرة أو حروف مكررة */
+  names=names.filter(function(n){return !isGarbledName(n)});
   /* إضافة «القروعي» تلقائياً نهاية كل اسم مستخرج لا ينتهي بها */
   names=names.map(function(n){
     n=n.trim();
@@ -540,7 +570,21 @@ function auditPreview(){
   if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(count*PER)+'</bdi> والمبلغ <bdi dir="ltr">'+fmt(amount)+'</bdi>، راجع التدقيق');
   if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(amount)+'</bdi> يطابق المبلغ</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
-  return{names:names,count:count,amount:amount};
+  /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
+  var doubtful=[];
+  names.forEach(function(n,i){if(isDoubtfulName(n,names))doubtful.push({i:i,name:n})});
+  var sig=doubtful.map(function(d){return d.i+':'+d.name}).join('|');
+  if(sig!==auditPreview._sig){auditPreview._sig=sig;var ok=$('pvDoubtOk');if(ok)ok.checked=false}
+  if(doubtful.length){
+    $('pvDoubt').innerHTML='⚠️ <b>أسماء مشكوك فيها، عدّلها في القائمة أعلاه ثم أكّد:</b><br>'+
+      doubtful.map(function(d){return '<span style="color:#a11;font-weight:700">'+fmt(d.i+1)+'- '+esc(d.name)+'</span>'}).join('<br>');
+    $('pvDoubt').classList.remove('hidden');
+    $('pvDoubtOkWrap').classList.remove('hidden');
+  }else{
+    $('pvDoubt').innerHTML='';$('pvDoubt').classList.add('hidden');
+    $('pvDoubtOkWrap').classList.add('hidden');
+  }
+  return{names:names,count:count,amount:amount,doubtful:doubtful};
 }
 ['pvNames','pvCount','pvAmount'].forEach(function(id){$(id).addEventListener('input',auditPreview)});
 function startUpload(source){
@@ -571,6 +615,11 @@ $('pvConfirm').onclick=function(){
 function doConfirm(){
   var a=auditPreview();
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
+  if(a.doubtful&&a.doubtful.length&&!$('pvDoubtOk').checked){
+    toast('عدّل الأسماء المبرزة بالأحمر ثم أكّد عليها قبل الإرسال');
+    $('pvDoubt').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   if(!a.amount)a.amount=(a.count||a.names.length)*PER;
   if(!a.count)a.count=a.names.length;
   var rid=uid(),now=Date.now(),by=actingAs?actingAs.name:'مشارك';
@@ -1081,7 +1130,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v14';
+var APP_BUILD='v15';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

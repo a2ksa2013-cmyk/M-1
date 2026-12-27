@@ -213,6 +213,8 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
       <div><label>العدد</label><input id="pvCount" type="number" inputmode="numeric" min="0"></div>
       <div><label>المبلغ (ريال)</label><input id="pvAmount" type="number" inputmode="numeric" min="0"></div>
     </div>
+    <label>رقم العملية (أساس منع التكرار)</label>
+    <input id="pvOpNo" type="text" inputmode="numeric" dir="ltr" style="text-align:center" placeholder="يُستخرج من الإيصال تلقائياً">
     <div id="pvAudit" style="font-size:22px;text-align:center;margin-top:10px;line-height:1.6"></div>
     <div id="pvDoubt" class="hidden" role="alert" style="font-size:22px;line-height:1.8;margin-top:10px;background:#fdecec;border:3px solid #a11;border-radius:12px;padding:10px"></div>
     <label id="pvDoubtOkWrap" class="hidden" style="font-size:22px;font-weight:700;line-height:1.7;margin-top:10px;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">
@@ -461,6 +463,25 @@ function isDoubtfulName(n,allNames){
   if(allNames&&allNames.filter(function(x){return norm(x)===norm(n)}).length>1)return true;
   return false;
 }
+/* رقم العملية: التأكيد الأساسي لمنع تكرار الإيصال */
+var KNOWN_NON_OP=['118000010006080954930','4980000118608010954930'];
+function cleanOpNo(s){
+  var d=String(s||'').replace(/\D/g,'');
+  if(d.length<6||d.length>24)return '';
+  if(KNOWN_NON_OP.indexOf(d)>-1)return '';
+  if(/^9665\d{8}$/.test(d)||/^05\d{8}$/.test(d))return '';
+  if(/^(19|20)\d{6}$/.test(d))return '';
+  return d;
+}
+function extractOperationNo(clean){
+  var labeled=clean.match(/(?:رقم\s*العملية|العملية\s*رقم|رقم\s*المرجع|رقم\s*الحوالة|رقم\s*التحويل|رقم\s*التنفيذ|operation\s*(?:no\.?|number|id)?|transaction\s*(?:id|no\.?|number)?|reference\s*(?:no\.?|number)?|ref\.?\s*no\.?)\D{0,24}?([0-9][0-9\s-]{5,32}[0-9])/i);
+  if(labeled){var v=cleanOpNo(labeled[1]);if(v)return v}
+  /* احتياط: أطول رقم طويل ليس حساباً ولا جوالاً ولا تاريخاً */
+  var cands=[],re=/(?:^|\D)(\d{10,20})(?=\D|$)/g,m;
+  while((m=re.exec(clean))){var c=cleanOpNo(m[1]);if(c)cands.push(c)}
+  cands.sort(function(a,b){return b.length-a.length});
+  return cands[0]||'';
+}
 function parseReceiptText(text){
   var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
   var amount=0,m;
@@ -496,7 +517,7 @@ function parseReceiptText(text){
     return /(^|\s)القروعي$/.test(n)?n:n+' القروعي';
   });
   var count=names.length?names.length:(amount?Math.round(amount/PER):0);
-  return{names:names,count:count,amount:amount};
+  return{names:names,count:count,amount:amount,opNo:extractOperationNo(clean)};
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function ocrImage(file){
@@ -558,18 +579,19 @@ function prepareReceiptData(f){
 function openPreview(parsed,note){
   $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),12);
   $('pvCount').value=parsed.count||'';
-  $('pvAmount').value=parsed.amount||'';
+  $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
   $('previewModal').classList.remove('hidden');$('pvNames').scrollTop=0;auditPreview();
 }
 function auditPreview(){
   var names=$('pvNames').value.split('\n').map(function(s){return s.trim().replace(/^[0-9٠-٩]+\s*[-.)]\s*/,'').trim()}).filter(Boolean);
   var count=parseInt($('pvCount').value,10)||0,amount=parseInt($('pvAmount').value,10)||0;
+  var opNo=cleanOpNo($('pvOpNo').value);
   var msgs=[];
   if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة <bdi dir="ltr">'+fmt(names.length)+'</bdi> والعدد المدخل <bdi dir="ltr">'+fmt(count)+'</bdi>');
   if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(count*PER)+'</bdi> والمبلغ <bdi dir="ltr">'+fmt(amount)+'</bdi>، راجع التدقيق');
   if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(amount)+'</bdi> يطابق المبلغ</span>');
-  if(names.length&&amount&&typeof findDuplicateReceipt==='function'&&findDuplicateReceipt({names:names,amount:amount}))
+  if(names.length&&amount&&typeof findDuplicateReceipt==='function'&&findDuplicateReceipt({names:names,amount:amount,count:count,opNo:opNo}))
     msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً، ولن يُضاف مرة أخرى</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
@@ -586,9 +608,9 @@ function auditPreview(){
     $('pvDoubt').innerHTML='';$('pvDoubt').classList.add('hidden');
     $('pvDoubtOkWrap').classList.add('hidden');
   }
-  return{names:names,count:count,amount:amount,doubtful:doubtful};
+  return{names:names,count:count,amount:amount,opNo:opNo,doubtful:doubtful};
 }
-['pvNames','pvCount','pvAmount'].forEach(function(id){$(id).addEventListener('input',auditPreview)});
+['pvNames','pvCount','pvAmount','pvOpNo'].forEach(function(id){$(id).addEventListener('input',auditPreview)});
 function startUpload(source){
   uploadSource=source||'app';
   $('fileInput').value='';$('fileInput').click();
@@ -615,8 +637,8 @@ $('pvConfirm').onclick=function(){
   doConfirm();
 };
 /* بصمة الإيصال لمنع إضافته أكثر من مرة */
-function receiptFingerprint(names,amount,img){
-  var s=(names||[]).map(norm).sort().join('|')+'#'+(amount||0)+'#'+(img?img.length:0);
+function receiptFingerprint(names,amount,img,opNo,count){
+  var s=(opNo||'')+'#'+(count||(names||[]).length)+'#'+(names||[]).map(norm).sort().join('|')+'#'+(amount||0)+'#'+(img?img.length:0);
   var h=2166136261;
   function mix(str){for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}}
   mix(s);
@@ -624,11 +646,12 @@ function receiptFingerprint(names,amount,img){
   return 'fp'+(h>>>0).toString(36)+'-'+s.length;
 }
 function findDuplicateReceipt(a){
-  var fp=receiptFingerprint(a.names,a.amount,pendingImg||'');
+  var fp=receiptFingerprint(a.names,a.amount,pendingImg||'',a.opNo,a.count);
   var key=a.names.map(norm).sort().join('|')+'#'+a.amount;
   for(var i=0;i<S.receipts.length;i++){
     var r=S.receipts[i];
-    var rfp=r.fp||receiptFingerprint(r.names,r.amount,r.img||'');
+    if(a.opNo&&r.opNo){if(a.opNo===r.opNo)return r;continue}
+    var rfp=r.fp||receiptFingerprint(r.names,r.amount,r.img||'',r.opNo,r.count);
     if(rfp===fp)return r;
     var rkey=(r.names||[]).map(norm).sort().join('|')+'#'+r.amount;
     if(rkey===key&&(!pendingImg||!r.img))return r;
@@ -656,7 +679,7 @@ function doConfirm(){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
     if(!exists)S.participants.push({id:uid(),name:name,amount:perName,receiptId:rid,source:uploadSource,by:by,ts:now+idx});
   });
-  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',fp:receiptFingerprint(a.names,a.amount,pendingImg||''),ts:now};
+  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',fp:receiptFingerprint(a.names,a.amount,pendingImg||'',a.opNo,a.count),opNo:a.opNo||'',ts:now};
   lastReceiptFile=pendingFile;
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
@@ -666,7 +689,7 @@ function doConfirm(){
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
 function waMessage(){
   var numbered=lastReceipt.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');
-  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال';
+  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال'+(lastReceipt.opNo?'\nرقم العملية: '+lastReceipt.opNo:'');
 }
 function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
@@ -814,7 +837,7 @@ function renderList(kind){
       return '<section class="rcard">'+media+
         '<div class="rnames">'+(names||'—')+'</div>'+
         '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
-        'التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
+        'التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
         (r.img?'<button class="secondary" data-open-receipt="'+r.id+'">🧾 عرض الإيصال</button>':'')+
         '</section>';
     }).join('');
@@ -847,7 +870,7 @@ function openReceipt(id){
   $('receiptFrame').classList.toggle('hidden',!isPdf);
   if(isPdf)$('receiptFrame').src=r.img;else $('receiptImg').src=r.img;
   $('receiptNames').innerHTML=(r.names||[]).map(function(n,i){return fmt(i+1)+'- '+esc(n)}).join('<br>');
-  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'');
+  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'');
   $('receiptModal').classList.remove('hidden');
 }
 $('receiptClose').onclick=function(){$('receiptModal').classList.add('hidden');$('receiptFrame').src='about:blank'};
@@ -1158,7 +1181,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v16';
+var APP_BUILD='v17';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

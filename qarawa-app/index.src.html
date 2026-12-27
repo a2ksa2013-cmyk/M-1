@@ -103,6 +103,10 @@ body.radi #dashErrors .ic{font-size:42px}
 .errlist{font-size:22px;line-height:1.8;text-align:right}
 .errlist .eh{font-weight:700;color:#a11;margin-top:12px}
 .errlist .okh{font-weight:700;color:#14632e;margin-top:12px}
+.hasupd{position:relative}
+.upd-badge{display:none;position:absolute;top:-8px;inset-inline-start:-8px;background:#c0392b;color:#fff;border:2px solid #fff;border-radius:999px;font-size:16px;font-weight:700;line-height:1;padding:4px 9px;box-shadow:0 2px 8px rgba(192,57,43,.5);animation:updpulse 1.2s infinite}
+.hasupd-on .upd-badge{display:block}
+@keyframes updpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 .smallicons{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
 .smallicons button{font-family:inherit;font-size:17px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #5e1224;border-radius:16px;padding:10px 2px;cursor:pointer;line-height:1.35}
 .smallicons button .ic{display:block;font-size:28px;line-height:1.2}
@@ -231,7 +235,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   <div class="membersrow" id="homeMembers"></div>
   <div class="footrow">
     <button class="smallbtn" id="installBtn">📲 تثبيت</button>
-    <button class="smallbtn" id="updateBtn">🔄 تحديث التطبيق</button>
+    <button class="smallbtn hasupd" id="updateBtn">🔄 تحديث التطبيق<span class="upd-badge">جديد</span></button>
   </div>
   <div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>
 </main>
@@ -280,7 +284,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   <div class="smallicons">
     <button class="s-err" id="dashErrors"><span class="ic">🔎</span>تدقيق الأخطاء والمكرر</button>
     <button data-go="trash"><span class="ic">🗑️</span>المحذوفات</button>
-    <button id="settingsBtn"><span class="ic">⚙️</span>الإعدادات</button>
+    <button class="hasupd" id="settingsBtn"><span class="ic">⚙️</span>الإعدادات<span class="upd-badge">جديد</span></button>
     <button class="s-out" id="logoutBtn"><span class="ic">🚪</span>خروج</button>
   </div>
   <div class="credit" id="syncNote"></div>
@@ -294,7 +298,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   <button class="setbtn" id="waLinkBtn"><span class="ic">💬⬇️</span> ربط واتساب — تنزيل إيصال</button>
   <button class="setbtn waicon" data-go="wa"><span class="badge" id="waBadge">0</span><span class="ic">💬</span> إيصالات واتساب</button>
   <button class="setbtn" id="namesUploadBtn"><span class="ic">📝🖼️</span> إضافة أسماء من صورة أو PDF</button>
-  <button class="setbtn" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق</button>
+  <button class="setbtn hasupd" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
   <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
 
@@ -2062,14 +2066,14 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v38';
+var APP_BUILD='v39';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
 var updating=false;
 function forceUpdate(btn){
   if(updating)return;
-  updating=true;
+  updating=true;hideUpdateBadge();
   if(btn){btn.disabled=true;btn.dataset.old=btn.innerHTML;btn.innerHTML='⏳ جارٍ التحديث…'}
   toast('جارٍ تحديث التطبيق، انتظر لحظة…');
   saveLocal();
@@ -2089,7 +2093,20 @@ $('dashUpdate').onclick=function(){forceUpdate($('dashUpdate'))};
    والمثبت على iOS يُستأنف من الذاكرة دون إعادة فتح، فلا يصل التحديث.
    إن وُجدت نسخة أحدث نعيد التحميل مرة واحدة فقط لكل نسخة (حارس
    sessionStorage) فلا تتكرر إعادة التحميل ولا تحدث حلقة الانهيار. */
-var lastBuildCheck=0;
+var lastBuildCheck=0,pendingBuild='';
+/* شارة تنبيه على زر التحديث (وإعدادات اللوحة) تظهر فقط عند توفر
+   تحديث جديد، وتختفي بعد الضغط على التحديث وتفعيله. */
+function showUpdateBadge(build){
+  pendingBuild=build||pendingBuild;
+  ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
+    var b=$(id);if(b)b.classList.add('hasupd-on');
+  });
+  document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display='block'});
+}
+function hideUpdateBadge(){
+  pendingBuild='';
+  document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display='none'});
+}
 function checkForUpdate(){
   var now=Date.now();
   if(now-lastBuildCheck<30000)return;
@@ -2097,14 +2114,13 @@ function checkForUpdate(){
   fetch('index.html?buildcheck='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_BUILD='(v\d+)'/);
     if(m&&m[1]!==APP_BUILD){
-      try{
-        if(sessionStorage.getItem('qarawa-reloaded-for')===m[1])return;
-        sessionStorage.setItem('qarawa-reloaded-for',m[1]);sessionStorage.setItem('qarawa-open-home','1');
-      }catch(e){}
-      location.reload();
-    }
+      var first=pendingBuild!==m[1];
+      showUpdateBadge(m[1]);
+      if(first)toast('🔔 يوجد تحديث جديد للتطبيق، اضغط زر التحديث');
+    }else hideUpdateBadge();
   }).catch(function(){});
 }
+setInterval(function(){if(!document.hidden)checkForUpdate()},300000);
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
     reg.update();

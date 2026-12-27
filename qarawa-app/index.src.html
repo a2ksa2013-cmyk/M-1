@@ -123,6 +123,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 #printArea tr{page-break-inside:avoid}
 #printArea .sum{font-size:19px;font-weight:bold;margin:10px 0}
 #printArea .credit{font-size:14px;color:#7a5a2a;margin-top:12px}
+#printArea .date{font-size:13px;color:#7a5a2a;margin-top:2px}
 @page{size:A4;margin:14mm}}
 </style>
 </head>
@@ -1615,11 +1616,23 @@ $('voiceCmd').onclick=function(){
    (م | الاسم | المبلغ)، دون عمود «المصدر»؛ المصدر يبقى داخلياً
    في التطبيق فقط ولا يظهر في الكشف ولا في الطباعة. */
 function reportRows(){return S.participants.slice().sort(function(a,b){return a.ts-b.ts})}
+/* التاريخ تحت هامش الإعداد والتصميم في أي طباعة وحفظ (PDF/صورة/Excel) */
+function reportDate(){
+  var d=new Date();
+  try{
+    var h=d.toLocaleDateString('ar-SA-u-ca-islamic-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var g=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+    return 'التاريخ: '+h+' الموافق '+g+'م';
+  }catch(e){
+    try{return 'التاريخ: '+d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'م'}
+    catch(e2){return 'التاريخ: '+d.toLocaleDateString()}
+  }
+}
 function drawReport(rows,startIdx,opts){
   opts=opts||{};
   var all=reportRows(),t={count:all.length,amount:all.reduce(function(a,p){return a+(p.amount||0)},0)},W=1240,rowH=58,headH=64,tableTop=248,tx=70,tw=W-140;
   var bodyH=Math.max(rowH,rows.length*rowH);
-  var H=opts.height||(tableTop+headH+bodyH+64+96);
+  var H=opts.height||(tableTop+headH+bodyH+64+140);
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var x=cv.getContext('2d');
   x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
@@ -1658,8 +1671,9 @@ function drawReport(rows,startIdx,opts){
     y+=64;
   }
   x.fillStyle='#7a5a2a';x.font="32px 'NaskhOfficial',serif";
-  x.fillText('إعداد وتصميم لجنة عشيرة القراوعة',W/2,opts.height?H-56:y+48);
-  if(opts.pageLabel){x.font="28px 'NaskhOfficial',serif";x.fillText(opts.pageLabel,W/2,H-56)}
+  x.fillText('إعداد وتصميم لجنة عشيرة القراوعة',W/2,opts.height?H-100:y+44);
+  x.font="28px 'NaskhOfficial',serif";
+  x.fillText(reportDate()+(opts.pageLabel?' — '+opts.pageLabel:''),W/2,opts.height?H-58:y+86);
   return cv;
 }
 function reportCanvas(){return drawReport(reportRows(),0,{})}
@@ -1702,6 +1716,8 @@ function downloadExcel(){
   var rows=[['م','الاسم','المبلغ (ريال)','بواسطة']];
   S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount,p.by||''])});
   var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};rows.push(['','الإجمالي — عدد المشاركين: '+t.count,t.amount,'']);
+  rows.push(['','إعداد وتصميم لجنة عشيرة القراوعة','','']);
+  rows.push(['',reportDate(),'','']);
   var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>'+
     rows.map(function(r,ri){return '<row r="'+(ri+1)+'">'+r.map(function(c,ci){
       var ref=String.fromCharCode(65+ci)+(ri+1);
@@ -1769,7 +1785,8 @@ function printReport(){
     '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
     '<table><tr><th>م</th><th>الاسم</th><th>المبلغ (ريال)</th></tr>'+
     (rows||'<tr><td colspan="3">لا أسماء بعد</td></tr>')+'</table>'+
-    '<div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>';
+    '<div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>'+
+    '<div class="date">'+esc(reportDate())+'</div>';
   var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
   else setTimeout(go,60);
@@ -1789,7 +1806,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v32';
+var APP_BUILD='v33';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

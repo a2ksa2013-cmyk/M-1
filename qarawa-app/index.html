@@ -286,28 +286,64 @@ function listen(onText,btn){
 $('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSearch()},$('micBtn'))};
 
 /* ---------- استخراج الإيصال ---------- */
-var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت'];
-function parseReceiptText(text){
-  var clean=String(text||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
-  var amount=0,m;
-  var amounts=[];var re=/(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?\s*(?:sar|ريال|ر\.س)?/gi;
-  while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s]/g,''),10);if(v>=100&&v<=1000000)amounts.push(v)}
-  amounts=amounts.filter(function(v){return v%100===0});
-  if(amounts.length)amount=Math.max.apply(null,amounts);
-  var names=[];
-  clean.split(/[\n\r|؛;،,]+/).forEach(function(line){
-    line=line.replace(/[:：\-–—_#*()\[\]]/g,' ').replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
-    if(line.length<5)return;
-    var low=norm(line);
-    for(var i=0;i<BANK_WORDS.length;i++){if(low.indexOf(norm(BANK_WORDS[i]))>-1)return}
-    var words=line.split(' ').filter(function(w){return /^[؀-ۿ]{2,}$/.test(w)});
-    if(words.length>=2&&words.length<=5){
-      var name=words.join(' ');
-      if(names.indexOf(name)<0)names.push(name);
-    }
+var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
+var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم'];
+function cleanNameChunk(chunk){
+  var words=String(chunk||'').replace(/[:：\-–—_#*()\[\]|]/g,' ').split(/\s+/).filter(function(w){
+    if(!/^[؀-ۿ]{2,}$/.test(w))return false;
+    var n=norm(w);
+    for(var i=0;i<NAME_DROP.length;i++)if(n===norm(NAME_DROP[i]))return false;
+    for(var j=0;j<BANK_WORDS.length;j++)if(n===norm(BANK_WORDS[j]))return false;
+    return true;
   });
-  var count=amount?Math.round(amount/PER):names.length;
-  if(names.length>count)count=names.length;
+  if(words.some(function(w){return w.length>=3}))words=words.filter(function(w){return w.length>=3});
+  if(words.length>5)words=words.slice(0,5);
+  return words.join(' ');
+}
+function remarkNames(clean){
+  var m=clean.match(/(المشاركين|المشاركون|المساهمين|ملاحظات|Remark)/i);
+  if(!m)return[];
+  var seg=clean.slice(m.index);
+  seg=seg.split(/Al\s?Rajhi|Alrajhibank|920\s*003|www\.|https?:/i)[0];
+  seg=seg.replace(/\s+/g,' ');
+  var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1;
+  while((mm=re.exec(seg))){
+    var num=parseInt(mm[1],10);
+    if(num!==expect)continue;
+    var name=cleanNameChunk(mm[2]);
+    if(name){names.push(name);expect++}
+  }
+  if(names.length>=2)return names;
+  return[];
+}
+function parseReceiptText(text){
+  var clean=String(text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+  var amount=0,m;
+  var sar=clean.match(/(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?\s*(?:SAR|ريال|ر\.س)/i);
+  if(sar)amount=parseInt(sar[1].replace(/[,\s]/g,''),10);
+  if(!amount){
+    var amounts=[];var re=/(?:^|\D)(\d{1,3}(?:[,\s]\d{3})+|\d{3,7})(?:\.\d{1,2})?(?=\D|$)/g;
+    while((m=re.exec(clean))){var v=parseInt(m[1].replace(/[,\s]/g,''),10);if(v>=100&&v<=1000000&&v%100===0)amounts.push(v)}
+    if(amounts.length)amount=Math.max.apply(null,amounts);
+  }
+  var names=remarkNames(clean);
+  if(!names.length){
+    clean.split(/[\n\r|؛;،,]+/).forEach(function(line){
+      var raw=line;
+      line=line.replace(/[:：\-–—_#*()\[\]]/g,' ').replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
+      if(line.length<8)return;
+      var low=norm(line);
+      for(var i=0;i<BANK_WORDS.length;i++){if(low.indexOf(norm(BANK_WORDS[i]))>-1)return}
+      if(/(^|\s)(إلى|الى|To)(\s|$)/.test(raw))return;
+      var words=line.split(' ').filter(function(w){return /^[؀-ۿ]{3,}$/.test(w)});
+      if(words.length!==line.split(' ').length)return;
+      if(words.length>=3&&words.length<=5){
+        var name=words.join(' ');
+        if(names.indexOf(name)<0)names.push(name);
+      }
+    });
+  }
+  var count=names.length?names.length:(amount?Math.round(amount/PER):0);
   return{names:names,count:count,amount:amount};
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}

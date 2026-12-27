@@ -1,4 +1,4 @@
-var CACHE='qarawa-app-v12';
+var CACHE='qarawa-app-v13';
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){

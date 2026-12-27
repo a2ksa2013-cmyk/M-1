@@ -78,8 +78,8 @@ body.radi .setbtn .ic{font-size:44px}
 .toolbar button.t-del{color:#a11;border-color:#a11}
 body.radi .toolbar button{font-size:24px;padding:14px 4px}
 #view-dash .stats{margin-top:8px}
-#view-dash .stat{padding:6px 4px}
-#view-dash .stat .n{font-size:27px}
+#view-dash .stat{padding:4px}
+#view-dash .stat .n{font-size:24px}
 #view-dash .lastadd{margin-top:8px;padding:7px;font-size:21px}
 #view-dash .bigbtn{margin-top:10px;padding:10px 12px 8px}
 #view-dash .bigbtn .finger{font-size:36px}
@@ -93,7 +93,7 @@ body.radi #view-dash .maincards button .ic{font-size:44px}
 #view-dash .reportcard{margin-top:10px;padding:13px 6px;font-size:29px}
 #view-dash .reportcard .ic{display:inline;font-size:34px}
 body.radi #view-dash .reportcard{padding:16px 6px;font-size:34px}
-body.radi #view-dash .reportcard .ic{font-size:42px}
+body.radi #view-dash .reportcard .ic{font-size:34px}
 #view-dash .dashactions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 #view-dash .dashactions .reportcard{margin-top:0}
 #dashErrors{font-family:inherit;font-size:29px;font-weight:700;color:#a11;background:#fff;border:4px solid #a11;border-radius:22px;padding:13px 6px;cursor:pointer;line-height:1.4;box-shadow:0 4px 12px rgba(170,17,17,.18)}
@@ -103,6 +103,25 @@ body.radi #dashErrors .ic{font-size:42px}
 .errlist{font-size:22px;line-height:1.8;text-align:right}
 .errlist .eh{font-weight:700;color:#a11;margin-top:12px}
 .errlist .okh{font-weight:700;color:#14632e;margin-top:12px}
+.smallicons{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
+.smallicons button{font-family:inherit;font-size:17px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #5e1224;border-radius:16px;padding:10px 2px;cursor:pointer;line-height:1.35}
+.smallicons button .ic{display:block;font-size:28px;line-height:1.2}
+.smallicons button.s-err{color:#a11;border-color:#a11}
+.smallicons button.s-out{background:#5e1224;color:#fff;border-color:#c9a227}
+body.radi .smallicons button{font-size:20px;padding:13px 2px;border-width:4px}
+body.radi .smallicons button .ic{font-size:34px}
+#view-dash .topbar{margin-bottom:6px}
+#view-dash .stat .l{font-size:16px}
+#view-dash .lastadd{font-size:19px;padding:5px}
+#view-dash .bigbtn .finger{font-size:30px}
+#view-dash .bigbtn .t1{font-size:36px}
+#view-dash .bigbtn .t2{font-size:24px}
+body.radi #view-dash .maincards button{padding:10px 6px;font-size:32px}
+body.radi #view-dash .maincards button .ic{font-size:33px}
+#view-dash .maincards button{padding:12px 6px}
+#view-dash .reportcard{padding:10px 6px}
+body.radi #view-dash .reportcard{padding:12px 6px;font-size:32px}
+.smallicons{margin-top:10px}
 #view-dash .dashrow{margin-top:10px}
 #view-dash .dashrow button{padding:13px 6px;font-size:26px}
 body.radi #view-dash .dashrow button{padding:17px 6px;font-size:31px}
@@ -257,13 +276,12 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button data-go="names"><span class="ic">📋</span>الأسماء</button>
     <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
   </div>
-  <div class="dashactions">
-    <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
-    <button id="dashErrors"><span class="ic">🔎</span>كشف الأخطاء والمكرر</button>
-  </div>
-  <div class="dashrow">
-    <button id="settingsBtn">⚙️ الإعدادات</button>
-    <button id="logoutBtn">🚪 خروج</button>
+  <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
+  <div class="smallicons">
+    <button class="s-err" id="dashErrors"><span class="ic">🔎</span>تدقيق الأخطاء والمكرر</button>
+    <button data-go="trash"><span class="ic">🗑️</span>المحذوفات</button>
+    <button id="settingsBtn"><span class="ic">⚙️</span>الإعدادات</button>
+    <button class="s-out" id="logoutBtn"><span class="ic">🚪</span>خروج</button>
   </div>
   <div class="credit" id="syncNote"></div>
 </main>
@@ -276,7 +294,6 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   <button class="setbtn" id="waLinkBtn"><span class="ic">💬⬇️</span> ربط واتساب — تنزيل إيصال</button>
   <button class="setbtn waicon" data-go="wa"><span class="badge" id="waBadge">0</span><span class="ic">💬</span> إيصالات واتساب</button>
   <button class="setbtn" id="namesUploadBtn"><span class="ic">📝🖼️</span> إضافة أسماء من صورة أو PDF</button>
-  <button class="setbtn waicon" data-go="trash"><span class="badge" id="trashBadge">0</span><span class="ic">🗑️</span> المحذوفات</button>
   <button class="setbtn" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق</button>
   <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
@@ -371,10 +388,10 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   </div>
 </div>
 
-<!-- كشف الأخطاء والمكرر: معاينة أولاً، والإصلاح بعد تأكيد نعم/لا -->
+<!-- تدقيق الأخطاء والمكرر: معاينة أولاً، والإصلاح بعد تأكيد نعم/لا -->
 <div class="modal hidden" id="errorsModal">
   <div class="sheet">
-    <h2>🔎 كشف الأخطاء والمكرر</h2>
+    <h2>🔎 تدقيق الأخطاء والمكرر</h2>
     <div class="errlist" id="errorsBody"></div>
     <button class="primary hidden" id="errorsFix">🛠️ إصلاح</button>
     <button class="secondary" id="errorsClose">إغلاق</button>
@@ -1610,7 +1627,7 @@ if(/[?&]shared=/.test(location.search)&&window.caches){
   }).catch(function(){});
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
-/* ---------- كشف الأخطاء والمكرر: معاينة قبل أي إصلاح ---------- */
+/* ---------- تدقيق الأخطاء والمكرر: معاينة قبل أي إصلاح ---------- */
 var lastErrorPlan=null;
 function scanErrors(){
   var d=duplicateExtras();
@@ -1697,7 +1714,7 @@ function applyErrorFixes(plan){
   renderErrors();
 }
 $('dashErrors').onclick=function(){
-  toast('جارٍ كشف الأخطاء والمكرر…');
+  toast('جارٍ تدقيق الأخطاء والمكرر…');
   cloudPullFresh().then(function(){renderErrors()});
 };
 $('errorsClose').onclick=function(){$('errorsModal').classList.add('hidden')};
@@ -2045,7 +2062,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v37';
+var APP_BUILD='v38';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

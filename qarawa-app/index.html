@@ -213,8 +213,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
       <div><label>العدد</label><input id="pvCount" type="number" inputmode="numeric" min="0"></div>
       <div><label>المبلغ (ريال)</label><input id="pvAmount" type="number" inputmode="numeric" min="0"></div>
     </div>
-    <label>رقم العملية (أساس منع التكرار)</label>
-    <input id="pvOpNo" type="text" inputmode="numeric" dir="ltr" style="text-align:center" placeholder="يُستخرج من الإيصال تلقائياً">
+    <input id="pvOpNo" type="hidden">
     <div id="pvAudit" style="font-size:22px;text-align:center;margin-top:10px;line-height:1.6"></div>
     <div id="pvDoubt" class="hidden" role="alert" style="font-size:22px;line-height:1.8;margin-top:10px;background:#fdecec;border:3px solid #a11;border-radius:12px;padding:10px"></div>
     <label id="pvDoubtOkWrap" class="hidden" style="font-size:22px;font-weight:700;line-height:1.7;margin-top:10px;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">
@@ -426,7 +425,8 @@ function remarkNames(clean){
   /* الملاحظات قد تنقسم على سطرين في OCR: الرقم في نهاية السطر الأول
      والاسم في بداية الثاني، وكلمة Remark قد تقع بينهما، فلا نقطع
      عند أول سطر أبداً؛ نضمّ السطور ونحذف عناوين الحقل أينما وقعت. */
-  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\s+/g,' ');
+  seg=seg.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0];
+  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\d{6,}/g,' ').replace(/\s+/g,' ');
   var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
@@ -439,6 +439,19 @@ function remarkNames(clean){
   }
   if(names.length>=2)return names;
   return[];
+}
+/* سلسلة أسماء مرقّمة 1..ن في أي موضع من الإيصال */
+function numberedNames(clean){
+  var seg=clean.split(/رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند)|operation|transaction|reference/i)[0].replace(/\bRemark\b/gi,' ').replace(/\d{6,}/g,' ').replace(/\s+/g,' ');
+  var names=[],re=/(?:^|\s)(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
+  while((mm=re.exec(seg))){
+    var num=parseInt(mm[1],10);
+    if(num!==expect||seen[num]){if(num===1&&!names.length){expect=1;seen={}}else continue}
+    var name=cleanNameChunk(mm[2]);
+    if(!name||name.split(' ').length>5)continue;
+    seen[num]=1;expect=num+1;names.push(name);
+  }
+  return names.length>=2?names:[];
 }
 var COMMON_NAMES=['سيف','فهد','سعد','حمد','محمد','احمد','أحمد','خالد','سالم','ناصر','راشد','ماجد','طارق','عمر','علي','حسن','حسين','يوسف','ابراهيم','إبراهيم','عبدالله','عبدالرحمن','عبدالعزيز','عبدالكريم','سلطان','فيصل','تركي','راضي','عياش','مطير','مفرح','حمدان','نادر','منصور','مشعل','بندر','وليد','زياد','راكان','نواف','طلال','مازن','سامي','هاني','وائل','ثامر','غازي','دحام','فرحان','شبيب','عقاب','هذال','متعب','سطام','ضيف','عيد','جابر','صالح','عودة','حضيري','الهولا','العنزي','القروعي'];
 function baseName(n){return String(n||'').trim().replace(/\s+القروعي$/,'').trim()}
@@ -466,15 +479,17 @@ function isDoubtfulName(n,allNames){
 /* رقم العملية: التأكيد الأساسي لمنع تكرار الإيصال */
 var KNOWN_NON_OP=['118000010006080954930','4980000118608010954930'];
 function cleanOpNo(s){
-  var d=String(s||'').replace(/\D/g,'');
-  if(d.length<6||d.length>24)return '';
+  var d=String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(d.length<6||d.length>30)return '';
+  if(!/\d/.test(d))return '';
   if(KNOWN_NON_OP.indexOf(d)>-1)return '';
   if(/^9665\d{8}$/.test(d)||/^05\d{8}$/.test(d))return '';
   if(/^(19|20)\d{6}$/.test(d))return '';
+  if(/^920003344$/.test(d))return '';
   return d;
 }
 function extractOperationNo(clean){
-  var labeled=clean.match(/(?:رقم\s*العملية|العملية\s*رقم|رقم\s*المرجع|رقم\s*الحوالة|رقم\s*التحويل|رقم\s*التنفيذ|operation\s*(?:no\.?|number|id)?|transaction\s*(?:id|no\.?|number)?|reference\s*(?:no\.?|number)?|ref\.?\s*no\.?)\D{0,24}?([0-9][0-9\s-]{5,32}[0-9])/i);
+  var labeled=clean.match(/(?:رقم\s*(?:العملية|المرجع|الحوالة|التحويل|التنفيذ|الإشعار|الاشعار|القيد|السند|الفاتورة|الطلب)|العملية\s*رقم|operation\s*(?:no\.?|number|id)?|transaction\s*(?:id|no\.?|number)?|reference\s*(?:no\.?|number)?|ref\.?\s*no\.?|trace\s*(?:no\.?|number)?|rrn|stan)\W{0,24}?([A-Za-z]{1,4}\d[A-Za-z0-9-]{4,30}|\d[\d\s-]{5,32}\d)/i);
   if(labeled){var v=cleanOpNo(labeled[1]);if(v)return v}
   /* احتياط: أطول رقم طويل ليس حساباً ولا جوالاً ولا تاريخاً */
   var cands=[],re=/(?:^|\D)(\d{10,20})(?=\D|$)/g,m;
@@ -493,6 +508,7 @@ function parseReceiptText(text){
     if(amounts.length)amount=Math.max.apply(null,amounts);
   }
   var names=remarkNames(clean);
+  if(!names.length)names=numberedNames(clean);
   if(!names.length){
     clean.split(/[\n\r|؛;،,]+/).forEach(function(line){
       var raw=line;
@@ -520,10 +536,46 @@ function parseReceiptText(text){
   return{names:names,count:count,amount:amount,opNo:extractOperationNo(clean)};
 }
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function ocrCanvas(file,y0,y1,maxW){
+  return new Promise(function(res){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      try{
+        var sy=Math.round(im.naturalHeight*y0),sh=Math.round(im.naturalHeight*(y1-y0));
+        var scale=Math.min(1,maxW/im.naturalWidth);
+        var cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(im.naturalWidth*scale));
+        cv.height=Math.max(1,Math.round(sh*scale));
+        var x=cv.getContext('2d');
+        x.fillStyle='#ffffff';x.fillRect(0,0,cv.width,cv.height);
+        x.drawImage(im,0,sy,im.naturalWidth,sh,0,0,cv.width,cv.height);
+        var d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+        for(var i=0;i<p.length;i+=4){
+          var g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];
+          g=g<150?g*0.75:Math.min(255,150+(g-150)*1.5);
+          p[i]=p[i+1]=p[i+2]=g;
+        }
+        x.putImageData(d,0,0);
+        URL.revokeObjectURL(url);res(cv);
+      }catch(e){URL.revokeObjectURL(url);res(file)}
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);res(file)};
+    im.src=url;
+  });
+}
 function ocrImage(file){
   return loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function(){
-    return Tesseract.recognize(file,'ara+eng');
-  }).then(function(r){return r.data.text});
+    return ocrCanvas(file,0,1,2000);
+  }).then(function(cv){
+    return Tesseract.recognize(cv,'ara+eng');
+  }).then(function(r){
+    var text=r.data.text;
+    if(parseReceiptText(text).names.length)return text;
+    /* لم تظهر الأسماء: مرور ثانٍ مكبّر على النصف الأسفل حيث الملاحظات */
+    return ocrCanvas(file,0.45,1,2400).then(function(cv){
+      return Tesseract.recognize(cv,'ara+eng');
+    }).then(function(r2){return text+'\n'+r2.data.text});
+  });
 }
 function pdfText(file){
   return loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js').then(function(){
@@ -577,7 +629,7 @@ function prepareReceiptData(f){
   });
 }
 function openPreview(parsed,note){
-  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),12);
+  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),8);
   $('pvCount').value=parsed.count||'';
   $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
@@ -689,7 +741,7 @@ function doConfirm(){
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
 function waMessage(){
   var numbered=lastReceipt.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');
-  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال'+(lastReceipt.opNo?'\nرقم العملية: '+lastReceipt.opNo:'');
+  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال';
 }
 function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
@@ -837,7 +889,7 @@ function renderList(kind){
       return '<section class="rcard">'+media+
         '<div class="rnames">'+(names||'—')+'</div>'+
         '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
-        'التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
+        'التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
         (r.img?'<button class="secondary" data-open-receipt="'+r.id+'">🧾 عرض الإيصال</button>':'')+
         '</section>';
     }).join('');
@@ -870,7 +922,7 @@ function openReceipt(id){
   $('receiptFrame').classList.toggle('hidden',!isPdf);
   if(isPdf)$('receiptFrame').src=r.img;else $('receiptImg').src=r.img;
   $('receiptNames').innerHTML=(r.names||[]).map(function(n,i){return fmt(i+1)+'- '+esc(n)}).join('<br>');
-  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+(r.opNo?'<br>رقم العملية: <bdi dir="ltr">'+esc(r.opNo)+'</bdi>':'')+'<br>بواسطة: '+esc(r.by||'');
+  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'');
   $('receiptModal').classList.remove('hidden');
 }
 $('receiptClose').onclick=function(){$('receiptModal').classList.add('hidden');$('receiptFrame').src='about:blank'};
@@ -1181,7 +1233,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v17';
+var APP_BUILD='v18';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

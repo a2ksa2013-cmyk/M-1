@@ -42,6 +42,17 @@ header .per{font-size:22px;line-height:1.3}
 .ok{color:#14632e;font-weight:700}.bad{color:#a11;font-weight:700}.warn{color:#8a5a00;font-weight:700}
 .footrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
 .smallbtn{font-family:inherit;font-size:19px;border:2px solid #5e1224;background:#fff;color:#5e1224;border-radius:999px;padding:7px 16px;cursor:pointer}
+.homesearch{display:flex;justify-content:flex-end;margin-top:10px}
+.searchtoggle{font-family:inherit;font-size:20px;font-weight:700;border:3px solid #c9a227;background:#fff;color:#5e1224;border-radius:999px;padding:8px 18px;cursor:pointer}
+.membersrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.membericon{font-family:inherit;color:#5e1224;background:#fffbf0;border:4px solid #5e1224;border-radius:20px;padding:14px 4px 10px;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(94,18,36,.14)}
+.membericon:active{transform:scale(.98)}
+.membericon .mic-ic{font-size:46px;line-height:1.15;display:block}
+.membericon .mic-name{font-size:27px;font-weight:700;line-height:1.3;display:block}
+.membericon .mic-full{font-size:16px;color:#6b4a1f;line-height:1.35;display:block}
+.memberslabel{text-align:center;font-size:21px;font-weight:700;color:#5e1224;margin-top:14px}
+@media (max-height:780px){.membericon{padding:9px 4px 7px}.membericon .mic-ic{font-size:38px}.membericon .mic-name{font-size:24px}}
+@media (max-width:380px){.membericon .mic-full{font-size:14px}.membericon .mic-name{font-size:23px}}
 .credit{text-align:center;font-size:16px;color:#7a5a2a;margin-top:10px}
 .hidden{display:none!important}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -145,7 +156,8 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <div class="t3">واختر صورة الإيصال من جوالك</div>
   </button>
   <input type="file" id="fileInput" accept="image/*,.pdf" multiple class="hidden">
-  <section class="frame" aria-label="تأكد من اسمك">
+  <div class="homesearch"><button class="searchtoggle" id="searchToggle" aria-label="تأكد من اسمك">🔍 تأكد من اسمك</button></div>
+  <section class="frame hidden" id="searchFrame" aria-label="تأكد من اسمك">
     <h2>🔍 تأكد من اسمك</h2>
     <div class="searchrow">
       <input id="searchInput" type="text" placeholder="اكتب اسمك هنا" autocomplete="off">
@@ -154,10 +166,11 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     </div>
     <div id="searchResult"></div>
   </section>
+  <div class="memberslabel">👥 أعضاء اللجنة — اضغط اسمك للدخول</div>
+  <div class="membersrow" id="homeMembers"></div>
   <div class="footrow">
     <button class="smallbtn" id="installBtn">📲 تثبيت</button>
     <button class="smallbtn" id="updateBtn">🔄 تحديث التطبيق</button>
-    <button class="smallbtn" id="committeeBtn">👥 اللجنة</button>
   </div>
   <div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>
 </main>
@@ -1203,9 +1216,24 @@ function logout(){
   toast('تم تسجيل الخروج، رجعت واجهة المشاركين');
 }
 $('logoutBtn').onclick=logout;
-$('committeeBtn').onclick=function(){
-  /* الصلاحية باقية حتى الخروج: زر اللجنة يرجع للوحة مباشرة دون رقم */
-  if(me&&actingAs)enterAs(actingAs);else show('gate');
+/* أيقونات الأعضاء بالواجهة: الدخول منها مباشرة بالرقم السري،
+   والصلاحية باقية حتى الخروج فمن له جلسة يرجع للوحته دون رقم،
+   وعياش يدخل حسابي تركي وراضي كما هو في askPin. */
+var MEMBER_ICONS={turki:'🦅',radi:'🌴',ayash:'⭐'};
+function renderHomeMembers(){
+  $('homeMembers').innerHTML=MEMBERS.map(function(m){
+    var first=m.name.split(' ')[0];
+    return '<button class="membericon" data-home-member="'+m.id+'" aria-label="دخول '+esc(m.name)+'"><span class="mic-ic">'+(MEMBER_ICONS[m.id]||'👤')+'</span><span class="mic-name">'+esc(first)+'</span><span class="mic-full">'+esc(m.name)+'</span></button>';
+  }).join('');
+  document.querySelectorAll('[data-home-member]').forEach(function(b){b.onclick=function(){
+    var id=b.getAttribute('data-home-member');
+    if(me&&actingAs&&actingAs.id===id){enterAs(actingAs);return}
+    askPin(id);
+  }});
+}
+$('searchToggle').onclick=function(){
+  var f=$('searchFrame');f.classList.toggle('hidden');
+  if(!f.classList.contains('hidden'))setTimeout(function(){$('searchInput').focus()},60);
 };
 function renderGate(){
   $('memberList').innerHTML=MEMBERS.map(function(m){return '<button class="member" data-member="'+m.id+'">'+esc(m.name)+'</button>'}).join('');
@@ -1266,7 +1294,7 @@ function totals(){
   return{count:count,receipts:S.receipts.length,amount:amount,last:last,wa:wa};
 }
 function refresh(){
-  renderGate();
+  renderGate();renderHomeMembers();
   var t=totals();
   $('stCount').textContent=fmt(t.count);
   $('stReceipts').textContent=fmt(t.receipts);

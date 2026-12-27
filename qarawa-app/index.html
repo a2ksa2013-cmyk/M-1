@@ -81,6 +81,13 @@ tr:nth-child(even) td{background:#fff8e6}
 .listening{background:#a11!important;border-color:#a11!important;color:#fff!important}
 @media (max-height:780px){.bigbtn{padding:12px}.bigbtn .finger{font-size:50px}.bigbtn .t1{font-size:44px}header{padding:8px}.frame{padding:9px}.credit{margin-top:6px}}
 @media (max-height:700px){header h1{font-size:25px}.bigbtn .t1{font-size:42px}.bigbtn .finger{font-size:48px}.bigbtn{padding:12px}.frame h2{font-size:25px}}
+.listactions{display:flex;gap:10px;margin-bottom:10px}
+.listactions button{flex:1;font-family:inherit;font-size:22px;font-weight:700;border-radius:16px;padding:14px 6px;cursor:pointer}
+#listPrint{background:#5e1224;color:#fff;border:3px solid #c9a227}
+#listDeleteAll{background:#fff;color:#a11;border:3px solid #a11}
+.delbtn{font-family:inherit;font-size:19px;font-weight:700;background:#fff;color:#a11;border:2px solid #a11;border-radius:12px;padding:6px 14px;cursor:pointer}
+.resbtn{font-family:inherit;font-size:19px;font-weight:700;background:#14632e;color:#fff;border:none;border-radius:12px;padding:6px 14px;cursor:pointer}
+.trashhead{font-size:25px;font-weight:700;color:#5e1224;text-align:center;margin:18px 0 8px}
 @media print{body{background:#fff}.noprint{display:none!important}}
 </style>
 </head>
@@ -215,8 +222,9 @@ var MEMBERS=[{id:'turki',name:'تركي صالح الهولا',wa:'966509295566'
 var PER=800;
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'qarawa-app'};
 var LS='qarawaAppV1';
-var S={participants:[],receipts:[],pins:{}};
+var S={participants:[],receipts:[],pins:{},trash:[],deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
+S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
 var stack=['home'], stackPos=0;
 function $(id){return document.getElementById(id)}
@@ -229,16 +237,22 @@ function hashPin(p){var h=0,s='qarawa:'+p;for(var i=0;i<s.length;i++){h=((h<<5)-
 
 /* ---------- المزامنة السحابية ---------- */
 function cloudHeaders(){return{'apikey':CLOUD.key,'Authorization':'Bearer '+CLOUD.key,'Content-Type':'application/json'}}
+function mergeTs(a,b){var o={},k;for(k in (a||{}))o[k]=a[k];for(k in (b||{}))o[k]=Math.max(o[k]||0,b[k]);return o}
+function isGone(del,res,id){return (del[id]||0)>(res[id]||0)}
 function mergeState(remote){
   if(!remote)return;
-  var seen={},i;
-  (remote.participants||[]).forEach(function(p){seen[p.id]=1});
-  S.participants.forEach(function(p){if(!seen[p.id]){(remote.participants=remote.participants||[]).push(p)}});
-  seen={};(remote.receipts||[]).forEach(function(r){seen[r.id]=1});
-  S.receipts.forEach(function(r){if(!seen[r.id]){(remote.receipts=remote.receipts||[]).push(r)}});
-  remote.pins=remote.pins||{};
-  for(var k in S.pins){if(!remote.pins[k])remote.pins[k]=S.pins[k]}
-  S={participants:remote.participants||[],receipts:remote.receipts||[],pins:remote.pins};
+  var dp=mergeTs(remote.deletedP,S.deletedP),rp=mergeTs(remote.restoredP,S.restoredP);
+  var dr=mergeTs(remote.deletedR,S.deletedR),rr=mergeTs(remote.restoredR,S.restoredR);
+  var pmap={},rmap={},tmap={};
+  (remote.participants||[]).concat(S.participants).forEach(function(p){if(p&&p.id&&!isGone(dp,rp,p.id))pmap[p.id]=p});
+  (remote.receipts||[]).concat(S.receipts).forEach(function(r){if(r&&r.id&&!isGone(dr,rr,r.id))rmap[r.id]=r});
+  (remote.trash||[]).concat(S.trash||[]).forEach(function(t){if(t&&t.p&&t.p.id&&!pmap[t.p.id])tmap[t.p.id]=t});
+  var pins=remote.pins||{};
+  for(var k in S.pins){if(!pins[k])pins[k]=S.pins[k]}
+  S={participants:Object.keys(pmap).map(function(k){return pmap[k]}),
+     receipts:Object.keys(rmap).map(function(k){return rmap[k]}),pins:pins,
+     trash:Object.keys(tmap).map(function(k){return tmap[k]}),
+     deletedP:dp,restoredP:rp,deletedR:dr,restoredR:rr};
   saveLocal();
 }
 function cloudPull(){
@@ -533,8 +547,24 @@ function renderList(kind){
   if(kind==='names'){
     $('listTitle').textContent='الأسماء';
     var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-      return '<tr><td>'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td></tr>'}).join('');
-    $('listBody').innerHTML='<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>المصدر</th></tr>'+(rows||'<tr><td colspan="4">لا أسماء بعد</td></tr>')+'</table>';
+      return '<tr><td>'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
+    var trashHtml='';
+    if(S.trash.length){
+      var trows=S.trash.slice().sort(function(a,b){return b.ts-a.ts}).map(function(t){
+        return '<tr><td>'+esc(t.p.name)+'</td><td>'+fmt(t.p.amount)+'</td><td><button class="resbtn" data-restore="'+t.p.id+'">↩️ استعادة</button></td></tr>'}).join('');
+      trashHtml='<div class="trashhead">المحذوفات — قابلة للاستعادة</div>'+
+        '<table><tr><th>الاسم</th><th>المبلغ</th><th>استعادة</th></tr>'+trows+'</table>'+
+        '<button class="secondary" id="restoreAll">↩️ استعادة كل المحذوفات</button>';
+    }
+    $('listBody').innerHTML=
+      '<div class="listactions"><button id="listPrint">🖨️ طباعة الأسماء</button>'+
+      (S.participants.length?'<button id="listDeleteAll">🗑️ حذف القائمة كلها</button>':'')+'</div>'+
+      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>المصدر</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>'+trashHtml;
+    $('listPrint').onclick=printReport;
+    document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){askDeleteName(b.getAttribute('data-del'))}});
+    document.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){restoreName(b.getAttribute('data-restore'))}});
+    if($('listDeleteAll'))$('listDeleteAll').onclick=askDeleteAllNames;
+    if($('restoreAll'))$('restoreAll').onclick=restoreAllNames;
   }else{
     var list=S.receipts.filter(function(r){return kind!=='wa'||r.source==='whatsapp'}).slice().sort(function(a,b){return b.ts-a.ts});
     $('listTitle').textContent=kind==='wa'?'إيصالات واتساب':'الإيصالات';
@@ -542,6 +572,65 @@ function renderList(kind){
       return '<tr><td>'+esc(r.names.join('، '))+'</td><td>'+fmt(r.count)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.by||'')+'</td></tr>'}).join('');
     $('listBody').innerHTML='<table><tr><th>الأسماء</th><th>العدد</th><th>المبلغ</th><th>بواسطة</th></tr>'+(r2||'<tr><td colspan="4">لا إيصالات بعد</td></tr>')+'</table>';
   }
+}
+/* ---------- حذف الأسماء والاستعادة (إدارة اللجنة) ---------- */
+function deleteParticipant(p){
+  var now=Date.now();
+  S.participants=S.participants.filter(function(x){return x.id!==p.id});
+  S.deletedP[p.id]=now;
+  if(!S.trash.some(function(t){return t.p.id===p.id}))S.trash.push({p:p,ts:now});
+  var r=S.receipts.filter(function(x){return x.id===p.receiptId})[0];
+  if(r){
+    var idx=r.names.indexOf(p.name);if(idx>-1)r.names.splice(idx,1);
+    r.count=Math.max(0,(r.count||1)-1);
+    r.amount=Math.max(0,(r.amount||0)-(p.amount||0));
+    if(!r.names.length&&!r.count){
+      S.receipts=S.receipts.filter(function(x){return x.id!==r.id});
+      S.deletedR[r.id]=now;
+    }
+  }
+}
+function askDeleteName(id){
+  var p=S.participants.filter(function(x){return x.id===id})[0];if(!p)return;
+  if(!confirm('حذف «'+p.name+'» من الأسماء؟\nسيُخصم مبلغه '+fmt(p.amount)+' ريال من الإجمالي، ويمكن استعادته من المحذوفات.'))return;
+  deleteParticipant(p);cloudPush();refresh();
+  toast('تم حذف '+p.name+'، ويمكن استعادته من المحذوفات');
+}
+function askDeleteAllNames(){
+  if(!S.participants.length)return;
+  if(!confirm('حذف قائمة الأسماء كلها ('+fmt(S.participants.length)+' اسماً)؟\nستبقى كلها في المحذوفات قابلة للاستعادة.'))return;
+  var word=prompt('للتأكيد اكتب: حذف');
+  if(!word||word.trim()!=='حذف'){toast('لم يُحذف شيء');return}
+  var all=S.participants.slice();
+  all.forEach(deleteParticipant);
+  cloudPush();refresh();
+  toast('تم حذف القائمة كلها ('+fmt(all.length)+' اسماً)، ويمكن استعادتها من المحذوفات');
+}
+function restoreParticipant(t){
+  var p=t.p,now=Date.now();
+  S.trash=S.trash.filter(function(x){return x.p.id!==p.id});
+  S.restoredP[p.id]=now;
+  if(!S.participants.some(function(x){return x.id===p.id}))S.participants.push(p);
+  var r=S.receipts.filter(function(x){return x.id===p.receiptId})[0];
+  if(r){
+    if(r.names.indexOf(p.name)<0)r.names.push(p.name);
+    r.count=(r.count||0)+1;r.amount=(r.amount||0)+(p.amount||0);
+  }else{
+    var rid=p.receiptId||uid();
+    S.restoredR[rid]=now;
+    S.receipts.push({id:rid,names:[p.name],count:1,amount:p.amount,source:p.source,by:p.by,file:'',ts:p.ts});
+  }
+}
+function restoreName(id){
+  var t=S.trash.filter(function(x){return x.p.id===id})[0];if(!t)return;
+  restoreParticipant(t);cloudPush();refresh();
+  toast('تمت استعادة '+t.p.name+' ✓');
+}
+function restoreAllNames(){
+  if(!S.trash.length)return;
+  if(!confirm('استعادة كل المحذوفات ('+fmt(S.trash.length)+' اسماً)؟'))return;
+  S.trash.slice().forEach(restoreParticipant);
+  cloudPush();refresh();toast('تمت استعادة كل المحذوفات ✓');
 }
 document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
 $('dashUpload').onclick=function(){startUpload('app')};
@@ -669,10 +758,31 @@ function pdfBlob(lines){
 function downloadImage(){canvasBlob(reportLines(),'image/png').then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
 function downloadPdf(){pdfBlob(reportLines()).then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
 function printReport(){
-  var w=window.open('','_blank');
-  if(!w){window.print();return}
-  w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف الأسماء</title><style>body{font-family:serif;text-align:center}pre{font-family:serif;font-size:20px;line-height:1.9;white-space:pre-wrap}</style></head><body><pre>'+esc(reportLines().join('\n'))+'</pre></body></html>');
-  w.document.close();w.focus();setTimeout(function(){w.print()},400);
+  var t=totals();
+  var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td></tr>'}).join('');
+  var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف الأسماء</title><style>'+
+    '@page{size:A4;margin:14mm}body{font-family:serif;text-align:center;color:#3a0d18}'+
+    'h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:0 0 10px}'+
+    'table{width:100%;border-collapse:collapse;font-size:17px}th{background:#5e1224;color:#fff;padding:7px;border:1px solid #c9a227}'+
+    'td{padding:6px;border:1px solid #cbb27a}tr:nth-child(even) td{background:#fff8e6}'+
+    '.sum{font-size:19px;font-weight:bold;margin:10px 0}.credit{font-size:14px;color:#7a5a2a;margin-top:12px}</style></head><body>'+
+    '<h1>لجنة عشيرة القراوعة</h1><h2>المشاركة بحملة دية حامد مفلح العواجي</h2>'+
+    '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
+    '<table><tr><th>م</th><th>الاسم</th><th>المبلغ (ريال)</th><th>المصدر</th></tr>'+
+    (rows||'<tr><td colspan="4">لا أسماء بعد</td></tr>')+'</table>'+
+    '<div class="credit">إعداد وتصميم عياش الأسمر العياش</div></body></html>';
+  var old=document.getElementById('printFrame');if(old)old.remove();
+  var f=document.createElement('iframe');
+  f.id='printFrame';f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  var d=f.contentWindow.document;
+  d.open();d.write(html);d.close();
+  setTimeout(function(){
+    try{f.contentWindow.focus();f.contentWindow.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')}
+    catch(e){window.print()}
+  },350);
 }
 $('dlExcel').onclick=downloadExcel;
 $('dlPdf').onclick=downloadPdf;
@@ -686,7 +796,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v11';
+var APP_BUILD='v12';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

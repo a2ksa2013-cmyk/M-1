@@ -1581,7 +1581,7 @@ function bindToolbar(){
   if($('tbReport'))$('tbReport').onclick=function(){openReportModal('names')};
   if($('tbDup'))$('tbDup').onclick=askDeleteDuplicates;
   if($('tbSave'))$('tbSave').onclick=downloadExcel;
-  if($('tbPrint'))$('tbPrint').onclick=printReport;
+  if($('tbPrint'))$('tbPrint').onclick=function(){openReportModal('names')};
 }
 function renderList(kind){
   currentList=kind;
@@ -2015,10 +2015,10 @@ if($('voiceCmd'))$('voiceCmd').onclick=function(){
     else if(act==='upload')startUpload('app');
     else if(act==='uploadWa'){$('waLinkModal').classList.remove('hidden')}
     else if(act==='excel')downloadExcel();
-    else if(act==='pdf')downloadPdf();
-    else if(act==='image')downloadImage();
+    else if(act==='pdf')openReportModal('names');
+    else if(act==='image')openReportModal('names');
     else if(act==='update')forceUpdate($('dashUpdate'));
-    else if(act==='print')printReport();
+    else if(act==='print')openReportModal('names');
     else if(act==='logout')logout();
     else if(act==='namesUpload')startUpload('names');
     else if(act==='trash'){renderList('trash');show('list')}
@@ -2350,11 +2350,30 @@ function makePdfFromCanvases(pages){
     return new Blob(parts,{type:'application/pdf'});
   });
 }
+function saveReportFile(blob,name){
+  /* لا نافذة blob للتقرير أبداً: في آيفون فتح الرابط المؤقت يجعل مشاركته
+     لواتساب ترسل الرابط نفسه فيفشل. الملف الفعلي يُشارك/يُحفظ مباشرة. */
+  var file=null;
+  try{file=new File([blob],name,{type:blob.type||'application/pdf'})}catch(e){}
+  if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+    navigator.share({files:[file],title:name}).then(function(){
+      toast('اختر «حفظ في الملفات» لحفظ التقرير، أو واتساب لإرساله ✓');
+    }).catch(function(err){
+      if(err&&err.name==='AbortError')return;
+      saveBlob(blob,name);
+    });
+  }else{
+    saveBlob(blob,name);
+    toast('تم تنزيل التقرير ✓');
+  }
+}
 function downloadFullPdf(){
+  if(reportPdfCache&&reportPdfCache.mode==='full'&&reportPdfCache.blob){
+    saveReportFile(reportPdfCache.blob,reportPdfName());return;
+  }
   toast('جارٍ تجهيز التقرير المدعم بإيصالاته…');
   fontsReady().then(fullReportCanvases).then(makePdfFromCanvases).then(function(b){
-    saveBlob(new Blob([b],{type:'application/pdf'}),'تقرير-المشاركة-بحملة-دية-حامد-مفلح-العواجي-مدعم-بالإيصالات.pdf');
-    toast('تم تنزيل التقرير المدعم PDF ✓');
+    saveReportFile(new Blob([b],{type:'application/pdf'}),reportPdfName());
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
 function printFullReport(){
@@ -2373,8 +2392,8 @@ function printFullReport(){
     });
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
-function downloadImage(){fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveBlob(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
-function downloadPdf(){fontsReady().then(function(){return pdfBlob()}).then(function(b){saveBlob(new Blob([b],{type:'application/pdf'}),'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
+function downloadImage(){if(reportImgCache){saveReportFile(reportImgCache,'كشف-أسماء-لجنة-القراوعة.png');return}fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveReportFile(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png')})}
+function downloadPdf(){if(reportPdfCache&&reportPdfCache.mode==='names'&&reportPdfCache.blob){saveReportFile(reportPdfCache.blob,reportPdfName());return}fontsReady().then(function(){return pdfBlob()}).then(function(b){saveReportFile(new Blob([b],{type:'application/pdf'}),reportPdfName())})}
 function printReport(){
   var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};
   var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
@@ -2394,7 +2413,7 @@ function printReport(){
 /* إرسال التقرير واتساب عضواً عضواً: ملف PDF فعلي بمشاركة النظام،
    ولا يُرسل رابط blob أبداً (واتساب يرفضه وتظهر «تعذّر إرسال الرسالة»).
    يُجهَّز الملف عند فتح النافذة حتى تبقى المشاركة بضغطة العضو مباشرة. */
-var reportPdfCache=null;
+var reportPdfCache=null,reportImgCache=null;
 function reportPdfName(){return dlMode==='full'?'تقرير-المشاركة-بحملة-دية-حامد-مفلح-العواجي-مدعم-بالإيصالات.pdf':'كشف-أسماء-لجنة-القراوعة.pdf'}
 function buildReportPdf(){
   if(dlMode==='full')return fontsReady().then(fullReportCanvases).then(makePdfFromCanvases);
@@ -2403,6 +2422,8 @@ function buildReportPdf(){
 function prepareReportPdf(){
   var mode=dlMode;
   reportPdfCache={mode:mode,blob:null,promise:null};
+  reportImgCache=null;
+  if(mode==='names')fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){if(dlMode==='names')reportImgCache=new Blob([b],{type:'image/png'})}).catch(function(){});
   reportPdfCache.promise=buildReportPdf().then(function(b){
     if(reportPdfCache&&reportPdfCache.mode===mode)reportPdfCache.blob=new Blob([b],{type:'application/pdf'});
     return reportPdfCache.blob;
@@ -2424,7 +2445,7 @@ function sendReportToMember(member){
     var text=reportWaText(member);
     if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
       navigator.share({files:[file],title:'تقرير لجنة عشيرة القراوعة',text:text}).then(function(){
-        $('dlModal').classList.add('hidden');toast('اختر واتساب ثم '+member.name+' ✓');
+        toast('اختر واتساب ثم '+member.name+' ✓');
       }).catch(function(err){
         if(err&&err.name==='AbortError')return;
         fallbackReportWhatsApp(member,blob,text);
@@ -2436,11 +2457,9 @@ function sendReportToMember(member){
 }
 function fallbackReportWhatsApp(member,blob,text){
   /* لا مشاركة ملفات بهذا الجهاز: يُنزَّل PDF ثم يُفتح واتساب العضو بنص جاهز */
-  saveBlob(blob,reportPdfName());
-  $('dlModal').classList.add('hidden');
-  toast('نُزّل التقرير PDF، أرفقه من زر + في محادثة '+member.name);
+  toast('اضغط «تنزيل PDF» لحفظ التقرير ثم أرفقه من زر + في محادثة '+member.name);
   setTimeout(function(){
-    openWhatsApp(member.wa,text+'\nأرفق ملف التقرير المنزّل من زر + في المحادثة.');
+    openWhatsApp(member.wa,text+'\nأرفق ملف التقرير المحفوظ من زر + في المحادثة.');
   },900);
 }
 document.querySelectorAll('[data-report-wa]').forEach(function(b){
@@ -2449,10 +2468,10 @@ document.querySelectorAll('[data-report-wa]').forEach(function(b){
 if($('dlExcel'))$('dlExcel').onclick=downloadExcel;
 if($('dlReport'))$('dlReport').onclick=function(){openReportModal('names')};
 $('dlClose').onclick=function(){$('dlModal').classList.add('hidden')};
-$('dlPdfBtn').onclick=function(){$('dlModal').classList.add('hidden');if(dlMode==='full')downloadFullPdf();else downloadPdf()};
-$('dlImageBtn').onclick=function(){$('dlModal').classList.add('hidden');downloadImage()};
-$('dlPrintBtn').onclick=function(){$('dlModal').classList.add('hidden');if(dlMode==='full')printFullReport();else printReport()};
-if($('printBtn'))$('printBtn').onclick=printReport;
+$('dlPdfBtn').onclick=function(){if(dlMode==='full')downloadFullPdf();else downloadPdf()};
+$('dlImageBtn').onclick=function(){downloadImage()};
+$('dlPrintBtn').onclick=function(){if(dlMode==='full')printFullReport();else printReport()};
+if($('printBtn'))$('printBtn').onclick=function(){openReportModal('names')};
 
 /* ---------- التثبيت والتحديث ---------- */
 var deferredInstall=null;
@@ -2461,7 +2480,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v49';
+var APP_BUILD='v50';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

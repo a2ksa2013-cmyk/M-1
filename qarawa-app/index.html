@@ -193,6 +193,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button id="voiceCmd" class="r4"><span class="ic">🎤</span>أمر صوتي</button>
     <button id="printBtn" class="radi-hide"><span class="ic">🖨️</span>طباعة الكشف</button>
     <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button id="namesUploadBtn" class="radi-hide"><span class="ic">📝🖼️</span>إضافة أسماء من صورة أو PDF</button>
     <button data-go="trash" class="waicon radi-hide"><span class="badge" id="trashBadge">0</span><span class="ic">🗑️</span>المحذوفات</button>
     <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
@@ -771,6 +772,34 @@ function parseReceiptText(text){
   if(!amount&&count)amount=count*PER;
   return{names:names,count:count,amount:amount,amountRead:amountRead,opNo:extractOperationNo(clean)};
 }
+/* استخراج أسماء من قائمة صورة/PDF دون إيصال — للقراوعة فقط:
+   إن وُسمت أسماء بـ«القروعي/القراوعة» في القائمة تُؤخذ هي وحدها
+   ويُترك غيرها، وإن لم يُوسم أي اسم فالقائمة كلها قراوعة فتُؤخذ
+   أسماؤها وتُضاف «القروعي» نهاية كل اسم. */
+function parseNamesList(text){
+  var clean=String(text||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+  var HEAD=['قائمه','قائمة','اسماء','أسماء','المشاركين','المساهمين','العدد','المجموع','الاجمالي','الإجمالي','حمله','حملة','عشيره','عشيرة','لجنه','لجنة','ديه','دية','صفحه','صفحة','مشاركه','مشاركة'];
+  var marked=[],all=[];
+  clean.split(/[\n\r|؛;]+/).forEach(function(line){
+    var raw=line;
+    line=line.replace(/^\s*\d{1,3}\s*[-.)]?\s*/,'').replace(/\d+/g,' ').replace(/[:：\-–—_#*()[\]]/g,' ').replace(/\s+/g,' ').trim();
+    if(line.length<5)return;
+    var low=norm(line);
+    for(var i=0;i<HEAD.length;i++)if(low===norm(HEAD[i])||low.indexOf(norm(HEAD[i])+' ')>-1&&line.split(' ').length<=3)return;
+    var isQarawi=/(القروعي|القراوعه|القراوعة|قروعي)/.test(norm(raw));
+    var name=cleanNameChunk(line);
+    if(!name)return;
+    var words=name.split(' ');
+    if(words.length<2||words.length>5)return;
+    if(isGarbledName(name))return;
+    name=normalizeQarawi(name);
+    if(all.indexOf(name)<0)all.push(name);
+    if(isQarawi&&marked.indexOf(name)<0)marked.push(name);
+  });
+  var names=marked.length?marked:all;
+  return{names:names,count:names.length,amount:names.length*PER,amountRead:false,opNo:'',qarawaOnly:marked.length>0};
+}
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function ocrCanvas(file,y0,y1,maxW){
   return new Promise(function(res){
@@ -930,11 +959,12 @@ function startUpload(source){
 }
 $('uploadBtn').onclick=function(){startUpload('app')};
 /* طابور الإيصالات المشتركة/المختارة: تُقرأ وتُسجَّل واحداً بعد واحد */
-var receiptQueue=[],queueBusy=false;
+var receiptQueue=[],queueBusy=false,namesOnlyMode=false;
 function queueReceipts(files,source){
   var list=[].slice.call(files||[]).filter(function(f){return f&&(/image\//.test(f.type)||/pdf/i.test(f.type)||/\.(jpe?g|png|webp|heic|pdf)$/i.test(f.name||''))});
   if(!list.length)return false;
   uploadSource=source||uploadSource||'app';
+  namesOnlyMode=(uploadSource==='names');
   list.forEach(function(f){receiptQueue.push(f)});
   if(list.length>1||receiptQueue.length>1)toast('وصل '+receiptQueue.length+' إيصال، تُقرأ وتُسجَّل واحداً بعد واحد');
   nextQueuedReceipt();
@@ -949,6 +979,7 @@ function nextQueuedReceipt(){
 }
 function queueDone(){
   queueBusy=false;
+  if(!receiptQueue.length)namesOnlyMode=false;
   if(receiptQueue.length)setTimeout(nextQueuedReceipt,350);
 }
 $('fileInput').addEventListener('change',function(){
@@ -972,6 +1003,11 @@ function handleReceiptFile(f){
   var isPdf=/pdf/i.test(f.type)||/\.pdf$/i.test(f.name);
   var job=isPdf?pdfText(f):ocrImage(f);
   job.then(function(text){
+    if(namesOnlyMode){
+      var pn=parseNamesList(text);
+      openPreview(pn,pn.names.length?('استُخرجت أسماء القراوعة فقط ('+pn.names.length+') من القائمة، راجع ثم أكّد'):'لم تُقرأ أسماء بوضوح، اكتبها يدوياً ثم أكّد');
+      return;
+    }
     var p=parseReceiptText(text);
     openPreview(p,(p.names.length||p.amount)?'قرأ التطبيق الإيصال، راجع ثم أكّد':'لم تُقرأ الأسماء بوضوح، اكتبها يدوياً ثم أكّد');
   }).catch(function(){
@@ -1225,7 +1261,7 @@ function renderList(kind){
   if(kind==='names'){
     $('listTitle').textContent='الأسماء';
     var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-      return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
+      return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':(p.source==='names'?'قائمة أسماء':'التطبيق'))+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
     $('listBody').innerHTML=
       '<div class="listactions"><button id="listPrint">🖨️ طباعة الأسماء</button>'+
       (S.participants.length?'<button id="listDeleteAll">🗑️ حذف القائمة كلها</button>':'')+'</div>'+
@@ -1370,6 +1406,7 @@ function restoreAllNames(){
 }
 document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
 $('dashUpload').onclick=function(){startUpload('app')};
+if($('namesUploadBtn'))$('namesUploadBtn').onclick=function(){startUpload('names');toast('اختر صورة قائمة الأسماء أو PDF، والاستخراج للقراوعة فقط')};
 $('waUploadBtn').onclick=function(){startUpload('whatsapp')};
 $('waLinkBtn').onclick=function(){$('waLinkModal').classList.remove('hidden')};
 $('waLinkClose').onclick=function(){$('waLinkModal').classList.add('hidden')};
@@ -1518,6 +1555,7 @@ function voiceAction(texts){
     return has(['واتساب','واتس اب','الواتس'])?'uploadWa':'upload';
   }
   if(has(['واتساب','واتس اب','الواتس']))return'wa';
+  if(has(['اضافه اسماء','اضافة اسماء','اسماء من صوره','قائمه اسماء']))return'namesUpload';
   if(has(['محذوفات','المحذوفات','سله المحذوفات']))return'trash';
   if(has(['طباع']))return'print';
   if(has(['ايصالات','الايصالات','وصولات','سندات']))return'receipts';
@@ -1544,6 +1582,7 @@ $('voiceCmd').onclick=function(){
     else if(act==='update')forceUpdate($('dashUpdate'));
     else if(act==='print')printReport();
     else if(act==='logout')logout();
+    else if(act==='namesUpload')startUpload('names');
     else if(act==='trash'){renderList('trash');show('list')}
     else if(act==='home')show('home');
   },$('voiceCmd'));
@@ -1581,7 +1620,7 @@ function zipStore(files){
 function xesc(s){return esc(s)}
 function downloadExcel(){
   var rows=[['م','الاسم','المبلغ (ريال)','المصدر','بواسطة']];
-  S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount,p.source==='whatsapp'?'واتساب':'التطبيق',p.by||''])});
+  S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount,p.source==='whatsapp'?'واتساب':(p.source==='names'?'قائمة أسماء':'التطبيق'),p.by||''])});
   var t=totals();rows.push(['','الإجمالي',t.amount,'عدد المشاركين',t.count]);
   var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>'+
     rows.map(function(r,ri){return '<row r="'+(ri+1)+'">'+r.map(function(c,ci){
@@ -1645,7 +1684,7 @@ function downloadPdf(){pdfBlob(reportLines()).then(function(b){saveBlob(b,'كش�
 function printReport(){
   var t=totals();
   var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td></tr>'}).join('');
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':(p.source==='names'?'قائمة أسماء':'التطبيق'))+'</td></tr>'}).join('');
   var html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف الأسماء</title><style>'+
     '@page{size:A4;margin:14mm}body{font-family:serif;text-align:center;color:#3a0d18}'+
     'h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:0 0 10px}'+
@@ -1681,7 +1720,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v27';
+var APP_BUILD='v28';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

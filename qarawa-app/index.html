@@ -214,6 +214,27 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 .pvmembers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
 .pvmember{font-family:inherit;font-size:22px;font-weight:800;padding:14px 4px;border-radius:14px;border:3px solid #b8860b;background:#fff8e6;color:#5e1224;cursor:pointer;line-height:1.35}
 .pvmember.sel{background:#5e1224;color:#f5d98b;border-color:#5e1224;box-shadow:0 0 0 3px #d4af37 inset}
+html,body{overflow-x:hidden}
+#previewModal{padding:8px}
+#previewModal .sheet{padding:10px 12px;max-height:98vh;max-height:98dvh}
+#previewModal .sheet h2{font-size:25px;margin:0 0 2px;line-height:1.3}
+#previewModal #ocrNote{font-size:17px!important;line-height:1.4}
+#previewModal .sheet label{font-size:18px;margin-top:6px;line-height:1.4}
+#previewModal .sheet textarea,#previewModal .sheet input{font-size:20px;padding:7px 10px;margin-top:2px}
+#previewModal #pvAudit{font-size:18px!important;margin-top:6px!important;line-height:1.45!important}
+#previewModal #pvDoubt{font-size:18px!important;line-height:1.5!important;margin-top:6px!important;padding:7px!important}
+#previewModal #pvDoubtOkWrap{font-size:18px!important;line-height:1.5!important;margin-top:6px!important;padding:7px!important}
+#previewModal .pvmembers{gap:6px;margin-top:4px}
+#previewModal .pvmember{font-size:20px;padding:8px 2px;border-radius:12px;line-height:1.3;white-space:nowrap}
+#previewModal .primary{font-size:25px;padding:11px;margin-top:10px}
+#previewModal .secondary{font-size:20px;padding:8px;margin-top:7px}
+#previewModal .sheet{width:calc(100vw - 16px);max-width:560px}
+#previewModal .pvmembers{grid-template-columns:repeat(3,minmax(0,1fr))}
+#previewModal .pvmember{min-width:0;font-size:21px;overflow:hidden}
+#previewModal .sheet{min-width:0}
+#previewModal .row2>div{min-width:0}
+#previewModal .sheet textarea,#previewModal .sheet input{min-width:0}
+
 </style>
 </head>
 <body>
@@ -1026,7 +1047,7 @@ function prepareReceiptData(f){
 }
 function renderPvMembers(){
   $('pvMembers').innerHTML=MEMBERS.map(function(m){
-    return '<button type="button" class="pvmember'+(pvMember&&pvMember.id===m.id?' sel':'')+'" data-pv-member="'+m.id+'">'+esc(m.name)+'</button>';
+    var _p=m.name.split(' ');var _short=_p[0];return '<button type="button" class="pvmember'+(pvMember&&pvMember.id===m.id?' sel':'')+'" data-pv-member="'+m.id+'">'+esc(_short)+'</button>';
   }).join('');
   document.querySelectorAll('[data-pv-member]').forEach(function(b){b.onclick=function(){
     pvMember=MEMBERS.filter(function(m){return m.id===b.getAttribute('data-pv-member')})[0];
@@ -1041,7 +1062,7 @@ function openPreview(parsed,note){
   if(!parsed.count&&parsed.names.length)parsed.count=parsed.names.length;
   /* خانة المبلغ لا تظهر فارغة مع وجود أسماء/عدد: العدد × 800 */
   if(!parsed.amount&&parsed.count)parsed.amount=parsed.count*PER;
-  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),8);
+  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,3),6);
   $('pvCount').value=parsed.count||'';
   $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
@@ -1225,7 +1246,7 @@ function doConfirmChecked(){
   if(removedNames.length){
     var oldCount=a.count,oldAmount=a.amount;
     $('pvNames').value=cleanNames.map(function(n,i){return (i+1)+'- '+n}).join('\n');
-    $('pvNames').rows=Math.min(Math.max(cleanNames.length,4),8);
+    $('pvNames').rows=Math.min(Math.max(cleanNames.length,3),6);
     $('pvCount').value=cleanNames.length;
     if(oldAmount===oldCount*PER)$('pvAmount').value=cleanNames.length*PER;
     auditPreview();
@@ -2073,7 +2094,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v41';
+var APP_BUILD='v42';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

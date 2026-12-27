@@ -279,9 +279,9 @@ var MEMBERS=[{id:'turki',name:'تركي صالح الهولا',wa:'966509295566'
 var PER=800;
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'qarawa-app'};
 var LS='qarawaAppV1';
-var S={participants:[],receipts:[],pins:{},trash:[],deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
+var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],trashClearedAt:0,deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
-S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};
+S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
 var stack=['home'], stackPos=0;
 function $(id){return document.getElementById(id)}
@@ -316,30 +316,54 @@ function mergeState(remote){
   if(!remote)return;
   var dp=mergeTs(remote.deletedP,S.deletedP),rp=mergeTs(remote.restoredP,S.restoredP);
   var dr=mergeTs(remote.deletedR,S.deletedR),rr=mergeTs(remote.restoredR,S.restoredR);
+  var pinReset=mergeTs(remote.pinReset,S.pinReset),pinSetAt=mergeTs(remote.pinSetAt,S.pinSetAt);
+  var trashClearedAt=Math.max(remote.trashClearedAt||0,S.trashClearedAt||0);
   var pmap={},rmap={},tmap={};
-  (remote.participants||[]).concat(S.participants).forEach(function(p){if(p&&p.id&&!isGone(dp,rp,p.id))pmap[p.id]=p});
+  /* الأسماء والإيصالات موحّدة عند جميع الأعضاء: نجمع نسخة السحابة
+     ونسخة الجهاز، وعند اختلاف سجل واحد يبقى الأحدث تعديلاً،
+     فلا تطغى نسخة قديمة عند عضو على إضافة أو تغيير عند غيره. */
+  (remote.participants||[]).concat(S.participants).forEach(function(p){
+    if(!p||!p.id||isGone(dp,rp,p.id))return;
+    var prev=pmap[p.id];
+    if(!prev||(p.upd||p.ts||0)>=(prev.upd||prev.ts||0))pmap[p.id]=p;
+  });
   (remote.receipts||[]).concat(S.receipts).forEach(function(r){
     if(!r||!r.id||isGone(dr,rr,r.id))return;
     var prev=rmap[r.id];
+    if(prev&&(prev.upd||prev.ts||0)>(r.upd||r.ts||0)){
+      if(r.img&&!prev.img)prev=Object.assign({},prev,{img:r.img,mime:r.mime,imgUp:r.imgUp||prev.imgUp});
+      rmap[r.id]=prev;return;
+    }
     if(prev&&prev.img&&!r.img)r=Object.assign({},r,{img:prev.img,mime:prev.mime,imgUp:prev.imgUp||r.imgUp});
     rmap[r.id]=r;
   });
-  (remote.trash||[]).concat(S.trash||[]).forEach(function(t){if(t&&t.p&&t.p.id&&!pmap[t.p.id])tmap[t.p.id]=t});
-  var pins=remote.pins||{};
-  for(var k in S.pins){if(!pins[k])pins[k]=S.pins[k]}
+  (remote.trash||[]).concat(S.trash||[]).forEach(function(t){
+    if(t&&t.p&&t.p.id&&!pmap[t.p.id]&&(t.ts||0)>trashClearedAt)tmap[t.p.id]=t});
+  var pins={};
+  MEMBERS.forEach(function(m){
+    var rp2=(remote.pins||{})[m.id],lp=S.pins[m.id];
+    var pin=((remote.pinSetAt||{})[m.id]||0)>((S.pinSetAt||{})[m.id]||0)?(rp2||lp):(lp||rp2);
+    if(pin&&(pinSetAt[m.id]||0)>=(pinReset[m.id]||0))pins[m.id]=pin;
+    else if(pin&&!pinReset[m.id])pins[m.id]=pin;
+  });
   S={participants:Object.keys(pmap).map(function(k){return pmap[k]}),
      receipts:Object.keys(rmap).map(function(k){return rmap[k]}),pins:pins,
+     pinReset:pinReset,pinSetAt:pinSetAt,trashClearedAt:trashClearedAt,
      trash:Object.keys(tmap).map(function(k){return tmap[k]}),
      deletedP:dp,restoredP:rp,deletedR:dr,restoredR:rr};
   saveLocal();
 }
+var pullInFlight=null,pushInFlight=null,pushPending=false,pushQueued=false,lastPullAt=0;
 function cloudPull(){
-  return fetch(CLOUD.url+'/rest/v1/campaign_state?id=eq.'+CLOUD.row+'&select=data',{headers:cloudHeaders(),cache:'no-store'})
-  .then(function(r){return r.json()}).then(function(rows){
+  if(pullInFlight)return pullInFlight;
+  pullInFlight=fetch(CLOUD.url+'/rest/v1/campaign_state?id=eq.'+CLOUD.row+'&select=data',{headers:cloudHeaders(),cache:'no-store'})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
     if(rows&&rows[0]&&rows[0].data)mergeState(rows[0].data);
-    refresh();
+    lastPullAt=Date.now();refresh();
+    if(!pushPending)$('syncNote').textContent='محفوظ ومتزامن سحابياً ✓';
     return true;
-  }).catch(function(){return false});
+  }).catch(function(){return false}).then(function(ok){pullInFlight=null;return ok});
+  return pullInFlight;
 }
 /* جلب أحدث نسخة سحابية قبل تدقيق التكرار، حتى يشمل ما أضافه
    بقية أعضاء اللجنة (راضي وتركي وعياش) من أجهزتهم وحساباتهم. */
@@ -359,9 +383,9 @@ function cloudPushImages(){
 }
 var imgTried={};
 function cloudFetchImages(list){
-  var missing=(list||S.receipts).filter(function(r){return !r.img&&!imgTried[r.id]});
+  var missing=(list||S.receipts).filter(function(r){return !r.img&&Date.now()-(imgTried[r.id]||0)>30000});
   if(!missing.length)return Promise.resolve(false);
-  missing.forEach(function(r){imgTried[r.id]=1});
+  missing.forEach(function(r){imgTried[r.id]=Date.now()});
   var ids=missing.map(function(r){return '"'+imgRowId(r.id)+'"'}).join(',');
   return fetch(CLOUD.url+'/rest/v1/campaign_state?id=in.('+encodeURIComponent(ids)+')&select=id,data',{headers:cloudHeaders()})
   .then(function(r){return r.json()}).then(function(rows){
@@ -375,7 +399,7 @@ function cloudFetchImages(list){
     return got;
   }).catch(function(){return false});
 }
-function cloudPush(){
+function cloudPushNow(){
   saveLocal();
   /* البيانات الأساسية بلا صور؛ الصور في صفوفها المستقلة */
   var light=Object.assign({},S,{receipts:S.receipts.map(function(r){
@@ -386,9 +410,28 @@ function cloudPush(){
     body:JSON.stringify({id:CLOUD.row,data:light})})
   .then(function(r){return r.ok}).catch(function(){return false});
   return Promise.all([main,cloudPushImages()]).then(function(a){
-    $('syncNote').textContent=(a[0]&&a[1])?'محفوظ ومتزامن سحابياً ✓':'محفوظ في الجهاز، وسيتزامن عند عودة الاتصال';
-    return a[0]&&a[1];
+    var ok=a[0]&&a[1];
+    pushPending=!ok;
+    $('syncNote').textContent=ok?'محفوظ ومتزامن سحابياً ✓':'محفوظ في الجهاز، وسيتزامن عند عودة الاتصال';
+    return ok;
   });
+}
+/* أي إضافة أو تغيير عند أي عضو ينعكس عند الجميع: قبل الرفع نجلب
+   أحدث نسخة سحابية وندمجها مع تغيير هذا الجهاز، ثم نرفع الموحّد،
+   فلا يطغى رفع عضو على ما أضافه راضي أو تركي أو عياش قبله بلحظات. */
+function cloudPush(){
+  saveLocal();
+  if(pushInFlight){pushQueued=true;return pushInFlight}
+  pushInFlight=cloudPull().then(function(ok){
+    if(!ok){pushPending=true;$('syncNote').textContent='محفوظ في الجهاز، وسيتزامن عند عودة الاتصال';return false}
+    return cloudPushNow();
+  }).then(function(ok){
+    pushInFlight=null;
+    if(ok&&pushQueued){pushQueued=false;return cloudPush()}
+    pushQueued=false;
+    return ok;
+  });
+  return pushInFlight;
 }
 
 /* ---------- التنقل ---------- */
@@ -398,6 +441,7 @@ function show(v,push){
   if(push!==false){stack=stack.slice(0,stackPos+1);stack.push(v);stackPos=stack.length-1}
   document.querySelectorAll('[data-next]').forEach(function(b){if(!b.disabled||stackPos<stack.length-1)b.disabled=stackPos>=stack.length-1});
   window.scrollTo(0,0);refresh();
+  if(v!=='pin')cloudPull();
 }
 document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){if(stackPos>0){stackPos--;show(stack[stackPos],false)}else show('home',false)}});
 document.querySelectorAll('[data-next]').forEach(function(b){b.onclick=function(){if(stackPos<stack.length-1){stackPos++;show(stack[stackPos],false)}}});
@@ -836,9 +880,9 @@ function doConfirmChecked(){
   var perName=Math.round(a.amount/Math.max(a.names.length,1));
   a.names.forEach(function(name,idx){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
-    if(!exists)S.participants.push({id:uid(),name:name,amount:perName,receiptId:rid,source:uploadSource,by:by,ts:now+idx});
+    if(!exists)S.participants.push({id:uid(),name:name,amount:perName,receiptId:rid,source:uploadSource,by:by,ts:now+idx,upd:now});
   });
-  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',fp:receiptFingerprint(a.names,a.amount,pendingImg||'',a.opNo,a.count),opNo:a.opNo||'',ts:now};
+  lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,mime:pendingMime,img:pendingImg||'',fp:receiptFingerprint(a.names,a.amount,pendingImg||'',a.opNo,a.count),opNo:a.opNo||'',ts:now,upd:now};
   lastReceiptFile=pendingFile;
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
@@ -930,7 +974,7 @@ $('pinGo').onclick=function(){
     pinFirst=v;$('pinInput').value='';pinStage='set2';$('pinHint').textContent='أعد كتابة الرقم السري للتأكيد';renderPinSlots();setTimeout(function(){$('pinInput').focus()},50);
   }else{
     if(v!==pinFirst){$('pinMsg').innerHTML='<span class="bad">الرقمان غير متطابقين، ابدأ من جديد</span>';pinStage='set1';$('pinHint').textContent='عيّن رقمك السري (4 أرقام)';$('pinInput').value='';renderPinSlots();return}
-    S.pins[pinTarget.id]=hashPin(v);cloudPush();me=pinTarget;enterAs(pinTarget);toast('تم تعيين رقمك السري ✓');
+    S.pins[pinTarget.id]=hashPin(v);S.pinSetAt[pinTarget.id]=Date.now();cloudPush();me=pinTarget;enterAs(pinTarget);toast('تم تعيين رقمك السري ✓');
   }
 };
 function enterAs(member){
@@ -1053,7 +1097,7 @@ function deleteParticipant(p,permanent){
   if(r){
     var idx=r.names.indexOf(p.name);if(idx>-1)r.names.splice(idx,1);
     r.count=Math.max(0,(r.count||1)-1);
-    r.amount=Math.max(0,(r.amount||0)-(p.amount||0));
+    r.amount=Math.max(0,(r.amount||0)-(p.amount||0));r.upd=now;
     if(!r.names.length&&!r.count){
       S.receipts=S.receipts.filter(function(x){return x.id!==r.id});
       S.deletedR[r.id]=now;
@@ -1084,11 +1128,11 @@ function restoreParticipant(t){
   var r=S.receipts.filter(function(x){return x.id===p.receiptId})[0];
   if(r){
     if(r.names.indexOf(p.name)<0)r.names.push(p.name);
-    r.count=(r.count||0)+1;r.amount=(r.amount||0)+(p.amount||0);
+    r.count=(r.count||0)+1;r.amount=(r.amount||0)+(p.amount||0);r.upd=now;
   }else{
     var rid=p.receiptId||uid();
     S.restoredR[rid]=now;
-    S.receipts.push({id:rid,names:[p.name],count:1,amount:p.amount,source:p.source,by:p.by,file:'',ts:p.ts});
+    S.receipts.push({id:rid,names:[p.name],count:1,amount:p.amount,source:p.source,by:p.by,file:'',ts:p.ts,upd:now});
   }
 }
 function restoreName(id){
@@ -1201,7 +1245,7 @@ function askResetAll(){
   var now=Date.now();
   S.participants.forEach(function(p){S.deletedP[p.id]=now});
   S.receipts.forEach(function(r){S.deletedR[r.id]=now});
-  S.participants=[];S.receipts=[];S.trash=[];
+  S.participants=[];S.receipts=[];S.trash=[];S.trashClearedAt=now;
   cloudPush();refresh();renderAdmin();
   toast('تم تصفير الأسماء والإيصالات، والنسخة الاحتياطية نُزّلت ✓');
 }
@@ -1220,7 +1264,7 @@ function renderAdmin(){
   $('dupBtn').onclick=askDeleteDuplicates;
   $('resetAllBtn').onclick=askResetAll;
   document.querySelectorAll('[data-enter]').forEach(function(b){b.onclick=function(){enterAs(MEMBERS.filter(function(m){return m.id===b.getAttribute('data-enter')})[0])}});
-  document.querySelectorAll('[data-reset]').forEach(function(b){b.onclick=function(){delete S.pins[b.getAttribute('data-reset')];cloudPush();toast('تم تصفير الرقم، سيعيّنه عند دخوله')}});
+  document.querySelectorAll('[data-reset]').forEach(function(b){b.onclick=function(){var rid2=b.getAttribute('data-reset');delete S.pins[rid2];S.pinReset[rid2]=Date.now();cloudPush();toast('تم تصفير الرقم، سيعيّنه عند دخوله')}});
 }
 $('adminBtn').onclick=function(){renderAdmin();show('admin')};
 
@@ -1375,7 +1419,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v21';
+var APP_BUILD='v22';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -1427,8 +1471,18 @@ if('serviceWorker' in navigator){
 }
 setTimeout(checkForUpdate,1500);
 refresh();cloudPull();
-setInterval(cloudPull,60000);
-window.addEventListener('online',function(){cloudPush();cloudPull()});
+/* مزامنة فورية تقريباً: فحص كل ٨ ثوانٍ أثناء الظهور، وعند العودة
+   للتطبيق أو التركيز عليه، فينعكس أي تغيير عند جميع الأعضاء. */
+setInterval(function(){
+  if(document.hidden)return;
+  if(pushPending)cloudPush();else cloudPull();
+},8000);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden){if(pushPending)cloudPush();else cloudPull()}
+});
+window.addEventListener('focus',function(){if(pushPending)cloudPush();else cloudPull()});
+window.addEventListener('pageshow',function(){if(pushPending)cloudPush();else cloudPull()});
+window.addEventListener('online',function(){cloudPush()});
 </script>
 </body>
 </html>

@@ -1264,7 +1264,7 @@ function auditPreview(){
     msgs.push('<span class="bad">⚠️ أسماء مكررة في المعاينة ستُحذف قبل التسجيل: '+dupInList.map(esc).join('، ')+'</span>');
   if(alreadyReg.length&&!dupReceipt)
     msgs.push('<span class="bad">⚠️ أسماء مسجلة سابقاً ستُحذف قبل التسجيل: '+alreadyReg.map(function(x){return esc(x.name)+(x.by?' (رفعه '+esc(x.by)+')':'')}).join('، ')+'</span>');
-  if(!namesOnlyMode&&!pvMember)msgs.push('<span class="bad">⚠️ اختر العضو الرافع (تركي أو راضي أو عياش) قبل التأكيد</span>');
+  if(!pvMember)msgs.push('<span class="bad">⚠️ اختر العضو الرافع (تركي أو راضي أو عياش) قبل التأكيد</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
   var doubtful=[];
@@ -1389,7 +1389,7 @@ function doConfirmChecked(){
   if(!a.count)a.count=a.names.length;
   if(!a.amount)a.amount=a.count*PER;
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
-  if(!namesOnlyMode&&!pvMember){
+  if(!pvMember){
     toast('اختر العضو الرافع قبل التأكيد');
     $('pvMembers').scrollIntoView({behavior:'smooth',block:'center'});
     return;
@@ -1431,7 +1431,7 @@ function doConfirmChecked(){
   }
   if(!a.amount)a.amount=(a.count||a.names.length)*PER;
   if(!a.count)a.count=a.names.length;
-  var rid=uid(),now=Date.now(),by=(pvMember||actingAs||uploadMember)?(pvMember||actingAs||uploadMember).name:'مشارك';
+  var rid=uid(),now=Date.now(),by=pvMember.name; /* لا تسجيل بلا عضو رافع مختار، ولا وصف مشارك أبداً */
   var perName=Math.round(a.amount/Math.max(a.names.length,1));
   a.names.forEach(function(name,idx){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
@@ -2523,7 +2523,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v54';
+var APP_BUILD='v55';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

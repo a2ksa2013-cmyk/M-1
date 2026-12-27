@@ -221,6 +221,8 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 #printArea .ffoot b{color:#5e1224}
 #printArea .fimg{display:block;margin:10px auto;max-width:100%;max-height:210mm;object-fit:contain;border:1px solid #cbb27a}
 #printArea .fmeta{font-size:18px;font-weight:bold;margin:8px 0}
+#printArea .fpageimg{display:block;width:100%;height:auto;max-height:268mm;object-fit:contain;margin:0 auto;page-break-after:always;page-break-inside:avoid}
+#printArea .fpageimg:last-child{page-break-after:auto}
 @page{size:A4;margin:14mm}}
 .pvmembers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
 .pvmember{font-family:inherit;font-size:22px;font-weight:800;padding:14px 4px;border-radius:14px;border:3px solid #b8860b;background:#fff8e6;color:#5e1224;cursor:pointer;line-height:1.35}
@@ -2240,39 +2242,19 @@ function downloadFullPdf(){
 }
 function printFullReport(){
   toast('جارٍ تجهيز التقرير المدعم للطباعة…');
-  var rows=reportRows(),perPage=20;
-  var receipts=S.receipts.slice().sort(function(a,b){return a.ts-b.ts});
-  var namePages=Math.max(1,Math.ceil(rows.length/perPage));
-  var totalPages=namePages+receipts.length;
-  var t={count:rows.length,amount:rows.reduce(function(a,p){return a+(p.amount||0)},0)};
-  function foot(n){return '<div class="ffoot">لجنة عشيرة القراوعة<br><b>تركي الهولا &nbsp;•&nbsp; راضي العودة &nbsp;•&nbsp; عياش الأسمر</b><br>صفحة '+fmt(n)+' من '+fmt(totalPages)+'</div>'}
-  cloudFetchImages(receipts).catch(function(){return false}).then(function(){
-    var html='';
-    for(var pg=0;pg<namePages;pg++){
-      var slice=rows.slice(pg*perPage,(pg+1)*perPage);
-      var trs=slice.map(function(p,i){
-        return '<tr><td>'+fmt(pg*perPage+i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.by||'—')+'</td><td>'+fmt(p.amount)+'</td></tr>'}).join('');
-      if(pg===namePages-1)trs+='<tr><td colspan="3"><b>الإجمالي — عدد المشاركين: '+fmt(t.count)+'</b></td><td><b>'+fmt(t.amount)+'</b></td></tr>';
-      html+='<div class="fpage"><div class="fdate">'+esc(fullDate())+'</div>'+
-        '<h1>لجنة عشيرة القراوعة</h1><h2>تقرير المشاركة بحملة دية حامد مفلح العواجي</h2>'+
-        '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
-        '<table><tr><th>م</th><th>الاسم</th><th>رفعه</th><th>المبلغ (ريال)</th></tr>'+
-        (trs||'<tr><td colspan="4">لا أسماء بعد</td></tr>')+'</table>'+foot(pg+1)+'</div>';
-    }
-    receipts.forEach(function(r,i){
-      var isPdf=r.mime==='application/pdf'||/\.pdf$/i.test(r.file||'');
-      var media=(r.img&&!isPdf)?'<img class="fimg" src="'+esc(r.img)+'" alt="صورة الإيصال">'
-        :'<div class="fmeta">'+(isPdf?'إيصال PDF محفوظ في التطبيق':'صورة هذا الإيصال غير محفوظة')+'</div>';
-      html+='<div class="fpage"><div class="fdate">'+esc(fullDate())+'</div>'+
-        '<h1>الإيصال '+ordinalAr(i+1)+'</h1>'+
-        '<div class="fmeta">المبلغ: '+fmt(r.amount)+' ريال &nbsp;|&nbsp; العدد: '+fmt(r.count)+' &nbsp;|&nbsp; رفعه: '+esc(r.by||'—')+'</div>'+
-        media+foot(namePages+i+1)+'</div>';
-    });
-    $('printArea').innerHTML=html;
+  fontsReady().then(fullReportCanvases).then(function(pages){
+    /* كل صفحة صورة كاملة واحدة: العنوان والصورة والتذييل معاً، فلا انقسام ولا صفحات فارغة */
+    $('printArea').innerHTML=pages.map(function(cv){
+      return '<img class="fpageimg" src="'+cv.toDataURL('image/jpeg',0.92)+'" alt="">';
+    }).join('');
+    var imgs=$('printArea').querySelectorAll('img'),pending=imgs.length;
     var go=function(){window.print();toast('أُرسل التقرير المدعم إلى الطباعة 🖨️')};
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,150)});
-    else setTimeout(go,150);
-  });
+    if(!pending){go();return}
+    imgs.forEach(function(im){
+      var done=function(){if(--pending===0)setTimeout(go,80)};
+      if(im.complete)done();else{im.onload=done;im.onerror=done}
+    });
+  }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
 function downloadImage(){fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveBlob(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
 function downloadPdf(){fontsReady().then(function(){return pdfBlob()}).then(function(b){saveBlob(new Blob([b],{type:'application/pdf'}),'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
@@ -2306,7 +2288,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v44';
+var APP_BUILD='v45';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

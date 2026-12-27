@@ -65,8 +65,12 @@ header .per{font-size:22px;line-height:1.3}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .grid button{font-family:inherit;font-size:24px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #5e1224;border-radius:18px;padding:18px 6px;cursor:pointer;line-height:1.4}
 .grid button .ic{font-size:34px;display:block}
-body.radi .grid button{font-size:30px;padding:26px 6px}
-body.radi .grid button .ic{font-size:46px}
+body.radi .grid button{font-size:32px;padding:22px 6px;border-width:4px;border-radius:22px}
+body.radi .grid button .ic{font-size:48px}
+body.radi .radi-hide{display:none}
+#waLinkBtn{display:none;background:#e9f9ef;border-color:#128c4a;color:#0b5c30}
+body.radi #waLinkBtn{display:block}
+body.radi .r1{order:1}body.radi .r2{order:2}body.radi .r3{order:3}body.radi .r4{order:4}body.radi .r5{order:5;grid-column:1/-1}
 body.radi .stat .n{font-size:36px}
 .waicon{position:relative}
 .waicon .badge{position:absolute;top:6px;left:10px;background:#1faa55;color:#fff;border-radius:999px;font-size:17px;padding:1px 10px}
@@ -173,16 +177,17 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   </div>
   <div class="lastadd" id="lastAdd">آخر اسم أُضيف: —</div>
   <div class="grid" id="dashGrid">
-    <button data-go="names"><span class="ic">📋</span>الأسماء</button>
-    <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
-    <button id="dashUpload"><span class="ic">👆🧾</span>رفع الإيصال</button>
-    <button data-go="wa" class="waicon"><span class="badge" id="waBadge">0</span><span class="ic">💬</span>إيصالات واتساب</button>
-    <button id="dlExcel"><span class="ic">📊</span>تنزيل Excel</button>
-    <button id="dlPdf"><span class="ic">📕</span>تنزيل PDF</button>
-    <button id="dlImage"><span class="ic">🖼️</span>تنزيل صورة</button>
-    <button id="voiceCmd"><span class="ic">🎤</span>أمر صوتي</button>
-    <button id="printBtn"><span class="ic">🖨️</span>طباعة الكشف</button>
-    <button id="dashUpdate"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button data-go="names" class="r1"><span class="ic">📋</span>الأسماء</button>
+    <button data-go="receipts" class="r3"><span class="ic">🧾</span>الإيصالات</button>
+    <button id="dashUpload" class="r2"><span class="ic">👆🧾</span>رفع الإيصال</button>
+    <button data-go="wa" class="waicon radi-hide"><span class="badge" id="waBadge">0</span><span class="ic">💬</span>إيصالات واتساب</button>
+    <button id="dlExcel" class="radi-hide"><span class="ic">📊</span>تنزيل Excel</button>
+    <button id="dlPdf" class="radi-hide"><span class="ic">📕</span>تنزيل PDF</button>
+    <button id="dlImage" class="radi-hide"><span class="ic">🖼️</span>تنزيل صورة</button>
+    <button id="voiceCmd" class="r4"><span class="ic">🎤</span>أمر صوتي</button>
+    <button id="printBtn" class="radi-hide"><span class="ic">🖨️</span>طباعة الكشف</button>
+    <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
   </div>
   <div class="credit" id="syncNote"></div>
@@ -222,6 +227,20 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     </label>
     <button class="primary" id="pvConfirm">تأكيد وتسجيل</button>
     <button class="secondary" id="pvCancel">إلغاء</button>
+  </div>
+</div>
+
+<!-- ربط واتساب (راضي) -->
+<div class="modal hidden" id="waLinkModal">
+  <div class="sheet">
+    <h2>💬 ربط واتساب</h2>
+    <p style="font-size:24px;line-height:1.8;text-align:center">من واتساب إلى التطبيق مباشرة:<br>
+    <b>أندرويد:</b> في واتساب اضغط مشاركة الصورة واختر «لجنة القراوعة» فيصل الإيصال هنا مباشرة.<br>
+    <b>آيفون:</b> احفظ الصورة من واتساب ثم اخترها بالزر الكبير تحت، أو انسخها والصقها.</p>
+    <button class="primary" id="waPickBtn" style="font-size:30px;padding:20px">⬇️ اختيار إيصال من واتساب</button>
+    <button class="secondary" id="waPasteBtn" style="font-size:26px;padding:16px">📋 لصق صورة منسوخة</button>
+    <button class="secondary" id="waOpenBtn" style="font-size:26px;padding:16px">💬 فتح واتساب</button>
+    <button class="secondary" id="waLinkClose">إغلاق</button>
   </div>
 </div>
 
@@ -670,6 +689,9 @@ function startUpload(source){
 $('uploadBtn').onclick=function(){startUpload('app')};
 $('fileInput').addEventListener('change',function(){
   var f=this.files&&this.files[0];if(!f)return;
+  handleReceiptFile(f);
+});
+function handleReceiptFile(f){
   pendingFileName=f.name||'إيصال';pendingFile=f;
   pendingReady=prepareReceiptData(f);
   toast('جارٍ قراءة الإيصال…');
@@ -681,7 +703,7 @@ $('fileInput').addEventListener('change',function(){
   }).catch(function(){
     openPreview({names:[],count:0,amount:0},'تعذّرت القراءة التلقائية، اكتب الأسماء والعدد والمبلغ ثم أكّد');
   });
-});
+}
 $('pvCancel').onclick=function(){$('previewModal').classList.add('hidden')};
 $('pvConfirm').onclick=function(){
   /* ننتظر تجهيز صورة الإيصال المحفوظة قبل التسجيل */
@@ -998,6 +1020,34 @@ function restoreAllNames(){
 document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
 $('dashUpload').onclick=function(){startUpload('app')};
 $('waUploadBtn').onclick=function(){startUpload('whatsapp')};
+$('waLinkBtn').onclick=function(){$('waLinkModal').classList.remove('hidden')};
+$('waLinkClose').onclick=function(){$('waLinkModal').classList.add('hidden')};
+$('waPickBtn').onclick=function(){$('waLinkModal').classList.add('hidden');startUpload('whatsapp')};
+$('waOpenBtn').onclick=function(){location.href='whatsapp://'};
+$('waPasteBtn').onclick=function(){
+  if(!navigator.clipboard||!navigator.clipboard.read){toast('اللصق غير مدعوم هنا، اختر الصورة بالزر الكبير');return}
+  navigator.clipboard.read().then(function(items){
+    for(var i=0;i<items.length;i++){
+      var t=items[i].types.filter(function(x){return x.indexOf('image/')===0})[0];
+      if(t)return items[i].getType(t).then(function(b){
+        $('waLinkModal').classList.add('hidden');uploadSource='whatsapp';
+        handleReceiptFile(new File([b],'إيصال-واتساب.png',{type:b.type}));
+      });
+    }
+    toast('لا صورة منسوخة، انسخ صورة الإيصال من واتساب أولاً');
+  }).catch(function(){toast('تعذّر اللصق، اختر الصورة بالزر الكبير')});
+};
+/* إيصال شاركه راضي من واتساب إلى التطبيق (أندرويد) */
+if(/[?&]shared=whatsapp/.test(location.search)&&window.caches){
+  caches.open('qarawa-shared').then(function(c){return c.match('shared-receipt')}).then(function(r){
+    if(!r)return null;
+    return r.blob().then(function(b){
+      caches.open('qarawa-shared').then(function(c){c.delete('shared-receipt')});
+      uploadSource='whatsapp';
+      handleReceiptFile(new File([b],'إيصال-واتساب'+(b.type==='application/pdf'?'.pdf':'.jpg'),{type:b.type||'image/jpeg'}));
+    });
+  }).catch(function(){});
+}
 /* ---------- إدارة عياش فقط: المكرر والتصفير ---------- */
 function isAyashAdmin(){return !!(me&&me.id==='ayash')}
 function duplicateExtras(){
@@ -1233,7 +1283,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v18';
+var APP_BUILD='v19';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

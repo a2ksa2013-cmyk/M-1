@@ -94,6 +94,15 @@ body.radi #view-dash .maincards button .ic{font-size:44px}
 #view-dash .reportcard .ic{display:inline;font-size:34px}
 body.radi #view-dash .reportcard{padding:16px 6px;font-size:34px}
 body.radi #view-dash .reportcard .ic{font-size:42px}
+#view-dash .dashactions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+#view-dash .dashactions .reportcard{margin-top:0}
+#dashErrors{font-family:inherit;font-size:29px;font-weight:700;color:#a11;background:#fff;border:4px solid #a11;border-radius:22px;padding:13px 6px;cursor:pointer;line-height:1.4;box-shadow:0 4px 12px rgba(170,17,17,.18)}
+#dashErrors .ic{display:inline;font-size:34px}
+body.radi #dashErrors{font-size:34px;padding:16px 6px;border-width:5px}
+body.radi #dashErrors .ic{font-size:42px}
+.errlist{font-size:22px;line-height:1.8;text-align:right}
+.errlist .eh{font-weight:700;color:#a11;margin-top:12px}
+.errlist .okh{font-weight:700;color:#14632e;margin-top:12px}
 #view-dash .dashrow{margin-top:10px}
 #view-dash .dashrow button{padding:13px 6px;font-size:26px}
 body.radi #view-dash .dashrow button{padding:17px 6px;font-size:31px}
@@ -248,7 +257,10 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button data-go="names"><span class="ic">📋</span>الأسماء</button>
     <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
   </div>
-  <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
+  <div class="dashactions">
+    <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
+    <button id="dashErrors"><span class="ic">🔎</span>كشف الأخطاء والمكرر</button>
+  </div>
   <div class="dashrow">
     <button id="settingsBtn">⚙️ الإعدادات</button>
     <button id="logoutBtn">🚪 خروج</button>
@@ -356,6 +368,16 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <div class="rmeta" id="receiptMeta"></div>
     <button class="secondary" id="receiptDownload">⤓ تنزيل الإيصال</button>
     <button class="secondary" id="receiptClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- كشف الأخطاء والمكرر: معاينة أولاً، والإصلاح بعد تأكيد نعم/لا -->
+<div class="modal hidden" id="errorsModal">
+  <div class="sheet">
+    <h2>🔎 كشف الأخطاء والمكرر</h2>
+    <div class="errlist" id="errorsBody"></div>
+    <button class="primary hidden" id="errorsFix">🛠️ إصلاح</button>
+    <button class="secondary" id="errorsClose">إغلاق</button>
   </div>
 </div>
 
@@ -1588,6 +1610,109 @@ if(/[?&]shared=/.test(location.search)&&window.caches){
   }).catch(function(){});
   try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
+/* ---------- كشف الأخطاء والمكرر: معاينة قبل أي إصلاح ---------- */
+var lastErrorPlan=null;
+function scanErrors(){
+  var d=duplicateExtras();
+  var dupPIds={},dupRIds={};
+  d.participants.forEach(function(p){dupPIds[p.id]=1});
+  d.receipts.forEach(function(r){dupRIds[r.id]=1});
+  var fixable=[],manual=[];
+  d.participants.forEach(function(p){
+    fixable.push({kind:'dupP',id:p.id,text:'اسم مكرر: '+p.name+' — يُحذف المكرر ويبقى الأقدم'});
+  });
+  d.receipts.forEach(function(r){
+    fixable.push({kind:'dupR',id:r.id,text:'إيصال مكرر: '+(r.names||[]).join('، ')+' ('+fmt(r.amount)+' ريال) — يُحذف المكرر ويبقى الأقدم'});
+  });
+  S.receipts.forEach(function(r){
+    if(dupRIds[r.id])return;
+    var n=(r.names||[]).length;
+    if(r.count!==n)fixable.push({kind:'receiptCount',id:r.id,text:'عدد إيصال «'+(r.names||[]).join('، ')+'» مسجل '+fmt(r.count)+' وأسماؤه '+fmt(n)+' — يُصحَّح العدد إلى '+fmt(n)+' والمبلغ إلى '+fmt(n*PER)+' ريال'});
+    else if(r.amount!==r.count*PER)fixable.push({kind:'receiptAmount',id:r.id,text:'مبلغ إيصال «'+(r.names||[]).join('، ')+'» '+fmt(r.amount)+' ريال والعدد '+fmt(r.count)+' × 800 = '+fmt(r.count*PER)+' — يُصحَّح المبلغ'});
+  });
+  var receiptIds={};S.receipts.forEach(function(r){receiptIds[r.id]=1});
+  var allNames=S.participants.map(function(p){return p.name});
+  S.participants.forEach(function(p){
+    if(dupPIds[p.id])return;
+    if(p.amount!==PER)fixable.push({kind:'pAmount',id:p.id,text:'مبلغ «'+p.name+'» '+fmt(p.amount)+' ريال — يُصحَّح إلى 800 ريال'});
+    if(!p.by||p.by==='مشارك')manual.push('«'+p.name+'» لا يُعرف العضو الذي رفعه — يحتاج مراجعة اللجنة');
+    if(p.receiptId&&!receiptIds[p.receiptId])manual.push('«'+p.name+'» بلا إيصال مرتبط — يحتاج مراجعة اللجنة');
+    if(isDoubtfulName(p.name,allNames))manual.push('اسم مشكوك في كتابته: «'+p.name+'» — راجعه وصحّحه يدوياً');
+  });
+  S.receipts.forEach(function(r){
+    (r.names||[]).forEach(function(n){
+      if(!S.participants.some(function(p){return norm(p.name)===norm(n)}))
+        manual.push('اسم في إيصال غير موجود في الأسماء: «'+n+'» — يحتاج مراجعة اللجنة');
+    });
+  });
+  return{fixable:fixable,manual:manual,dup:d};
+}
+function renderErrors(){
+  var plan=scanErrors();lastErrorPlan=plan;
+  var html='';
+  if(!plan.fixable.length&&!plan.manual.length){
+    html='<div class="okh">✓ لا أخطاء ولا مكرر، البيانات سليمة</div>';
+  }else{
+    if(plan.fixable.length){
+      html+='<div class="eh">⚠️ أخطاء ومكرر قابل للإصلاح ('+fmt(plan.fixable.length)+'):</div>'+
+        plan.fixable.map(function(x,i){return fmt(i+1)+'- '+esc(x.text)}).join('<br>');
+    }
+    if(plan.manual.length){
+      html+='<div class="eh">⚠️ يحتاج مراجعة يدوية ('+fmt(plan.manual.length)+'):</div>'+
+        plan.manual.map(function(x,i){return fmt(i+1)+'- '+esc(x)}).join('<br>');
+    }
+    if(plan.fixable.length&&!isAyashAdmin())
+      html+='<div class="eh">الإصلاح بيد عياش فقط، وهذه معاينة فقط.</div>';
+  }
+  $('errorsBody').innerHTML=html;
+  $('errorsFix').classList.toggle('hidden',!plan.fixable.length);
+  $('errorsModal').classList.remove('hidden');
+}
+function applyErrorFixes(plan){
+  var now=Date.now(),removedP=0,removedR=0,fixed=0;
+  /* الإيصالات المكررة أولاً ثم الأسماء المكررة، كما في حذف المكرر */
+  plan.fixable.filter(function(x){return x.kind==='dupR'}).forEach(function(x){
+    S.participants.filter(function(p){return p.receiptId===x.id}).slice()
+      .forEach(function(p){deleteParticipant(p,true);removedP++});
+    if(S.receipts.some(function(r){return r.id===x.id})){
+      S.receipts=S.receipts.filter(function(r){return r.id!==x.id});
+      S.deletedR[x.id]=now;removedR++;
+    }
+  });
+  plan.fixable.filter(function(x){return x.kind==='dupP'}).forEach(function(x){
+    var p=S.participants.filter(function(y){return y.id===x.id})[0];
+    if(p){deleteParticipant(p,true);removedP++}
+  });
+  plan.fixable.forEach(function(x){
+    if(x.kind==='receiptCount'||x.kind==='receiptAmount'){
+      var r=S.receipts.filter(function(y){return y.id===x.id})[0];
+      if(r){r.count=(r.names||[]).length;r.amount=r.count*PER;r.upd=now;fixed++}
+    }else if(x.kind==='pAmount'){
+      var p=S.participants.filter(function(y){return y.id===x.id})[0];
+      if(p){p.amount=PER;p.upd=now;fixed++}
+    }
+  });
+  cloudPush();refresh();
+  toast('تم الإصلاح: حُذف '+fmt(removedP)+' اسماً مكرراً و'+fmt(removedR)+' إيصالاً مكرراً، وصُحّح '+fmt(fixed)+' مبلغاً/عدداً ✓');
+  renderErrors();
+}
+$('dashErrors').onclick=function(){
+  toast('جارٍ كشف الأخطاء والمكرر…');
+  cloudPullFresh().then(function(){renderErrors()});
+};
+$('errorsClose').onclick=function(){$('errorsModal').classList.add('hidden')};
+$('errorsFix').onclick=function(){
+  if(!lastErrorPlan||!lastErrorPlan.fixable.length)return;
+  if(!isAyashAdmin()){toast('الإصلاح بيد عياش فقط، وهذه معاينة فقط');return}
+  var plan=lastErrorPlan;
+  askYesNo('إصلاح الأخطاء والمكرر؟',
+    'عاينت '+fmt(plan.fixable.length)+' خطأً ومكرراً في القائمة.\nسيُحذف المكرر ويبقى الأقدم، وتُصحَّح المبالغ والأعداد كما في المعاينة.\nهل تؤكد الإصلاح؟',
+    function(yes){
+      if(!yes){toast('لم يُصلَح شيء');return}
+      applyErrorFixes(plan);
+    });
+};
+
 /* ---------- إدارة عياش فقط: المكرر والتصفير ---------- */
 function isAyashAdmin(){return !!(me&&me.id==='ayash')}
 function duplicateExtras(){
@@ -1920,7 +2045,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v36';
+var APP_BUILD='v37';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

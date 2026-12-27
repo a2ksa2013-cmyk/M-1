@@ -1,4 +1,4 @@
-var CACHE='qarawa-app-v7';
+var CACHE='qarawa-app-v8';
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -17,7 +17,7 @@ self.addEventListener('fetch',function(e){
   var url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return;
   if(url.pathname.slice(-5)==='sw.js')return;
-  e.respondWith(fetch(e.request).then(function(r){
+  e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(r){
     if(r&&r.ok&&r.type==='basic'){
       var copy=r.clone();
       caches.open(CACHE).then(function(c){c.put(e.request,copy)}).catch(function(){});

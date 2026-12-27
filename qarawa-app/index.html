@@ -670,15 +670,35 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-if('serviceWorker' in navigator){
-  /* لا إعادة تحميل عند تغيّر المتحكم: على iOS standalone تسبب حلقة انهيار
-     «حدثت مشكلة بشكل متكرر». الشبكة أولاً في service worker تجلب أحدث
-     نسخة عند كل فتح، فيصل التحديث للمثبتات تلقائياً دون إعادة تحميل. */
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-    setInterval(function(){reg.update()},3600000);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update()});
+var APP_BUILD='v8';
+/* فحص نسخة أحدث عند الفتح والعودة: GitHub يرسل Cache-Control max-age=600
+   والمثبت على iOS يُستأنف من الذاكرة دون إعادة فتح، فلا يصل التحديث.
+   إن وُجدت نسخة أحدث نعيد التحميل مرة واحدة فقط لكل نسخة (حارس
+   sessionStorage) فلا تتكرر إعادة التحميل ولا تحدث حلقة الانهيار. */
+var lastBuildCheck=0;
+function checkForUpdate(){
+  var now=Date.now();
+  if(now-lastBuildCheck<30000)return;
+  lastBuildCheck=now;
+  fetch('index.html?buildcheck='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/APP_BUILD='(v\d+)'/);
+    if(m&&m[1]!==APP_BUILD){
+      try{
+        if(sessionStorage.getItem('qarawa-reloaded-for')===m[1])return;
+        sessionStorage.setItem('qarawa-reloaded-for',m[1]);
+      }catch(e){}
+      location.reload();
+    }
   }).catch(function(){});
 }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update()},3600000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update();checkForUpdate()}});
+  }).catch(function(){});
+}
+setTimeout(checkForUpdate,1500);
 refresh();cloudPull();
 setInterval(cloudPull,60000);
 window.addEventListener('online',function(){cloudPush();cloudPull()});

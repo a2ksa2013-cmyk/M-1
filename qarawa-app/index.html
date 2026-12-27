@@ -193,6 +193,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button id="voiceCmd" class="r4"><span class="ic">🎤</span>أمر صوتي</button>
     <button id="printBtn" class="radi-hide"><span class="ic">🖨️</span>طباعة الكشف</button>
     <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
+    <button data-go="trash" class="waicon radi-hide"><span class="badge" id="trashBadge">0</span><span class="ic">🗑️</span>المحذوفات</button>
     <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
     <button id="logoutBtn" class="r6"><span class="ic">🚪</span>خروج</button>
@@ -1214,6 +1215,7 @@ function refresh(){
   $('stTotal').textContent=fmt(t.amount);
   $('lastAdd').textContent='آخر اسم أُضيف: '+(t.last?t.last.name:'—');
   $('waBadge').textContent=fmt(t.wa);
+  if($('trashBadge'))$('trashBadge').textContent=fmt(S.trash.length);
   if(!$('view-list').classList.contains('hidden')&&currentList)renderList(currentList);
 }
 var currentList=null;
@@ -1224,22 +1226,23 @@ function renderList(kind){
     $('listTitle').textContent='الأسماء';
     var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
       return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':'التطبيق')+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
-    var trashHtml='';
-    if(S.trash.length){
-      var trows=S.trash.slice().sort(function(a,b){return b.ts-a.ts}).map(function(t){
-        return '<tr><td>'+esc(t.p.name)+'</td><td>'+fmt(t.p.amount)+'</td><td><button class="resbtn" data-restore="'+t.p.id+'">↩️ استعادة</button></td></tr>'}).join('');
-      trashHtml='<div class="trashhead">المحذوفات — قابلة للاستعادة</div>'+
-        '<table><tr><th>الاسم</th><th>المبلغ</th><th>استعادة</th></tr>'+trows+'</table>'+
-        '<button class="secondary" id="restoreAll">↩️ استعادة كل المحذوفات</button>';
-    }
     $('listBody').innerHTML=
       '<div class="listactions"><button id="listPrint">🖨️ طباعة الأسماء</button>'+
       (S.participants.length?'<button id="listDeleteAll">🗑️ حذف القائمة كلها</button>':'')+'</div>'+
-      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>المصدر</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>'+trashHtml;
+      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>المصدر</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>';
     $('listPrint').onclick=printReport;
     document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){askDeleteName(b.getAttribute('data-del'))}});
-    document.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){restoreName(b.getAttribute('data-restore'))}});
     if($('listDeleteAll'))$('listDeleteAll').onclick=askDeleteAllNames;
+  }else if(kind==='trash'){
+    /* المحذوفات مخفية عن قائمة الأسماء، تظهر بأيقونتها الخاصة فقط */
+    $('listTitle').textContent='المحذوفات';
+    var trows=S.trash.slice().sort(function(a,b){return b.ts-a.ts}).map(function(t,i){
+      return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(t.p.name)+'</td><td>'+fmt(t.p.amount)+'</td><td><button class="resbtn" data-restore="'+t.p.id+'">↩️ استعادة</button></td></tr>'}).join('');
+    $('listBody').innerHTML=
+      '<div class="trashhead">المحذوفات — قابلة للاستعادة</div>'+
+      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>استعادة</th></tr>'+(trows||'<tr><td colspan="4">لا محذوفات</td></tr>')+'</table>'+
+      (S.trash.length?'<button class="secondary" id="restoreAll">↩️ استعادة كل المحذوفات</button>':'');
+    document.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){restoreName(b.getAttribute('data-restore'))}});
     if($('restoreAll'))$('restoreAll').onclick=restoreAllNames;
   }else{
     var list=S.receipts.filter(function(r){return kind!=='wa'||r.source==='whatsapp'}).slice().sort(function(a,b){return b.ts-a.ts});
@@ -1515,6 +1518,7 @@ function voiceAction(texts){
     return has(['واتساب','واتس اب','الواتس'])?'uploadWa':'upload';
   }
   if(has(['واتساب','واتس اب','الواتس']))return'wa';
+  if(has(['محذوفات','المحذوفات','سله المحذوفات']))return'trash';
   if(has(['طباع']))return'print';
   if(has(['ايصالات','الايصالات','وصولات','سندات']))return'receipts';
   if(has(['اسماء','الاسامي','اسامي','قائمه الاسماء','الكشف']))return'names';
@@ -1540,6 +1544,7 @@ $('voiceCmd').onclick=function(){
     else if(act==='update')forceUpdate($('dashUpdate'));
     else if(act==='print')printReport();
     else if(act==='logout')logout();
+    else if(act==='trash'){renderList('trash');show('list')}
     else if(act==='home')show('home');
   },$('voiceCmd'));
 };
@@ -1676,7 +1681,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v26';
+var APP_BUILD='v27';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

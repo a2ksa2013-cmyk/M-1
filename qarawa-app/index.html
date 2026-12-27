@@ -1676,7 +1676,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v24';
+var APP_BUILD='v26';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -1692,7 +1692,7 @@ function forceUpdate(btn){
   if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null}).catch(function(){}));
   jobs.push(fetch('index.html?forceupdate='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).catch(function(){return ''}));
   Promise.all(jobs).then(function(){
-    try{sessionStorage.removeItem('qarawa-reloaded-for')}catch(e){}
+    try{sessionStorage.removeItem('qarawa-reloaded-for');sessionStorage.setItem('qarawa-open-home','1')}catch(e){}
     location.replace(location.pathname+'?updated='+Date.now());
   });
 }
@@ -1713,7 +1713,7 @@ function checkForUpdate(){
     if(m&&m[1]!==APP_BUILD){
       try{
         if(sessionStorage.getItem('qarawa-reloaded-for')===m[1])return;
-        sessionStorage.setItem('qarawa-reloaded-for',m[1]);
+        sessionStorage.setItem('qarawa-reloaded-for',m[1]);sessionStorage.setItem('qarawa-open-home','1');
       }catch(e){}
       location.reload();
     }
@@ -1728,8 +1728,18 @@ if('serviceWorker' in navigator){
 }
 setTimeout(checkForUpdate,1500);
 /* عند فتح التطبيق: إن كانت صلاحية العضو باقية (لم يسجّل خروجاً) يدخل
-   لوحته مباشرة، وإلا واجهة المشاركين كما هي. */
-if(restoreSession())enterAs(actingAs);else{refresh();cloudPull()}
+   لوحته مباشرة، وإلا واجهة المشاركين كما هي. لكن بعد التحديث يفتح
+   على الواجهة لا آخر صفحة، وتبقى الصلاحية فزر اللجنة يرجع للوحة. */
+var justUpdated=false;
+try{
+  justUpdated=sessionStorage.getItem('qarawa-open-home')==='1'||/[?&]updated=/.test(location.search);
+  sessionStorage.removeItem('qarawa-open-home');
+}catch(e){justUpdated=/[?&]updated=/.test(location.search)}
+if(justUpdated){
+  restoreSession();
+  stack=['home'];stackPos=0;show('home',false);refresh();cloudPull();
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+}else if(restoreSession())enterAs(actingAs);else{refresh();cloudPull()}
 /* مزامنة فورية تقريباً: فحص كل ٨ ثوانٍ أثناء الظهور، وعند العودة
    للتطبيق أو التركيز عليه، فينعكس أي تغيير عند جميع الأعضاء. */
 setInterval(function(){

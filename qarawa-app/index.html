@@ -53,6 +53,50 @@ header .per{font-size:22px;line-height:1.3}
 @media (max-height:780px){.membericon{padding:12px 2px 10px;min-height:126px}.membericon .mic-name{font-size:36px}.membericon .mic-full{font-size:18px}}
 @media (max-width:380px){.membericon .mic-full{font-size:17px}.membericon .mic-name{font-size:34px}}
 .credit{text-align:center;font-size:16px;color:#7a5a2a;margin-top:10px}
+.maincards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.maincards button{font-family:inherit;font-size:34px;font-weight:700;color:#5e1224;background:#fffbf0;border:4px solid #5e1224;border-radius:22px;padding:30px 6px;cursor:pointer;line-height:1.4;box-shadow:0 4px 12px rgba(94,18,36,.14)}
+.maincards button .ic{font-size:52px;display:block}
+body.radi .maincards button{font-size:40px;padding:36px 6px;border-width:5px}
+.reportcard{display:block;width:100%;margin-top:12px;font-family:inherit;font-size:32px;font-weight:700;color:#fff;background:#14632e;border:4px solid #c9a227;border-radius:22px;padding:24px 6px;cursor:pointer;line-height:1.4;box-shadow:0 4px 12px rgba(20,99,46,.25)}
+.reportcard .ic{font-size:44px;display:block}
+body.radi .reportcard{font-size:38px;padding:30px 6px;border-width:5px}
+body.radi .reportcard .ic{font-size:56px}
+body.radi .maincards button .ic{font-size:64px}
+.dashrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.dashrow button{font-family:inherit;font-size:28px;font-weight:700;border-radius:18px;padding:18px 6px;cursor:pointer;line-height:1.4}
+#settingsBtn{background:#fff;color:#5e1224;border:3px solid #5e1224}
+#logoutBtn{background:#5e1224;color:#fff;border:3px solid #c9a227}
+body.radi .dashrow button{font-size:34px;padding:24px 6px;border-width:4px}
+.setbtn{display:block;width:100%;font-family:inherit;font-size:26px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #5e1224;border-radius:18px;padding:18px 10px;margin-top:12px;cursor:pointer;line-height:1.5;text-align:center}
+.setbtn .ic{font-size:34px}
+body.radi .setbtn{font-size:32px;padding:24px 10px;border-width:4px}
+body.radi .setbtn .ic{font-size:44px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar button{flex:1 1 30%;font-family:inherit;font-size:20px;font-weight:700;border-radius:14px;padding:11px 4px;cursor:pointer;background:#fff;color:#5e1224;border:3px solid #5e1224;line-height:1.4}
+.toolbar button.t-report{background:#14632e;color:#fff;border-color:#c9a227}
+.toolbar button.t-print{background:#5e1224;color:#fff;border-color:#c9a227}
+.toolbar button.t-del{color:#a11;border-color:#a11}
+body.radi .toolbar button{font-size:24px;padding:14px 4px}
+#view-dash .stats{margin-top:8px}
+#view-dash .stat{padding:6px 4px}
+#view-dash .stat .n{font-size:27px}
+#view-dash .lastadd{margin-top:8px;padding:7px;font-size:21px}
+#view-dash .bigbtn{margin-top:10px;padding:10px 12px 8px}
+#view-dash .bigbtn .finger{font-size:36px}
+#view-dash .bigbtn .t1{font-size:40px}
+#view-dash .bigbtn .t2{font-size:27px}
+#view-dash .maincards{margin-top:10px}
+#view-dash .maincards button{padding:16px 6px;font-size:31px}
+#view-dash .maincards button .ic{font-size:42px}
+body.radi #view-dash .maincards button{padding:13px 6px;font-size:34px}
+body.radi #view-dash .maincards button .ic{font-size:44px}
+#view-dash .reportcard{margin-top:10px;padding:13px 6px;font-size:29px}
+#view-dash .reportcard .ic{display:inline;font-size:34px}
+body.radi #view-dash .reportcard{padding:16px 6px;font-size:34px}
+body.radi #view-dash .reportcard .ic{font-size:42px}
+#view-dash .dashrow{margin-top:10px}
+#view-dash .dashrow button{padding:13px 6px;font-size:26px}
+body.radi #view-dash .dashrow button{padding:17px 6px;font-size:31px}
 .hidden{display:none!important}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .topbar .ttl{font-size:26px;font-weight:700;color:#5e1224;text-align:center;flex:1}
@@ -141,7 +185,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 <div class="sadu"></div>
 <div class="wrap">
 
-<!-- واجهة المشارك -->
+<!-- الواجهة: خاصة بأعضاء اللجنة -->
 <main id="view-home">
   <header>
     <div class="committee">لجنة عشيرة القراوعة</div>
@@ -152,19 +196,9 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <div class="finger">👆🧾</div>
     <div class="t1">اضغط هنا</div>
     <div class="t2">لرفع الإيصال</div>
-    <div class="t3">واختر صورة الإيصال من جوالك</div>
+    <div class="t3">اختر اسم العضو الرافع ثم صورة الإيصال</div>
   </button>
   <input type="file" id="fileInput" accept="image/*,.pdf" multiple class="hidden">
-  <div class="homesearch"><button class="searchtoggle" id="searchToggle" aria-label="تأكد من اسمك">🔍 تأكد من اسمك</button></div>
-  <section class="frame hidden" id="searchFrame" aria-label="تأكد من اسمك">
-    <h2>🔍 تأكد من اسمك</h2>
-    <div class="searchrow">
-      <input id="searchInput" type="text" placeholder="اكتب اسمك هنا" autocomplete="off">
-      <button class="iconbtn gold" id="micBtn" aria-label="بحث بالصوت">🎤</button>
-      <button class="iconbtn" id="searchBtn" aria-label="بحث">🔍</button>
-    </div>
-    <div id="searchResult"></div>
-  </section>
   <div class="memberslabel">👥 أعضاء اللجنة — اضغط اسمك للدخول</div>
   <div class="membersrow" id="homeMembers"></div>
   <div class="footrow">
@@ -176,9 +210,9 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 
 <!-- بوابة اللجنة -->
 <main id="view-gate" class="hidden">
-  <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl">اللجنة</div><button class="navbtn" data-next disabled>التالي</button></div>
+  <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl" id="gateTitle">اللجنة</div><button class="navbtn" data-next disabled>التالي</button></div>
   <div id="memberList"></div>
-  <div class="credit">اضغط اسمك وأدخل رقمك السري</div>
+  <div class="credit" id="gateHint">اضغط اسمك</div>
 </main>
 
 <!-- الرقم السري -->
@@ -196,33 +230,43 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   </section>
 </main>
 
-<!-- لوحة اللجنة -->
+<!-- لوحة العضو: اضغط هنا والأسماء والإيصالات فقط، والباقي في الإعدادات -->
 <main id="view-dash" class="hidden">
   <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl" id="dashTitle"></div><button class="navbtn" data-next>التالي</button></div>
   <div class="stats">
     <div class="stat"><div class="n" id="stCount">0</div><div class="l">عدد المشاركين</div></div>
     <div class="stat"><div class="n" id="stReceipts">0</div><div class="l">عدد الإيصالات</div></div>
-    <div class="stat"><div class="n" id="stTotal">0</div><div class="l">إجمالي المبالغ (ريال)</div></div>
+    <div class="stat"><div class="n" id="stTotal">0</div><div class="l">إجمالي المبالغ</div></div>
   </div>
   <div class="lastadd" id="lastAdd">آخر اسم أُضيف: —</div>
-  <div class="grid" id="dashGrid">
-    <button data-go="names" class="r1"><span class="ic">📋</span>الأسماء</button>
-    <button data-go="receipts" class="r3"><span class="ic">🧾</span>الإيصالات</button>
-    <button id="dashUpload" class="r2"><span class="ic">👆🧾</span>رفع الإيصال</button>
-    <button data-go="wa" class="waicon radi-hide"><span class="badge" id="waBadge">0</span><span class="ic">💬</span>إيصالات واتساب</button>
-    <button id="dlExcel" class="radi-hide"><span class="ic">📊</span>تنزيل Excel</button>
-    <button id="dlReport" class="radi-hide"><span class="ic">⬇️📋</span>تنزيل الكشف PDF أو صورة</button>
-    <button id="voiceCmd" class="r4"><span class="ic">🎤</span>أمر صوتي</button>
-    <button id="printBtn" class="radi-hide"><span class="ic">🖨️</span>طباعة الكشف</button>
-    <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
-    <button id="namesUploadBtn" class="radi-hide"><span class="ic">📝🖼️</span>إضافة أسماء من صورة أو PDF</button>
-    <button data-go="trash" class="waicon radi-hide"><span class="badge" id="trashBadge">0</span><span class="ic">🗑️</span>المحذوفات</button>
-    <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
-    <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
-    <button id="logoutBtn" class="r6"><span class="ic">🚪</span>خروج</button>
+  <button class="bigbtn" id="dashUpload" aria-label="اضغط هنا لرفع الإيصال">
+    <div class="finger">👆🧾</div>
+    <div class="t1">اضغط هنا</div>
+    <div class="t2">لرفع الإيصال</div>
+  </button>
+  <div class="maincards">
+    <button data-go="names"><span class="ic">📋</span>الأسماء</button>
+    <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
   </div>
-  <div id="voiceStatus" role="status" aria-live="polite"></div>
+  <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
+  <div class="dashrow">
+    <button id="settingsBtn">⚙️ الإعدادات</button>
+    <button id="logoutBtn">🚪 خروج</button>
+  </div>
   <div class="credit" id="syncNote"></div>
+</main>
+
+<!-- الإعدادات: بقية الوظائف والمحذوفات -->
+<main id="view-settings" class="hidden">
+  <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl">الإعدادات</div><button class="navbtn" data-next disabled>التالي</button></div>
+  <button class="setbtn" id="voiceCmd"><span class="ic">🎤</span> أمر صوتي</button>
+  <div id="voiceStatus" role="status" aria-live="polite"></div>
+  <button class="setbtn" id="waLinkBtn"><span class="ic">💬⬇️</span> ربط واتساب — تنزيل إيصال</button>
+  <button class="setbtn waicon" data-go="wa"><span class="badge" id="waBadge">0</span><span class="ic">💬</span> إيصالات واتساب</button>
+  <button class="setbtn" id="namesUploadBtn"><span class="ic">📝🖼️</span> إضافة أسماء من صورة أو PDF</button>
+  <button class="setbtn waicon" data-go="trash"><span class="badge" id="trashBadge">0</span><span class="ic">🗑️</span> المحذوفات</button>
+  <button class="setbtn" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق</button>
+  <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
 
 <!-- قوائم اللجنة -->
@@ -279,7 +323,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 <!-- تنزيل الكشف -->
 <div class="modal hidden" id="dlModal">
   <div class="sheet">
-    <h2>⬇️ تنزيل كشف الأسماء</h2>
+    <h2>📋 إنشاء تقرير</h2>
     <button class="primary" id="dlPdfBtn" style="font-size:30px;padding:20px">📕 تنزيل PDF</button>
     <button class="secondary" id="dlImageBtn" style="font-size:28px;padding:18px">🖼️ تنزيل صورة</button>
     <button class="secondary" id="dlPrintBtn" style="font-size:28px;padding:18px">🖨️ طباعة الكشف</button>
@@ -343,6 +387,7 @@ var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],tras
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
 S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
+var uploadMember=null, pendingUpload=false, pendingFiles=null;
 var stack=['home'], stackPos=0;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -564,7 +609,7 @@ function cloudPush(){
 }
 
 /* ---------- التنقل ---------- */
-var VIEWS=['home','gate','pin','dash','list','admin'];
+var VIEWS=['home','gate','pin','dash','list','admin','settings'];
 function show(v,push){
   VIEWS.forEach(function(x){$('view-'+x).classList.toggle('hidden',x!==v)});
   if(push!==false){stack=stack.slice(0,stackPos+1);stack.push(v);stackPos=stack.length-1}
@@ -584,8 +629,8 @@ function doSearch(){
   if(hits.length){out.innerHTML=hits.slice(0,5).map(function(p){return '<span class="ok">✓ '+esc(p.name)+' — مسجل بمبلغ '+fmt(p.amount)+' ريال</span>'}).join('<br>')}
   else out.innerHTML='<span class="bad">لم يظهر الاسم بعد، تأكد من كتابته أو ارفع الإيصال</span>';
 }
-$('searchInput').addEventListener('input',doSearch);
-$('searchBtn').onclick=doSearch;
+if($('searchInput'))$('searchInput').addEventListener('input',doSearch);
+if($('searchBtn'))$('searchBtn').onclick=doSearch;
 var activeRec=null;
 function voiceAlert(title,msg){
   $('voiceModalTitle').textContent=title;
@@ -648,7 +693,7 @@ function listen(onText,btn){
     voiceStatus('تعذّر بدء الاستماع، اضغط «أمر صوتي» مرة أخرى');
   }
 }
-$('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSearch()},$('micBtn'))};
+if($('micBtn'))$('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSearch()},$('micBtn'))};
 
 /* ---------- استخراج الإيصال ---------- */
 var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
@@ -955,7 +1000,7 @@ function auditPreview(){
   var dupReceipt=(names.length&&amount&&typeof findDuplicateReceipt==='function')
     ?findDuplicateReceipt({names:names,amount:amount,count:count,opNo:opNo}):null;
   if(dupReceipt)
-    msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً'+(dupReceipt.by?' بواسطة '+esc(dupReceipt.by):'')+(dupReceipt.ts?' بتاريخ '+esc(fmtDate(dupReceipt.ts)):'')+'، ولن يُضاف مرة أخرى</span>');
+    msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً'+(dupReceipt.by?' رفعه '+esc(dupReceipt.by):'')+(dupReceipt.ts?' بتاريخ '+esc(fmtDate(dupReceipt.ts)):'')+'، ولن يُضاف مرة أخرى</span>');
   /* تدقيق تكرار الأسماء: مكررة داخل المعاينة، أو مسجلة سابقاً عند أي عضو */
   var seenN={},dupInList=[],alreadyReg=[];
   names.forEach(function(n){
@@ -968,7 +1013,7 @@ function auditPreview(){
   if(dupInList.length)
     msgs.push('<span class="bad">⚠️ أسماء مكررة في المعاينة ستُحذف قبل التسجيل: '+dupInList.map(esc).join('، ')+'</span>');
   if(alreadyReg.length&&!dupReceipt)
-    msgs.push('<span class="bad">⚠️ أسماء مسجلة سابقاً ستُحذف قبل التسجيل: '+alreadyReg.map(function(x){return esc(x.name)+(x.by?' (بواسطة '+esc(x.by)+')':'')}).join('، ')+'</span>');
+    msgs.push('<span class="bad">⚠️ أسماء مسجلة سابقاً ستُحذف قبل التسجيل: '+alreadyReg.map(function(x){return esc(x.name)+(x.by?' (رفعه '+esc(x.by)+')':'')}).join('، ')+'</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
   var doubtful=[];
@@ -991,12 +1036,24 @@ function startUpload(source){
   uploadSource=source||'app';
   $('fileInput').value='';$('fileInput').click();
 }
-$('uploadBtn').onclick=function(){startUpload('app')};
+/* رفع الإيصال عن طريق أحد الأعضاء فقط: اختيار اسمه دون رمز سري،
+   ويُسجَّل الإيصال باسمه. من له جلسة قائمة يرفع مباشرة باسمه. */
+$('uploadBtn').onclick=function(){
+  if(me&&actingAs){uploadMember=null;startUpload('app');return}
+  pendingUpload=true;renderGate();show('gate');
+  toast('اختر اسم العضو الرافع');
+};
 /* طابور الإيصالات المشتركة/المختارة: تُقرأ وتُسجَّل واحداً بعد واحد */
 var receiptQueue=[],queueBusy=false,namesOnlyMode=false;
 function queueReceipts(files,source){
   var list=[].slice.call(files||[]).filter(function(f){return f&&(/image\//.test(f.type)||/pdf/i.test(f.type)||/\.(jpe?g|png|webp|heic|pdf)$/i.test(f.name||''))});
   if(!list.length)return false;
+  /* لا رفع عام: إن لم يكن عضو داخلاً ولا مختاراً للرفع، يختار اسمه أولاً */
+  if(!actingAs&&!uploadMember&&source!=='names'){
+    pendingFiles=list;pendingUpload=true;uploadSource=source||'app';
+    renderGate();show('gate');toast('اختر اسم العضو الرافع أولاً');
+    return true;
+  }
   uploadSource=source||uploadSource||'app';
   namesOnlyMode=(uploadSource==='names');
   list.forEach(function(f){receiptQueue.push(f)});
@@ -1013,7 +1070,7 @@ function nextQueuedReceipt(){
 }
 function queueDone(){
   queueBusy=false;
-  if(!receiptQueue.length)namesOnlyMode=false;
+  if(!receiptQueue.length){namesOnlyMode=false;if(!actingAs)uploadMember=null}
   if(receiptQueue.length)setTimeout(nextQueuedReceipt,350);
 }
 $('fileInput').addEventListener('change',function(){
@@ -1090,7 +1147,7 @@ function doConfirmChecked(){
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
   var dupR=findDuplicateReceipt(a);
   if(dupR){
-    var dupMsg='هذا الإيصال تم إضافته سابقاً'+(dupR.by?' بواسطة '+dupR.by:'')+(dupR.ts?' بتاريخ '+fmtDate(dupR.ts):'')+'، ولن يُضاف مرة أخرى';
+    var dupMsg='هذا الإيصال تم إضافته سابقاً'+(dupR.by?' رفعه '+dupR.by:'')+(dupR.ts?' بتاريخ '+fmtDate(dupR.ts):'')+'، ولن يُضاف مرة أخرى';
     alert(dupMsg);
     toast('هذا الإيصال تم إضافته سابقاً');
     return;
@@ -1124,7 +1181,7 @@ function doConfirmChecked(){
   }
   if(!a.amount)a.amount=(a.count||a.names.length)*PER;
   if(!a.count)a.count=a.names.length;
-  var rid=uid(),now=Date.now(),by=actingAs?actingAs.name:'مشارك';
+  var rid=uid(),now=Date.now(),by=(actingAs||uploadMember)?(actingAs||uploadMember).name:'مشارك';
   var perName=Math.round(a.amount/Math.max(a.names.length,1));
   a.names.forEach(function(name,idx){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
@@ -1148,7 +1205,7 @@ function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
 }
 function refreshWaButtons(){
-  var self=actingAs||me;
+  var self=actingAs||uploadMember||me;
   document.querySelectorAll('[data-wa-member]').forEach(function(b){
     var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
     b.style.display=(self&&member.id===self.id)?'none':'';
@@ -1171,7 +1228,7 @@ document.querySelectorAll('[data-wa-member]').forEach(function(b){
   b.onclick=function(){
     if(!lastReceipt)return;
     var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
-    var self=actingAs||me;
+    var self=actingAs||uploadMember||me;
     if(self&&member.id===self.id){toast('هذا رقمك، اختر عضواً آخر من اللجنة');return}
     sendReceiptToMember(member);
   };
@@ -1208,11 +1265,11 @@ function restoreSession(){
   }catch(e){return false}
 }
 function logout(){
-  me=null;actingAs=null;saveSession();
+  me=null;actingAs=null;uploadMember=null;pendingUpload=false;pendingFiles=null;saveSession();
   document.body.classList.remove('radi');
   $('adminBtn').classList.add('hidden');
   stack=['home'];stackPos=0;show('home',false);
-  toast('تم تسجيل الخروج، رجعت واجهة المشاركين');
+  toast('تم تسجيل الخروج، رجعت الواجهة');
 }
 $('logoutBtn').onclick=logout;
 /* أيقونات الأعضاء بالواجهة: الدخول منها مباشرة بالرقم السري،
@@ -1229,13 +1286,24 @@ function renderHomeMembers(){
     askPin(id);
   }});
 }
-$('searchToggle').onclick=function(){
-  var f=$('searchFrame');f.classList.toggle('hidden');
-  if(!f.classList.contains('hidden'))setTimeout(function(){$('searchInput').focus()},60);
-};
+/* أُلغي بحث المشارك: التطبيق خاص بأعضاء اللجنة فقط */
 function renderGate(){
+  $('gateTitle').textContent=pendingUpload?'من رفع الإيصال؟':'اللجنة';
+  $('gateHint').textContent=pendingUpload?'اختر اسم العضو الرافع فقط، دون رمز سري، ويُسجَّل الإيصال باسمه':'اضغط اسمك وأدخل رقمك السري';
   $('memberList').innerHTML=MEMBERS.map(function(m){return '<button class="member" data-member="'+m.id+'">'+esc(m.name)+'</button>'}).join('');
-  document.querySelectorAll('[data-member]').forEach(function(b){b.onclick=function(){askPin(b.getAttribute('data-member'))}});
+  document.querySelectorAll('[data-member]').forEach(function(b){b.onclick=function(){
+    var id=b.getAttribute('data-member');
+    if(pendingUpload){
+      /* اختيار الاسم فقط دون رمز، ودون منح جلسة أو دخول للوحة */
+      uploadMember=MEMBERS.filter(function(m){return m.id===id})[0];
+      pendingUpload=false;
+      toast('يُسجَّل الإيصال باسم '+uploadMember.name);
+      if(pendingFiles){var pf=pendingFiles;pendingFiles=null;show('home');queueReceipts(pf,uploadSource)}
+      else{show('home');startUpload(uploadSource||'app')}
+      return;
+    }
+    askPin(id);
+  }});
 }
 var pinTarget=null,pinStage='enter',pinFirst='';
 function renderPinSlots(){
@@ -1303,19 +1371,33 @@ function refresh(){
   if(!$('view-list').classList.contains('hidden')&&currentList)renderList(currentList);
 }
 var currentList=null;
+/* أزرار صغيرة داخل الأسماء والإيصالات: إنشاء تقرير، المكرر، الحفظ، الطباعة */
+function listToolbar(extra){
+  return '<div class="toolbar">'+
+  '<button class="t-report" id="tbReport">📋 إنشاء تقرير</button>'+
+  '<button id="tbDup">🧹 المكرر</button>'+
+  '<button id="tbSave">💾 الحفظ Excel</button>'+
+  '<button class="t-print" id="tbPrint">🖨️ الطباعة</button>'+(extra||'')+'</div>';
+}
+function bindToolbar(){
+  if($('tbReport'))$('tbReport').onclick=function(){$('dlModal').classList.remove('hidden')};
+  if($('tbDup'))$('tbDup').onclick=askDeleteDuplicates;
+  if($('tbSave'))$('tbSave').onclick=downloadExcel;
+  if($('tbPrint'))$('tbPrint').onclick=printReport;
+}
 function renderList(kind){
   currentList=kind;
   $('waUploadBtn').classList.toggle('hidden',kind!=='wa');
   if(kind==='names'){
     $('listTitle').textContent='الأسماء';
     var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-      return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+(p.source==='whatsapp'?'واتساب':(p.source==='names'?'قائمة أسماء':'التطبيق'))+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
+      return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+esc(p.by||'—')+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
     $('listBody').innerHTML=
-      '<div class="listactions"><button id="listPrint">🖨️ طباعة الأسماء</button><button id="listDownload">⬇️ تنزيل الكشف</button>'+
-      (S.participants.length?'<button id="listDeleteAll">🗑️ حذف القائمة كلها</button>':'')+'</div>'+
-      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>المصدر</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>';
-    $('listPrint').onclick=printReport;
-    $('listDownload').onclick=function(){$('dlModal').classList.remove('hidden')};
+      listToolbar('<button id="tbNamesUpload">📝 إضافة أسماء من صورة</button>'+
+      (S.participants.length?'<button class="t-del" id="listDeleteAll">🗑️ حذف القائمة كلها</button>':''))+
+      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>رفعه</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>';
+    bindToolbar();
+    $('tbNamesUpload').onclick=function(){startUpload('names');toast('اختر صورة قائمة الأسماء أو PDF، والاستخراج للقراوعة فقط')};
     document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){askDeleteName(b.getAttribute('data-del'))}});
     if($('listDeleteAll'))$('listDeleteAll').onclick=askDeleteAllNames;
   }else if(kind==='trash'){
@@ -1343,11 +1425,14 @@ function renderList(kind){
       return '<section class="rcard">'+media+
         '<div class="rnames">'+(names||'—')+'</div>'+
         '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
-        'التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'')+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
+        'التاريخ: '+esc(fmtDate(r.ts))+'<br>رفعه: <b>'+esc(r.by||'—')+'</b>'+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
         (r.img?'<button class="secondary" data-open-receipt="'+r.id+'">🧾 عرض الإيصال</button>':'')+
         '</section>';
     }).join('');
-    $('listBody').innerHTML=cards||'<section class="rcard"><div class="rmeta">لا إيصالات بعد</div></section>';
+    $('listBody').innerHTML=listToolbar(kind==='wa'?'':'<button id="tbWa">💬 إيصالات واتساب</button>')+
+      (cards||'<section class="rcard"><div class="rmeta">لا إيصالات بعد</div></section>');
+    bindToolbar();
+    if($('tbWa'))$('tbWa').onclick=function(){renderList('wa')};
     document.querySelectorAll('[data-open-receipt]').forEach(function(b){
       b.onclick=function(){openReceipt(b.getAttribute('data-open-receipt'))};
     });
@@ -1376,7 +1461,7 @@ function openReceipt(id){
   $('receiptFrame').classList.toggle('hidden',!isPdf);
   if(isPdf)$('receiptFrame').src=r.img;else $('receiptImg').src=r.img;
   $('receiptNames').innerHTML=(r.names||[]).map(function(n,i){return fmt(i+1)+'- '+esc(n)}).join('<br>');
-  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+'<br>بواسطة: '+esc(r.by||'');
+  $('receiptMeta').innerHTML='العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>التاريخ: '+esc(fmtDate(r.ts))+'<br>رفعه: <b>'+esc(r.by||'—')+'</b>';
   $('receiptModal').classList.remove('hidden');
 }
 $('receiptClose').onclick=function(){$('receiptModal').classList.add('hidden');$('receiptFrame').src='about:blank'};
@@ -1453,7 +1538,9 @@ function restoreAllNames(){
     cloudPush();refresh();toast('تمت استعادة كل المحذوفات ✓');
   });
 }
-document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
+$('settingsBtn').onclick=function(){show('settings')};
+$('dashReport').onclick=function(){$('dlModal').classList.remove('hidden')};
 $('dashUpload').onclick=function(){startUpload('app')};
 if($('namesUploadBtn'))$('namesUploadBtn').onclick=function(){startUpload('names');toast('اختر صورة قائمة الأسماء أو PDF، والاستخراج للقراوعة فقط')};
 $('waUploadBtn').onclick=function(){startUpload('whatsapp')};
@@ -1669,8 +1756,8 @@ function drawReport(rows,startIdx,opts){
   x.font="bold 44px 'NaskhOfficial',serif";x.fillText('المشاركة بحملة دية حامد مفلح العواجي',W/2,152);
   x.font="bold 40px 'NaskhOfficial',serif";
   x.fillText('عدد المشاركين: '+fmt(t.count)+'   |   إجمالي المبالغ: '+fmt(t.amount)+' ريال',W/2,208);
-  /* أعمدة الجدول من اليمين: م | الاسم | المبلغ (ريال) — مثل الطباعة */
-  var cols=[{x:tx+tw-140,w:140,label:'م'},{x:tx+300,w:tw-440,label:'الاسم'},{x:tx,w:300,label:'المبلغ (ريال)'}];
+  /* أعمدة الجدول من اليمين: م | الاسم | رفعه | المبلغ (ريال) — مثل الطباعة */
+  var cols=[{x:tx+tw-110,w:110,label:'م'},{x:tx+540,w:tw-650,label:'الاسم'},{x:tx+240,w:300,label:'رفعه'},{x:tx,w:240,label:'المبلغ (ريال)'}];
   function cell(c,y,h,text,fill,color,bold,size){
     if(fill){x.fillStyle=fill;x.fillRect(c.x,y,c.w,h)}
     x.strokeStyle='#cbb27a';x.lineWidth=2;x.strokeRect(c.x,y,c.w,h);
@@ -1687,13 +1774,14 @@ function drawReport(rows,startIdx,opts){
       var fill=i%2?'#faf3e3':'#ffffff';
       cell(cols[0],y,rowH,fmt(startIdx+i+1),fill);
       cell(cols[1],y,rowH,p.name,fill);
-      cell(cols[2],y,rowH,fmt(p.amount),fill);
+      cell(cols[2],y,rowH,p.by||'—',fill,false,34);
+      cell(cols[3],y,rowH,fmt(p.amount),fill);
       y+=rowH;
     });
   }
   if(opts.total!==false){
-    cell({x:tx+300,w:tw-300},y,64,'الإجمالي — عدد المشاركين: '+fmt(t.count),'#f3e5c3','#5e1224',true,40);
-    cell(cols[2],y,64,fmt(t.amount),'#f3e5c3','#5e1224',true,40);
+    cell({x:tx+240,w:tw-240},y,64,'الإجمالي — عدد المشاركين: '+fmt(t.count),'#f3e5c3','#5e1224',true,40);
+    cell(cols[3],y,64,fmt(t.amount),'#f3e5c3','#5e1224',true,40);
     y+=64;
   }
   x.fillStyle='#7a5a2a';x.font="32px 'NaskhOfficial',serif";
@@ -1739,7 +1827,7 @@ function zipStore(files){
 }
 function xesc(s){return esc(s)}
 function downloadExcel(){
-  var rows=[['م','الاسم','المبلغ (ريال)','بواسطة']];
+  var rows=[['م','الاسم','المبلغ (ريال)','رفعه']];
   S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount,p.by||''])});
   var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};rows.push(['','الإجمالي — عدد المشاركين: '+t.count,t.amount,'']);
   rows.push(['','إعداد وتصميم لجنة عشيرة القراوعة','','']);
@@ -1805,25 +1893,25 @@ function downloadPdf(){fontsReady().then(function(){return pdfBlob()}).then(func
 function printReport(){
   var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};
   var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td></tr>'}).join('');
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.by||'—')+'</td><td>'+fmt(p.amount)+'</td></tr>'}).join('');
   $('printArea').innerHTML=
     '<h1>لجنة عشيرة القراوعة</h1><h2>المشاركة بحملة دية حامد مفلح العواجي</h2>'+
     '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
-    '<table><tr><th>م</th><th>الاسم</th><th>المبلغ (ريال)</th></tr>'+
-    (rows||'<tr><td colspan="3">لا أسماء بعد</td></tr>')+'</table>'+
+    '<table><tr><th>م</th><th>الاسم</th><th>رفعه</th><th>المبلغ (ريال)</th></tr>'+
+    (rows||'<tr><td colspan="4">لا أسماء بعد</td></tr>')+'</table>'+
     '<div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>'+
     '<div class="date">'+esc(reportDate())+'</div>';
   var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
   else setTimeout(go,60);
 }
-$('dlExcel').onclick=downloadExcel;
-$('dlReport').onclick=function(){$('dlModal').classList.remove('hidden')};
+if($('dlExcel'))$('dlExcel').onclick=downloadExcel;
+if($('dlReport'))$('dlReport').onclick=function(){$('dlModal').classList.remove('hidden')};
 $('dlClose').onclick=function(){$('dlModal').classList.add('hidden')};
 $('dlPdfBtn').onclick=function(){$('dlModal').classList.add('hidden');downloadPdf()};
 $('dlImageBtn').onclick=function(){$('dlModal').classList.add('hidden');downloadImage()};
 $('dlPrintBtn').onclick=function(){$('dlModal').classList.add('hidden');printReport()};
-$('printBtn').onclick=printReport;
+if($('printBtn'))$('printBtn').onclick=printReport;
 
 /* ---------- التثبيت والتحديث ---------- */
 var deferredInstall=null;
@@ -1832,7 +1920,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v33';
+var APP_BUILD='v36';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

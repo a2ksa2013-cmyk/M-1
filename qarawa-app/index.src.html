@@ -211,6 +211,9 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 #printArea .credit{font-size:14px;color:#7a5a2a;margin-top:12px}
 #printArea .date{font-size:13px;color:#7a5a2a;margin-top:2px}
 @page{size:A4;margin:14mm}}
+.pvmembers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.pvmember{font-family:inherit;font-size:22px;font-weight:800;padding:14px 4px;border-radius:14px;border:3px solid #b8860b;background:#fff8e6;color:#5e1224;cursor:pointer;line-height:1.35}
+.pvmember.sel{background:#5e1224;color:#f5d98b;border-color:#5e1224;box-shadow:0 0 0 3px #d4af37 inset}
 </style>
 </head>
 <body>
@@ -334,6 +337,8 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
       <input type="checkbox" id="pvDoubtOk" style="width:26px;height:26px;vertical-align:middle">
       راجعت الأسماء المبرزة بالأحمر وصحّحتها، وأؤكد أنها صحيحة
     </label>
+    <label>من رفع الإيصال؟ اختر العضو قبل التأكيد</label>
+    <div class="pvmembers" id="pvMembers"></div>
     <button class="primary" id="pvConfirm">تأكيد وتسجيل</button>
     <button class="secondary" id="pvCancel">إلغاء</button>
   </div>
@@ -430,7 +435,7 @@ var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],tras
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
 S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
-var uploadMember=null, pendingUpload=false, pendingFiles=null;
+var uploadMember=null, pvMember=null;
 var stack=['home'], stackPos=0;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1019,7 +1024,19 @@ function prepareReceiptData(f){
     im.src=url;
   });
 }
+function renderPvMembers(){
+  $('pvMembers').innerHTML=MEMBERS.map(function(m){
+    return '<button type="button" class="pvmember'+(pvMember&&pvMember.id===m.id?' sel':'')+'" data-pv-member="'+m.id+'">'+esc(m.name)+'</button>';
+  }).join('');
+  document.querySelectorAll('[data-pv-member]').forEach(function(b){b.onclick=function(){
+    pvMember=MEMBERS.filter(function(m){return m.id===b.getAttribute('data-pv-member')})[0];
+    renderPvMembers();auditPreview();
+  }});
+}
 function openPreview(parsed,note){
+  /* اختيار العضو الرافع يكون في معاينة الإيصال، ومن له جلسة قائمة اسمه مختار مسبقاً */
+  pvMember=actingAs||uploadMember||null;
+  renderPvMembers();
   parsed.names=(parsed.names||[]).map(normalizeQarawi).filter(Boolean);
   if(!parsed.count&&parsed.names.length)parsed.count=parsed.names.length;
   /* خانة المبلغ لا تظهر فارغة مع وجود أسماء/عدد: العدد × 800 */
@@ -1057,6 +1074,7 @@ function auditPreview(){
     msgs.push('<span class="bad">⚠️ أسماء مكررة في المعاينة ستُحذف قبل التسجيل: '+dupInList.map(esc).join('، ')+'</span>');
   if(alreadyReg.length&&!dupReceipt)
     msgs.push('<span class="bad">⚠️ أسماء مسجلة سابقاً ستُحذف قبل التسجيل: '+alreadyReg.map(function(x){return esc(x.name)+(x.by?' (رفعه '+esc(x.by)+')':'')}).join('، ')+'</span>');
+  if(!namesOnlyMode&&!pvMember)msgs.push('<span class="bad">⚠️ اختر العضو الرافع (تركي أو راضي أو عياش) قبل التأكيد</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
   var doubtful=[];
@@ -1082,21 +1100,14 @@ function startUpload(source){
 /* رفع الإيصال عن طريق أحد الأعضاء فقط: اختيار اسمه دون رمز سري،
    ويُسجَّل الإيصال باسمه. من له جلسة قائمة يرفع مباشرة باسمه. */
 $('uploadBtn').onclick=function(){
-  if(me&&actingAs){uploadMember=null;startUpload('app');return}
-  pendingUpload=true;renderGate();show('gate');
-  toast('اختر اسم العضو الرافع');
+  /* اختيار صورة الإيصال أولاً، واختيار العضو الرافع في صفحة المعاينة قبل التأكيد */
+  startUpload('app');
 };
 /* طابور الإيصالات المشتركة/المختارة: تُقرأ وتُسجَّل واحداً بعد واحد */
 var receiptQueue=[],queueBusy=false,namesOnlyMode=false;
 function queueReceipts(files,source){
   var list=[].slice.call(files||[]).filter(function(f){return f&&(/image\//.test(f.type)||/pdf/i.test(f.type)||/\.(jpe?g|png|webp|heic|pdf)$/i.test(f.name||''))});
   if(!list.length)return false;
-  /* لا رفع عام: إن لم يكن عضو داخلاً ولا مختاراً للرفع، يختار اسمه أولاً */
-  if(!actingAs&&!uploadMember&&source!=='names'){
-    pendingFiles=list;pendingUpload=true;uploadSource=source||'app';
-    renderGate();show('gate');toast('اختر اسم العضو الرافع أولاً');
-    return true;
-  }
   uploadSource=source||uploadSource||'app';
   namesOnlyMode=(uploadSource==='names');
   list.forEach(function(f){receiptQueue.push(f)});
@@ -1188,6 +1199,12 @@ function doConfirmChecked(){
   if(!a.count)a.count=a.names.length;
   if(!a.amount)a.amount=a.count*PER;
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
+  if(!namesOnlyMode&&!pvMember){
+    toast('اختر العضو الرافع قبل التأكيد');
+    $('pvMembers').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(pvMember)uploadMember=pvMember;
   var dupR=findDuplicateReceipt(a);
   if(dupR){
     var dupMsg='هذا الإيصال تم إضافته سابقاً'+(dupR.by?' رفعه '+dupR.by:'')+(dupR.ts?' بتاريخ '+fmtDate(dupR.ts):'')+'، ولن يُضاف مرة أخرى';
@@ -1224,7 +1241,7 @@ function doConfirmChecked(){
   }
   if(!a.amount)a.amount=(a.count||a.names.length)*PER;
   if(!a.count)a.count=a.names.length;
-  var rid=uid(),now=Date.now(),by=(actingAs||uploadMember)?(actingAs||uploadMember).name:'مشارك';
+  var rid=uid(),now=Date.now(),by=(pvMember||actingAs||uploadMember)?(pvMember||actingAs||uploadMember).name:'مشارك';
   var perName=Math.round(a.amount/Math.max(a.names.length,1));
   a.names.forEach(function(name,idx){
     var exists=S.participants.some(function(p){return norm(p.name)===norm(name)&&p.amount===perName});
@@ -1308,7 +1325,7 @@ function restoreSession(){
   }catch(e){return false}
 }
 function logout(){
-  me=null;actingAs=null;uploadMember=null;pendingUpload=false;pendingFiles=null;saveSession();
+  me=null;actingAs=null;uploadMember=null;pvMember=null;saveSession();
   document.body.classList.remove('radi');
   $('adminBtn').classList.add('hidden');
   stack=['home'];stackPos=0;show('home',false);
@@ -1331,21 +1348,11 @@ function renderHomeMembers(){
 }
 /* أُلغي بحث المشارك: التطبيق خاص بأعضاء اللجنة فقط */
 function renderGate(){
-  $('gateTitle').textContent=pendingUpload?'من رفع الإيصال؟':'اللجنة';
-  $('gateHint').textContent=pendingUpload?'اختر اسم العضو الرافع فقط، دون رمز سري، ويُسجَّل الإيصال باسمه':'اضغط اسمك وأدخل رقمك السري';
+  $('gateTitle').textContent='اللجنة';
+  $('gateHint').textContent='اضغط اسمك وأدخل رقمك السري';
   $('memberList').innerHTML=MEMBERS.map(function(m){return '<button class="member" data-member="'+m.id+'">'+esc(m.name)+'</button>'}).join('');
   document.querySelectorAll('[data-member]').forEach(function(b){b.onclick=function(){
-    var id=b.getAttribute('data-member');
-    if(pendingUpload){
-      /* اختيار الاسم فقط دون رمز، ودون منح جلسة أو دخول للوحة */
-      uploadMember=MEMBERS.filter(function(m){return m.id===id})[0];
-      pendingUpload=false;
-      toast('يُسجَّل الإيصال باسم '+uploadMember.name);
-      if(pendingFiles){var pf=pendingFiles;pendingFiles=null;show('home');queueReceipts(pf,uploadSource)}
-      else{show('home');startUpload(uploadSource||'app')}
-      return;
-    }
-    askPin(id);
+    askPin(b.getAttribute('data-member'));
   }});
 }
 var pinTarget=null,pinStage='enter',pinFirst='';

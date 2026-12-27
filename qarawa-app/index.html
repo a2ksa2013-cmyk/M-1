@@ -445,11 +445,6 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
 <!-- الإعدادات: بقية الوظائف والمحذوفات -->
 <main id="view-settings" class="hidden">
   <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl">الإعدادات</div><button class="navbtn" data-next disabled>التالي</button></div>
-  <button class="setbtn" id="voiceCmd"><span class="ic">🎤</span> أمر صوتي</button>
-  <div id="voiceStatus" role="status" aria-live="polite"></div>
-  <button class="setbtn" id="waLinkBtn"><span class="ic">💬⬇️</span> ربط واتساب — تنزيل إيصال</button>
-  <button class="setbtn waicon" data-go="wa"><span class="badge" id="waBadge">0</span><span class="ic">💬</span> إيصالات واتساب</button>
-  <button class="setbtn" id="namesUploadBtn"><span class="ic">📝🖼️</span> إضافة أسماء من صورة أو PDF</button>
   <button class="setbtn hasupd" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
   <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
@@ -1569,7 +1564,7 @@ function refresh(){
   $('stReceipts').textContent=fmt(t.receipts);
   $('stTotal').textContent=fmt(t.amount);
   $('lastAdd').textContent='آخر اسم أُضيف: '+(t.last?t.last.name:'—');
-  $('waBadge').textContent=fmt(t.wa);
+  if($('waBadge'))$('waBadge').textContent=fmt(t.wa);
   if($('trashBadge'))$('trashBadge').textContent=fmt(S.trash.length);
   if(!$('view-list').classList.contains('hidden')&&currentList)renderList(currentList);
 }
@@ -1748,7 +1743,7 @@ if($('dashReportFull'))$('dashReportFull').onclick=function(){openReportModal('f
 $('dashUpload').onclick=function(){startUpload('app')};
 if($('namesUploadBtn'))$('namesUploadBtn').onclick=function(){startUpload('names');toast('اختر صورة قائمة الأسماء أو PDF، والاستخراج للقراوعة فقط')};
 $('waUploadBtn').onclick=function(){startUpload('whatsapp')};
-$('waLinkBtn').onclick=function(){$('waLinkModal').classList.remove('hidden')};
+if($('waLinkBtn'))$('waLinkBtn').onclick=function(){$('waLinkModal').classList.remove('hidden')};
 $('waLinkClose').onclick=function(){$('waLinkModal').classList.add('hidden')};
 $('waPickBtn').onclick=function(){$('waLinkModal').classList.add('hidden');startUpload('whatsapp')};
 $('waOpenBtn').onclick=function(){location.href='whatsapp://'};
@@ -2010,7 +2005,7 @@ function voiceAction(texts){
   if(has(['رجوع','ارجع','الرئيسيه','الرئيسية']))return'home';
   return'';
 }
-$('voiceCmd').onclick=function(){
+if($('voiceCmd'))$('voiceCmd').onclick=function(){
   listen(function(t,alts){
     var act=voiceAction(alts&&alts.length?alts:[t]);
     voiceStatus(act?'✓ سمعتك: '+t:'لم أفهم الأمر: '+t+' — قل: الأسماء، رفع الإيصال، الإيصالات، خروج');
@@ -2466,7 +2461,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v48';
+var APP_BUILD='v49';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

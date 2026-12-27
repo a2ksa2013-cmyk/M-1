@@ -360,6 +360,45 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
  #view-dash .smallicons #dashErrors .ic,body.radi #view-dash .smallicons #dashErrors .ic{font-size:20px}
  #view-dash .maincards{min-height:64px}#view-dash .bigbtn{min-height:72px}
 }
+
+/* تنسيق جمالي موحد للأيقونات: محاذاة وأحجام ومسافات متساوية */
+#view-home,#view-dash{gap:10px}
+#view-home .bigbtn,#view-dash .bigbtn,#view-home .membersrow,#view-dash .maincards,
+#view-dash .dashactions,#view-dash .smallicons,#view-home .footrow{margin-top:0}
+#view-home header{border-radius:22px}
+#view-home .bigbtn,#view-dash .bigbtn{border-radius:24px}
+#view-home .memberslabel{margin:0;line-height:1.3}
+#view-home .membersrow{gap:10px;align-items:stretch}
+#view-home .membericon{border-radius:20px;align-items:center;gap:2px}
+#view-home .footrow{display:grid;grid-template-columns:.82fr 1.12fr 1.28fr;gap:10px;align-items:stretch}
+#view-home .footrow .smallbtn{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 2px;font-size:clamp(13px,3.9vw,17px);overflow:hidden;min-width:0;font-weight:700;white-space:nowrap;border-radius:999px;box-shadow:0 3px 9px rgba(94,18,36,.12)}
+#view-dash .stats{gap:10px;margin-top:0}
+#view-dash .stat{border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#view-dash .maincards{gap:10px;align-items:stretch}
+#view-dash .maincards button{border-radius:20px;gap:2px}
+#view-dash .dashactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:.62 1 0;min-height:52px;margin-top:0;align-items:stretch}
+#view-dash .dashactions .reportcard{margin-top:0;height:100%;width:100%;border-radius:20px;flex-direction:column;gap:0;line-height:1.3;padding:6px 4px;white-space:normal;text-align:center}
+#view-dash .dashactions .reportcard .ic{display:block;font-size:26px;line-height:1.15}
+body.radi #view-dash .dashactions .reportcard .ic{font-size:30px}
+#view-dash .smallicons{gap:10px;align-items:stretch}
+#view-dash .smallicons button{height:100%;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 3px 9px rgba(94,18,36,.10)}
+#view-dash .smallicons button .ic{line-height:1.15}
+#view-dash .topbar{margin-bottom:0}
+#view-home .credit,#view-dash .credit{margin-top:0;line-height:1.3}
+@media (max-height:800px){#view-home,#view-dash{gap:8px}#view-dash .dashactions{min-height:46px}}
+@media (max-height:640px){#view-home,#view-dash{gap:6px}#view-home .footrow .smallbtn{font-size:15px;padding:6px 2px}}
+
+#view-dash .maincards button,#view-dash .dashactions .reportcard,#view-dash .smallicons button{min-width:0;overflow:hidden}
+#view-dash .dashactions .reportcard{font-size:clamp(19px,5.6vw,27px)}
+body.radi #view-dash .dashactions .reportcard{font-size:clamp(20px,6vw,30px)}
+#view-dash .smallicons button{font-size:clamp(13px,3.9vw,17px);padding:8px 1px}
+body.radi #view-dash .smallicons button{font-size:clamp(14px,4.2vw,20px)}
+#view-dash .smallicons #dashErrors,body.radi #view-dash .smallicons #dashErrors{font-size:clamp(12px,3.6vw,16px)}
+
+#view-dash .bigbtn{flex:1.05 1 0}
+#view-dash .dashactions{flex:.85 1 0;min-height:78px}
+@media (max-height:800px){#view-dash .dashactions{min-height:70px}}
+@media (max-height:640px){#view-dash .dashactions{min-height:60px}#view-dash .dashactions .reportcard .ic{font-size:20px}}
 </style>
 </head>
 <body>
@@ -432,8 +471,10 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
     <button data-go="names"><span class="ic">📋</span>الأسماء</button>
     <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
   </div>
-  <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
-  <button class="reportcard" id="dashReportFull" style="background:#5e1224"><span class="ic">🧾</span>تقرير مدعم بإيصالاته</button>
+  <div class="dashactions">
+    <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
+    <button class="reportcard" id="dashReportFull" style="background:#5e1224"><span class="ic">🧾</span>تقرير مدعم بإيصالاته</button>
+  </div>
   <div class="smallicons">
     <button class="s-err" id="dashErrors"><span class="ic">🔎</span>تدقيق الأخطاء والمكرر</button>
     <button data-go="trash"><span class="ic">🗑️</span>المحذوفات</button>
@@ -2482,7 +2523,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v52';
+var APP_BUILD='v54';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

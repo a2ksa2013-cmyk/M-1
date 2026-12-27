@@ -179,7 +179,7 @@ tr:nth-child(even) td{background:#fff8e6}
   <div class="sheet">
     <h2>معاينة الإيصال</h2>
     <div id="ocrNote" style="font-size:21px;text-align:center"></div>
-    <label>الأسماء (كل اسم في سطر)</label>
+    <label>الأسماء مرقّمة (كل اسم في سطر)</label>
     <textarea id="pvNames" rows="4"></textarea>
     <div class="row2">
       <div><label>العدد</label><input id="pvCount" type="number" inputmode="numeric" min="0"></div>
@@ -291,7 +291,7 @@ $('micBtn').onclick=function(){listen(function(t){$('searchInput').value=t;doSea
 
 /* ---------- استخراج الإيصال ---------- */
 var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
-var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم'];
+var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr'];
 function cleanNameChunk(chunk){
   var words=String(chunk||'').replace(/[:：\-–—_#*()\[\]|]/g,' ').split(/\s+/).filter(function(w){
     if(!/^[؀-ۿ]{2,}$/.test(w))return false;
@@ -308,13 +308,12 @@ function remarkNames(clean){
   var m=clean.match(/(المشاركين|المشاركون|المساهمين|ملاحظات|Remark)/i);
   if(!m)return[];
   var seg=clean.slice(m.index);
-  seg=seg.split(/Al\s?Rajhi|Alrajhibank|920\s*003|www\.|https?:/i)[0];
-  seg=seg.replace(/\s+/g,' ');
+  seg=seg.split(/Al\s?Rajhi|Alrajhibank|920\s*003|www\.|https?:|Available|AppGallery|Google\s*Play|App\s*Store/i)[0];
   var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1;
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
     if(num!==expect)continue;
-    var name=cleanNameChunk(mm[2]);
+    var chunk=mm[2].split(/\n/).map(function(x){return x.trim()}).filter(Boolean)[0]||'';var name=cleanNameChunk(chunk);
     if(name){names.push(name);expect++}
   }
   if(names.length>=2)return names;
@@ -368,14 +367,14 @@ function pdfText(file){
 }
 var pendingFileName='',pendingFile=null,lastReceiptFile=null;
 function openPreview(parsed,note){
-  $('pvNames').value=parsed.names.join('\n');
+  $('pvNames').value=parsed.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');$('pvNames').rows=Math.min(Math.max(parsed.names.length,4),12);
   $('pvCount').value=parsed.count||'';
   $('pvAmount').value=parsed.amount||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
-  $('previewModal').classList.remove('hidden');auditPreview();
+  $('previewModal').classList.remove('hidden');$('pvNames').scrollTop=0;auditPreview();
 }
 function auditPreview(){
-  var names=$('pvNames').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+  var names=$('pvNames').value.split('\n').map(function(s){return s.trim().replace(/^[0-9٠-٩]+\s*[-.)]\s*/,'').trim()}).filter(Boolean);
   var count=parseInt($('pvCount').value,10)||0,amount=parseInt($('pvAmount').value,10)||0;
   var msgs=[];
   if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة '+fmt(names.length)+' والعدد المدخل '+fmt(count));

@@ -334,12 +334,16 @@ function mergeState(remote){
   saveLocal();
 }
 function cloudPull(){
-  return fetch(CLOUD.url+'/rest/v1/campaign_state?id=eq.'+CLOUD.row+'&select=data',{headers:cloudHeaders()})
+  return fetch(CLOUD.url+'/rest/v1/campaign_state?id=eq.'+CLOUD.row+'&select=data',{headers:cloudHeaders(),cache:'no-store'})
   .then(function(r){return r.json()}).then(function(rows){
     if(rows&&rows[0]&&rows[0].data)mergeState(rows[0].data);
     refresh();
-  }).catch(function(){});
+    return true;
+  }).catch(function(){return false});
 }
+/* جلب أحدث نسخة سحابية قبل تدقيق التكرار، حتى يشمل ما أضافه
+   بقية أعضاء اللجنة (راضي وتركي وعياش) من أجهزتهم وحساباتهم. */
+function cloudPullFresh(){return cloudPull()}
 /* صورة كل إيصال تُحفظ سحابياً في صف مستقل خاص بها، حتى لا تثقل
    مزامنة البيانات الأساسية، وتُجلب عند فتح قسم الإيصالات. */
 function imgRowId(rid){return CLOUD.row+'-img-'+rid}
@@ -684,6 +688,8 @@ function openPreview(parsed,note){
   $('pvAmount').value=parsed.amount||'';$('pvOpNo').value=parsed.opNo||'';
   $('ocrNote').textContent=note||'راجع الأسماء والعدد والمبلغ ثم أكّد';
   $('previewModal').classList.remove('hidden');$('pvNames').scrollTop=0;auditPreview();
+  /* تدقيق التكرار بعد المعاينة على أحدث بيانات السحابة من جميع الأعضاء */
+  cloudPullFresh().then(function(){if(!$('previewModal').classList.contains('hidden'))auditPreview()});
 }
 function auditPreview(){
   var names=$('pvNames').value.split('\n').map(function(s){return s.trim().replace(/^[0-9٠-٩]+\s*[-.)]\s*/,'').trim()}).filter(Boolean);
@@ -693,8 +699,23 @@ function auditPreview(){
   if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة <bdi dir="ltr">'+fmt(names.length)+'</bdi> والعدد المدخل <bdi dir="ltr">'+fmt(count)+'</bdi>');
   if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(count*PER)+'</bdi> والمبلغ <bdi dir="ltr">'+fmt(amount)+'</bdi>، راجع التدقيق');
   if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(amount)+'</bdi> يطابق المبلغ</span>');
-  if(names.length&&amount&&typeof findDuplicateReceipt==='function'&&findDuplicateReceipt({names:names,amount:amount,count:count,opNo:opNo}))
-    msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً، ولن يُضاف مرة أخرى</span>');
+  var dupReceipt=(names.length&&amount&&typeof findDuplicateReceipt==='function')
+    ?findDuplicateReceipt({names:names,amount:amount,count:count,opNo:opNo}):null;
+  if(dupReceipt)
+    msgs.push('<span class="bad">⚠️ هذا الإيصال تم إضافته سابقاً'+(dupReceipt.by?' بواسطة '+esc(dupReceipt.by):'')+(dupReceipt.ts?' بتاريخ '+esc(fmtDate(dupReceipt.ts)):'')+'، ولن يُضاف مرة أخرى</span>');
+  /* تدقيق تكرار الأسماء: مكررة داخل المعاينة، أو مسجلة سابقاً عند أي عضو */
+  var seenN={},dupInList=[],alreadyReg=[];
+  names.forEach(function(n){
+    var k=norm(normalizeQarawi(n));
+    if(seenN[k]){if(dupInList.indexOf(n)<0)dupInList.push(n);return}
+    seenN[k]=1;
+    var reg=S.participants.filter(function(p){return norm(p.name)===k})[0];
+    if(reg)alreadyReg.push({name:n,by:reg.by||''});
+  });
+  if(dupInList.length)
+    msgs.push('<span class="bad">⚠️ أسماء مكررة في المعاينة ستُحذف قبل التسجيل: '+dupInList.map(esc).join('، ')+'</span>');
+  if(alreadyReg.length&&!dupReceipt)
+    msgs.push('<span class="bad">⚠️ أسماء مسجلة سابقاً ستُحذف قبل التسجيل: '+alreadyReg.map(function(x){return esc(x.name)+(x.by?' (بواسطة '+esc(x.by)+')':'')}).join('، ')+'</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   /* إبراز الاسم المشكوك فيه ليعدّله المرسل ويؤكد عليه قبل الإرسال */
   var doubtful=[];
@@ -710,7 +731,7 @@ function auditPreview(){
     $('pvDoubt').innerHTML='';$('pvDoubt').classList.add('hidden');
     $('pvDoubtOkWrap').classList.add('hidden');
   }
-  return{names:names,count:count,amount:amount,opNo:opNo,doubtful:doubtful};
+  return{names:names,count:count,amount:amount,opNo:opNo,doubtful:doubtful,dupReceipt:dupReceipt,dupInList:dupInList,alreadyReg:alreadyReg};
 }
 ['pvNames','pvCount','pvAmount','pvOpNo'].forEach(function(id){$(id).addEventListener('input',auditPreview)});
 function startUpload(source){
@@ -764,14 +785,44 @@ function findDuplicateReceipt(a){
   return null;
 }
 function doConfirm(){
+  /* قبل التسجيل: جلب أحدث بيانات السحابة حتى يعمل منع التكرار
+     عبر حسابات جميع أعضاء اللجنة، لا على هذا الجهاز فقط. */
+  toast('جارٍ تدقيق التكرار…');
+  cloudPullFresh().then(function(){doConfirmChecked()});
+}
+function doConfirmChecked(){
   var a=auditPreview();
   a.names=a.names.map(normalizeQarawi).filter(Boolean);
   if(!a.count)a.count=a.names.length;
   if(!a.amount)a.amount=a.count*PER;
   if(!a.names.length){toast('اكتب اسماً واحداً على الأقل');return}
-  if(findDuplicateReceipt(a)){
-    alert('هذا الإيصال تم إضافته سابقاً');
+  var dupR=findDuplicateReceipt(a);
+  if(dupR){
+    var dupMsg='هذا الإيصال تم إضافته سابقاً'+(dupR.by?' بواسطة '+dupR.by:'')+(dupR.ts?' بتاريخ '+fmtDate(dupR.ts):'')+'، ولن يُضاف مرة أخرى';
+    alert(dupMsg);
     toast('هذا الإيصال تم إضافته سابقاً');
+    return;
+  }
+  /* حذف المكرر قبل التسجيل: مكرر داخل القائمة أو مسجل سابقاً عند أي عضو،
+     مع تنبيه وإظهار القائمة بعد التنظيف ليؤكد المرسل من جديد. */
+  var seenC={},cleanNames=[],removedNames=[];
+  a.names.forEach(function(n){
+    var k=norm(n);
+    if(seenC[k]){removedNames.push(n);return}
+    seenC[k]=1;
+    if(S.participants.some(function(p){return norm(p.name)===k})){removedNames.push(n);return}
+    cleanNames.push(n);
+  });
+  if(removedNames.length){
+    var oldCount=a.count,oldAmount=a.amount;
+    $('pvNames').value=cleanNames.map(function(n,i){return (i+1)+'- '+n}).join('\n');
+    $('pvNames').rows=Math.min(Math.max(cleanNames.length,4),8);
+    $('pvCount').value=cleanNames.length;
+    if(oldAmount===oldCount*PER)$('pvAmount').value=cleanNames.length*PER;
+    auditPreview();
+    alert('⚠️ دقّقنا التكرار وحذفنا المكرر قبل التسجيل:\n'+removedNames.join('\n')+
+      '\n\nراجع الأسماء والعدد والمبلغ بعد الحذف، ثم اضغط تأكيد وتسجيل من جديد.');
+    toast('حُذف المكرر، راجع ثم أكّد من جديد');
     return;
   }
   if(a.doubtful&&a.doubtful.length&&!$('pvDoubtOk').checked){
@@ -1095,12 +1146,19 @@ function duplicateExtras(){
   var seenR={},extraR=[];
   S.receipts.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(r){
     var k=(r.names||[]).map(norm).sort().join('|')+'#'+(r.amount||0);
-    if(seenR[k])extraR.push(r);else seenR[k]=r;
+    var ok=r.opNo?'op:'+r.opNo:'';
+    if((ok&&seenR[ok])||seenR[k])extraR.push(r);
+    else{seenR[k]=r;if(ok)seenR[ok]=r}
   });
   return{participants:extraP,receipts:extraR};
 }
 function askDeleteDuplicates(){
   if(!isAyashAdmin()){toast('هذه الإدارة لعياش فقط');return}
+  /* تدقيق التكرار على أحدث بيانات السحابة من جميع الأعضاء */
+  toast('جارٍ تدقيق التكرار…');
+  cloudPullFresh().then(function(){askDeleteDuplicatesChecked()});
+}
+function askDeleteDuplicatesChecked(){
   var d=duplicateExtras();
   if(!d.participants.length&&!d.receipts.length){toast('لا يوجد مكرر ✓');return}
   var names=d.participants.map(function(p){return p.name}).join('، ');
@@ -1317,7 +1375,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v20';
+var APP_BUILD='v21';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

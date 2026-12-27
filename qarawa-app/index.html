@@ -514,6 +514,10 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
     <button class="primary" id="dlPdfBtn" style="font-size:30px;padding:20px">📕 تنزيل PDF</button>
     <button class="secondary" id="dlImageBtn" style="font-size:28px;padding:18px">🖼️ تنزيل صورة</button>
     <button class="secondary" id="dlPrintBtn" style="font-size:28px;padding:18px">🖨️ طباعة الكشف</button>
+    <div style="font-size:24px;text-align:center;margin-top:14px;line-height:1.7;font-weight:700">إرسال التقرير PDF إلى عضو اللجنة عبر واتساب:</div>
+    <button class="secondary" data-report-wa="0" style="font-size:26px;padding:16px">💬 إرسال لتركي صالح الهولا</button>
+    <button class="secondary" data-report-wa="1" style="font-size:26px;padding:16px">💬 إرسال لراضي عودة حضيري</button>
+    <button class="secondary" data-report-wa="2" style="font-size:26px;padding:16px">💬 إرسال لعياش الأسمر العياش</button>
     <button class="secondary" id="dlClose">إغلاق</button>
   </div>
 </div>
@@ -2199,7 +2203,13 @@ function openReportModal(mode){
   $('dlTitle').textContent=mode==='full'?'🧾 تقرير مدعم بإيصالاته':'📋 إنشاء تقرير';
   $('dlImageBtn').classList.toggle('hidden',mode==='full');
   $('dlPrintBtn').textContent=mode==='full'?'🖨️ طباعة التقرير المدعم':'🖨️ طباعة الكشف';
+  var self=actingAs||me;
+  document.querySelectorAll('[data-report-wa]').forEach(function(b){
+    var member=MEMBERS[parseInt(b.getAttribute('data-report-wa'),10)];
+    b.style.display=(self&&member.id===self.id)?'none':'';
+  });
   $('dlModal').classList.remove('hidden');
+  prepareReportPdf();
 }
 function fullDate(){
   var d=new Date();
@@ -2385,6 +2395,62 @@ function printReport(){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
   else setTimeout(go,60);
 }
+
+/* إرسال التقرير واتساب عضواً عضواً: ملف PDF فعلي بمشاركة النظام،
+   ولا يُرسل رابط blob أبداً (واتساب يرفضه وتظهر «تعذّر إرسال الرسالة»).
+   يُجهَّز الملف عند فتح النافذة حتى تبقى المشاركة بضغطة العضو مباشرة. */
+var reportPdfCache=null;
+function reportPdfName(){return dlMode==='full'?'تقرير-المشاركة-بحملة-دية-حامد-مفلح-العواجي-مدعم-بالإيصالات.pdf':'كشف-أسماء-لجنة-القراوعة.pdf'}
+function buildReportPdf(){
+  if(dlMode==='full')return fontsReady().then(fullReportCanvases).then(makePdfFromCanvases);
+  return fontsReady().then(function(){return pdfBlob()});
+}
+function prepareReportPdf(){
+  var mode=dlMode;
+  reportPdfCache={mode:mode,blob:null,promise:null};
+  reportPdfCache.promise=buildReportPdf().then(function(b){
+    if(reportPdfCache&&reportPdfCache.mode===mode)reportPdfCache.blob=new Blob([b],{type:'application/pdf'});
+    return reportPdfCache.blob;
+  }).catch(function(){return null});
+}
+function reportWaText(member){
+  var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};
+  return 'السلام عليكم '+member.name+'، '+(dlMode==='full'?'تقرير مدعم بإيصالاته':'تقرير')+' لجنة عشيرة القراوعة — حملة دية حامد مفلح العواجي.\n'+reportDate()+'\nعدد المشاركين: '+fmt(t.count)+'، إجمالي المبالغ: '+fmt(t.amount)+' ريال.';
+}
+function sendReportToMember(member){
+  var self=actingAs||me;
+  if(self&&member.id===self.id){toast('هذا رقمك، اختر عضواً آخر من اللجنة');return}
+  toast('جارٍ تجهيز التقرير للإرسال…');
+  var ready=(reportPdfCache&&reportPdfCache.mode===dlMode)?reportPdfCache.promise:buildReportPdf().then(function(b){return new Blob([b],{type:'application/pdf'})}).catch(function(){return null});
+  ready.then(function(blob){
+    if(!blob||!blob.size){toast('تعذّر تجهيز التقرير، حاول مرة أخرى');return}
+    var file=null;
+    try{file=new File([blob],reportPdfName(),{type:'application/pdf'})}catch(e){}
+    var text=reportWaText(member);
+    if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      navigator.share({files:[file],title:'تقرير لجنة عشيرة القراوعة',text:text}).then(function(){
+        $('dlModal').classList.add('hidden');toast('اختر واتساب ثم '+member.name+' ✓');
+      }).catch(function(err){
+        if(err&&err.name==='AbortError')return;
+        fallbackReportWhatsApp(member,blob,text);
+      });
+    }else{
+      fallbackReportWhatsApp(member,blob,text);
+    }
+  });
+}
+function fallbackReportWhatsApp(member,blob,text){
+  /* لا مشاركة ملفات بهذا الجهاز: يُنزَّل PDF ثم يُفتح واتساب العضو بنص جاهز */
+  saveBlob(blob,reportPdfName());
+  $('dlModal').classList.add('hidden');
+  toast('نُزّل التقرير PDF، أرفقه من زر + في محادثة '+member.name);
+  setTimeout(function(){
+    openWhatsApp(member.wa,text+'\nأرفق ملف التقرير المنزّل من زر + في المحادثة.');
+  },900);
+}
+document.querySelectorAll('[data-report-wa]').forEach(function(b){
+  b.onclick=function(){sendReportToMember(MEMBERS[parseInt(b.getAttribute('data-report-wa'),10)])};
+});
 if($('dlExcel'))$('dlExcel').onclick=downloadExcel;
 if($('dlReport'))$('dlReport').onclick=function(){openReportModal('names')};
 $('dlClose').onclick=function(){$('dlModal').classList.add('hidden')};
@@ -2400,7 +2466,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v47';
+var APP_BUILD='v48';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

@@ -196,7 +196,12 @@ tr:nth-child(even) td{background:#fff8e6}
   <div class="sheet">
     <h2>تم التسجيل ✓</h2>
     <p class="dua">جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p>
-    <button class="primary" id="duaWa">إرسال عبر واتساب</button>
+    <button class="primary" id="duaWa">💬 إرسال الإيصال والأسماء للجنة الثلاثة</button>
+    <div style="font-size:20px;text-align:center;margin-top:8px;line-height:1.6">اختر واتساب وحدّد أعضاء اللجنة الثلاثة ثم اضغط إرسال، فتصلهم صورة الإيصال والأسماء مرقّمة معاً.<br>أو أرسل لكل عضو مباشرة:</div>
+    <button class="secondary" data-wa-member="0">💬 إرسال لتركي صالح الهولا</button>
+    <button class="secondary" data-wa-member="1">💬 إرسال لراضي عودة حضيري</button>
+    <button class="secondary" data-wa-member="2">💬 إرسال لعياش الأسمر العياش</button>
+    <div style="font-size:19px;text-align:center;margin-top:8px;line-height:1.6">زر العضو يفتح محادثته في واتساب والرسالة جاهزة، ولإرفاق الصورة اضغط + في المحادثة واختر صورة الإيصال.</div>
     <button class="secondary" id="duaClose">إغلاق</button>
   </div>
 </div>
@@ -205,8 +210,8 @@ tr:nth-child(even) td{background:#fff8e6}
 
 <script>
 'use strict';
-var MEMBERS=[{id:'turki',name:'تركي صالح الهولا'},{id:'radi',name:'راضي عودة حضيري'},{id:'ayash',name:'عياش الأسمر العياش'}];
-var PER=800, AYASH_WA='966500324324';
+var MEMBERS=[{id:'turki',name:'تركي صالح الهولا',wa:'966509295566'},{id:'radi',name:'راضي عودة حضيري',wa:'966504235650'},{id:'ayash',name:'عياش الأسمر العياش',wa:'966500324324'}];
+var PER=800;
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'qarawa-app'};
 var LS='qarawaAppV1';
 var S={participants:[],receipts:[],pins:{}};
@@ -362,7 +367,7 @@ function pdfText(file){
     return Promise.all(pages).then(function(a){return a.join('\n')});
   });
 }
-var pendingFileName='';
+var pendingFileName='',pendingFile=null,lastReceiptFile=null;
 function openPreview(parsed,note){
   $('pvNames').value=parsed.names.join('\n');
   $('pvCount').value=parsed.count||'';
@@ -388,7 +393,7 @@ function startUpload(source){
 $('uploadBtn').onclick=function(){startUpload('app')};
 $('fileInput').addEventListener('change',function(){
   var f=this.files&&this.files[0];if(!f)return;
-  pendingFileName=f.name||'إيصال';
+  pendingFileName=f.name||'إيصال';pendingFile=f;
   toast('جارٍ قراءة الإيصال…');
   var isPdf=/pdf/i.test(f.type)||/\.pdf$/i.test(f.name);
   var job=isPdf?pdfText(f):ocrImage(f);
@@ -412,17 +417,46 @@ $('pvConfirm').onclick=function(){
     if(!exists)S.participants.push({id:uid(),name:name,amount:perName,receiptId:rid,source:uploadSource,by:by,ts:now+idx});
   });
   lastReceipt={id:rid,names:a.names,count:a.count,amount:a.amount,source:uploadSource,by:by,file:pendingFileName,ts:now};
+  lastReceiptFile=pendingFile;
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
   cloudPush();refresh();
   $('duaModal').classList.remove('hidden');
 };
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
+function waMessage(){
+  var numbered=lastReceipt.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');
+  return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال';
+}
+function copyText(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
+}
 $('duaWa').onclick=function(){
   if(!lastReceipt)return;
-  var msg='السلام عليكم، تمت المشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'): '+lastReceipt.names.join('، ')+'\nالمبلغ: '+lastReceipt.amount+' ريال\nجزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.';
-  window.location.href='https://wa.me/'+AYASH_WA+'?text='+encodeURIComponent(msg);
+  var msg=waMessage();
+  copyText(msg);
+  var file=lastReceiptFile;
+  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],text:msg,title:'إيصال حملة دية حامد مفلح العواجي'}).catch(function(){});
+    toast('اختر واتساب وحدّد أعضاء اللجنة الثلاثة ثم اضغط إرسال');
+    return;
+  }
+  if(navigator.share){
+    navigator.share({text:msg,title:'إيصال حملة دية حامد مفلح العواجي'}).catch(function(){});
+    toast('اختر واتساب وحدّد الأعضاء الثلاثة، وأرفق صورة الإيصال من +');
+    return;
+  }
+  toast('المشاركة غير مدعومة هنا، استخدم أزرار الأعضاء بالأسفل');
 };
+document.querySelectorAll('[data-wa-member]').forEach(function(b){
+  b.onclick=function(){
+    if(!lastReceipt)return;
+    var member=MEMBERS[parseInt(b.getAttribute('data-wa-member'),10)];
+    var msg=waMessage();
+    copyText(msg);
+    window.location.href='https://wa.me/'+member.wa+'?text='+encodeURIComponent(msg);
+  };
+});
 
 /* ---------- اللجنة ---------- */
 $('committeeBtn').onclick=function(){show('gate')};

@@ -1,4 +1,4 @@
-var CACHE='qarawa-app-v24';
+var CACHE='qarawa-app-v25';
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -16,10 +16,14 @@ self.addEventListener('fetch',function(e){
   /* مشاركة إيصال من واتساب إلى التطبيق (أندرويد) */
   if(e.request.method==='POST'&&new URL(e.request.url).pathname.slice(-12)==='share-target'){
     e.respondWith(e.request.formData().then(function(fd){
-      var f=fd.get('receipt');
-      if(!f)return Response.redirect('./index.html',303);
+      var files=fd.getAll('receipt').filter(function(f){return f&&f.size});
+      if(!files.length)return Response.redirect('./index.html',303);
       return caches.open('qarawa-shared').then(function(c){
-        return c.put('shared-receipt',new Response(f,{headers:{'Content-Type':f.type||'image/jpeg'}}));
+        var jobs=files.map(function(f,i){
+          return c.put('shared-receipt-'+i,new Response(f,{headers:{'Content-Type':f.type||'image/jpeg'}}));
+        });
+        jobs.push(c.put('shared-count',new Response(String(files.length),{headers:{'Content-Type':'text/plain'}})));
+        return Promise.all(jobs);
       }).then(function(){return Response.redirect('./index.html?shared=whatsapp',303)});
     }).catch(function(){return Response.redirect('./index.html',303)}));
     return;

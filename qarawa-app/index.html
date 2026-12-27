@@ -133,7 +133,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <div class="t2">لرفع الإيصال</div>
     <div class="t3">واختر صورة الإيصال من جوالك</div>
   </button>
-  <input type="file" id="fileInput" accept="image/*,.pdf" class="hidden">
+  <input type="file" id="fileInput" accept="image/*,.pdf" multiple class="hidden">
   <section class="frame" aria-label="تأكد من اسمك">
     <h2>🔍 تأكد من اسمك</h2>
     <div class="searchrow">
@@ -243,8 +243,8 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   <div class="sheet">
     <h2>💬 ربط واتساب</h2>
     <p style="font-size:24px;line-height:1.8;text-align:center">من واتساب إلى التطبيق مباشرة:<br>
-    <b>أندرويد:</b> في واتساب اضغط مشاركة الصورة واختر «لجنة القراوعة» فيصل الإيصال هنا مباشرة.<br>
-    <b>آيفون:</b> احفظ الصورة من واتساب ثم اخترها بالزر الكبير تحت، أو انسخها والصقها.</p>
+    <b>أندرويد:</b> في واتساب حدّد صورة الإيصال أو عدة صور واضغط مشاركة واختر «لجنة القراوعة» فتصل هنا مباشرة وتُقرأ وتُسجَّل واحداً بعد واحد.<br>
+    <b>آيفون:</b> آيفون لا يسمح بظهور التطبيق في قائمة مشاركة واتساب؛ انسخ الصورة من واتساب ثم الصقها هنا، أو احفظها واخترها بالزر الكبير تحت (تقدر تختار عدة صور مرة واحدة).</p>
     <button class="primary" id="waPickBtn" style="font-size:30px;padding:20px">⬇️ اختيار إيصال من واتساب</button>
     <button class="secondary" id="waPasteBtn" style="font-size:26px;padding:16px">📋 لصق صورة منسوخة</button>
     <button class="secondary" id="waOpenBtn" style="font-size:26px;padding:16px">💬 فتح واتساب</button>
@@ -928,9 +928,41 @@ function startUpload(source){
   $('fileInput').value='';$('fileInput').click();
 }
 $('uploadBtn').onclick=function(){startUpload('app')};
-$('fileInput').addEventListener('change',function(){
-  var f=this.files&&this.files[0];if(!f)return;
+/* طابور الإيصالات المشتركة/المختارة: تُقرأ وتُسجَّل واحداً بعد واحد */
+var receiptQueue=[],queueBusy=false;
+function queueReceipts(files,source){
+  var list=[].slice.call(files||[]).filter(function(f){return f&&(/image\//.test(f.type)||/pdf/i.test(f.type)||/\.(jpe?g|png|webp|heic|pdf)$/i.test(f.name||''))});
+  if(!list.length)return false;
+  uploadSource=source||uploadSource||'app';
+  list.forEach(function(f){receiptQueue.push(f)});
+  if(list.length>1||receiptQueue.length>1)toast('وصل '+receiptQueue.length+' إيصال، تُقرأ وتُسجَّل واحداً بعد واحد');
+  nextQueuedReceipt();
+  return true;
+}
+function nextQueuedReceipt(){
+  if(queueBusy||!receiptQueue.length)return;
+  if(!$('previewModal').classList.contains('hidden')||!$('duaModal').classList.contains('hidden'))return;
+  queueBusy=true;
+  var f=receiptQueue.shift();
   handleReceiptFile(f);
+}
+function queueDone(){
+  queueBusy=false;
+  if(receiptQueue.length)setTimeout(nextQueuedReceipt,350);
+}
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files.length)queueReceipts(this.files,uploadSource);
+});
+/* لصق صورة منسوخة من واتساب مباشرة في التطبيق (آيفون وأندرويد وكمبيوتر) */
+document.addEventListener('paste',function(e){
+  var files=e.clipboardData&&e.clipboardData.files;
+  if(files&&files.length&&queueReceipts(files,'whatsapp'))e.preventDefault();
+});
+/* سحب الصور وإفلاتها على التطبيق مباشرة */
+['dragover','drop'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
+document.addEventListener('drop',function(e){
+  var files=e.dataTransfer&&e.dataTransfer.files;
+  if(files&&files.length)queueReceipts(files,'whatsapp');
 });
 function handleReceiptFile(f){
   pendingFileName=f.name||'إيصال';pendingFile=f;
@@ -945,7 +977,7 @@ function handleReceiptFile(f){
     openPreview({names:[],count:0,amount:0},'تعذّرت القراءة التلقائية، اكتب الأسماء والعدد والمبلغ ثم أكّد');
   });
 }
-$('pvCancel').onclick=function(){$('previewModal').classList.add('hidden')};
+$('pvCancel').onclick=function(){$('previewModal').classList.add('hidden');queueDone()};
 $('pvConfirm').onclick=function(){
   /* ننتظر تجهيز صورة الإيصال المحفوظة قبل التسجيل */
   if(pendingReady){var p=pendingReady;pendingReady=null;p.then(function(){doConfirm()});return}
@@ -1034,8 +1066,9 @@ function doConfirmChecked(){
   $('previewModal').classList.add('hidden');
   cloudPush();refresh();
   refreshWaButtons();$('duaModal').classList.remove('hidden');
+  queueBusy=false;
 }
-$('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
+$('duaClose').onclick=function(){$('duaModal').classList.add('hidden');queueDone()};
 function waMessage(){
   var numbered=lastReceipt.names.map(function(n,i){return (i+1)+'- '+n}).join('\n');
   return 'السلام عليكم، إيصال مشاركة بحملة دية حامد مفلح العواجي.\nالأسماء ('+lastReceipt.count+'):\n'+numbered+'\nالمبلغ: '+lastReceipt.amount+' ريال';
@@ -1353,15 +1386,31 @@ $('waPasteBtn').onclick=function(){
   }).catch(function(){toast('تعذّر اللصق، اختر الصورة بالزر الكبير')});
 };
 /* إيصال شاركه راضي من واتساب إلى التطبيق (أندرويد) */
-if(/[?&]shared=whatsapp/.test(location.search)&&window.caches){
-  caches.open('qarawa-shared').then(function(c){return c.match('shared-receipt')}).then(function(r){
-    if(!r)return null;
-    return r.blob().then(function(b){
-      caches.open('qarawa-shared').then(function(c){c.delete('shared-receipt')});
-      uploadSource='whatsapp';
-      handleReceiptFile(new File([b],'إيصال-واتساب'+(b.type==='application/pdf'?'.pdf':'.jpg'),{type:b.type||'image/jpeg'}));
+/* صور شاركها العضو من واتساب وغيره إلى التطبيق مباشرة (أندرويد) */
+if(/[?&]shared=/.test(location.search)&&window.caches){
+  caches.open('qarawa-shared').then(function(c){
+    return c.match('shared-count').then(function(r){return r?r.text():'1'}).then(function(n){
+      n=Math.max(1,parseInt(n,10)||1);
+      var jobs=[];
+      for(var i=0;i<n;i++)(function(i){
+        jobs.push(c.match('shared-receipt-'+i).then(function(r){return r?r.blob():null}).then(function(b){
+          c.delete('shared-receipt-'+i);
+          return b?new File([b],'إيصال-واتساب-'+(i+1)+(b.type==='application/pdf'?'.pdf':'.jpg'),{type:b.type||'image/jpeg'}):null;
+        }));
+      })(i);
+      /* توافق مع النسخة السابقة: ملف واحد باسم shared-receipt */
+      jobs.push(c.match('shared-receipt').then(function(r){return r?r.blob():null}).then(function(b){
+        c.delete('shared-receipt');
+        return b?new File([b],'إيصال-واتساب'+(b.type==='application/pdf'?'.pdf':'.jpg'),{type:b.type||'image/jpeg'}):null;
+      }));
+      c.delete('shared-count');
+      return Promise.all(jobs);
     });
+  }).then(function(files){
+    files=(files||[]).filter(Boolean);
+    if(files.length)queueReceipts(files,'whatsapp');
   }).catch(function(){});
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
 }
 /* ---------- إدارة عياش فقط: المكرر والتصفير ---------- */
 function isAyashAdmin(){return !!(me&&me.id==='ayash')}

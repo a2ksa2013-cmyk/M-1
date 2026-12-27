@@ -1219,11 +1219,10 @@ $('logoutBtn').onclick=logout;
 /* أيقونات الأعضاء بالواجهة: الدخول منها مباشرة بالرقم السري،
    والصلاحية باقية حتى الخروج فمن له جلسة يرجع للوحته دون رقم،
    وعياش يدخل حسابي تركي وراضي كما هو في askPin. */
-var MEMBER_ICONS={turki:'🦅',radi:'🌴',ayash:'⭐'};
 function renderHomeMembers(){
   $('homeMembers').innerHTML=MEMBERS.map(function(m){
     var first=m.name.split(' ')[0];
-    return '<button class="membericon" data-home-member="'+m.id+'" aria-label="دخول '+esc(m.name)+'"><span class="mic-ic">'+(MEMBER_ICONS[m.id]||'👤')+'</span><span class="mic-name">'+esc(first)+'</span><span class="mic-full">'+esc(m.name)+'</span></button>';
+    return '<button class="membericon" data-home-member="'+m.id+'" aria-label="دخول '+esc(m.name)+'"><span class="mic-name">'+esc(first)+'</span><span class="mic-full">'+esc(m.name)+'</span></button>';
   }).join('');
   document.querySelectorAll('[data-home-member]').forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-home-member');

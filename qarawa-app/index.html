@@ -158,7 +158,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button class="smallbtn" id="updateBtn">🔄 تحديث التطبيق</button>
     <button class="smallbtn" id="committeeBtn">👥 اللجنة</button>
   </div>
-  <div class="credit">إعداد وتصميم عياش الأسمر العياش</div>
+  <div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>
 </main>
 
 <!-- بوابة اللجنة -->
@@ -1658,7 +1658,7 @@ function drawReport(rows,startIdx,opts){
     y+=64;
   }
   x.fillStyle='#7a5a2a';x.font="32px 'NaskhOfficial',serif";
-  x.fillText('إعداد وتصميم عياش الأسمر العياش',W/2,opts.height?H-56:y+48);
+  x.fillText('إعداد وتصميم لجنة عشيرة القراوعة',W/2,opts.height?H-56:y+48);
   if(opts.pageLabel){x.font="28px 'NaskhOfficial',serif";x.fillText(opts.pageLabel,W/2,H-56)}
   return cv;
 }
@@ -1769,7 +1769,7 @@ function printReport(){
     '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
     '<table><tr><th>م</th><th>الاسم</th><th>المبلغ (ريال)</th></tr>'+
     (rows||'<tr><td colspan="3">لا أسماء بعد</td></tr>')+'</table>'+
-    '<div class="credit">إعداد وتصميم عياش الأسمر العياش</div>';
+    '<div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>';
   var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
   else setTimeout(go,60);
@@ -1789,7 +1789,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v31';
+var APP_BUILD='v32';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

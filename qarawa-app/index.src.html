@@ -219,7 +219,7 @@ var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
 var stack=['home'], stackPos=0;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(n){return Number(n||0).toLocaleString('ar-SA')}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},3200)}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -309,12 +309,19 @@ function remarkNames(clean){
   if(!m)return[];
   var seg=clean.slice(m.index);
   seg=seg.split(/Al\s?Rajhi|Alrajhibank|920\s*003|www\.|https?:|Available|AppGallery|Google\s*Play|App\s*Store/i)[0];
-  var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1;
+  /* الملاحظات قد تنقسم على سطرين في OCR: الرقم في نهاية السطر الأول
+     والاسم في بداية الثاني، وكلمة Remark قد تقع بينهما، فلا نقطع
+     عند أول سطر أبداً؛ نضمّ السطور ونحذف عناوين الحقل أينما وقعت. */
+  seg=seg.replace(/\bRemark\b/gi,' ').replace(/ملاحظات/g,' ').replace(/\s+/g,' ');
+  var names=[],re=/(\d{1,2})\s*[-.)]?\s+([^\d]+?)(?=\s+\d{1,2}\s*[-.)]?\s+|$)/g,mm,expect=1,seen={};
   while((mm=re.exec(seg))){
     var num=parseInt(mm[1],10);
-    if(num!==expect)continue;
-    var chunk=mm[2].split(/\n/).map(function(x){return x.trim()}).filter(Boolean)[0]||'';var name=cleanNameChunk(chunk);
-    if(name){names.push(name);expect++}
+    /* إن ضاع رقم أو اسم في القراءة نكمل من الرقم التالي ولا نتوقف،
+       فيظهر تنبيه التدقيق بدل فقدان بقية الأسماء كلها. */
+    if(num<expect||num>expect+2||seen[num])continue;
+    seen[num]=1;expect=num+1;
+    var name=cleanNameChunk(mm[2]);
+    if(name)names.push(name);
   }
   if(names.length>=2)return names;
   return[];
@@ -377,9 +384,9 @@ function auditPreview(){
   var names=$('pvNames').value.split('\n').map(function(s){return s.trim().replace(/^[0-9٠-٩]+\s*[-.)]\s*/,'').trim()}).filter(Boolean);
   var count=parseInt($('pvCount').value,10)||0,amount=parseInt($('pvAmount').value,10)||0;
   var msgs=[];
-  if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة '+fmt(names.length)+' والعدد المدخل '+fmt(count));
-  if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد × 800 = '+fmt(count*PER)+' والمبلغ '+fmt(amount)+'، راجع التدقيق');
-  if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد × 800 يطابق المبلغ</span>');
+  if(names.length&&count&&names.length!==count)msgs.push('⚠ عدد الأسماء المكتوبة <bdi dir="ltr">'+fmt(names.length)+'</bdi> والعدد المدخل <bdi dir="ltr">'+fmt(count)+'</bdi>');
+  if(count&&amount&&count*PER!==amount)msgs.push('⚠ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(count*PER)+'</bdi> والمبلغ <bdi dir="ltr">'+fmt(amount)+'</bdi>، راجع التدقيق');
+  if(count&&amount&&count*PER===amount)msgs.push('<span class="ok">✓ العدد <bdi dir="ltr">'+fmt(count)+' × 800 = '+fmt(amount)+'</bdi> يطابق المبلغ</span>');
   $('pvAudit').innerHTML=msgs.join('<br>');
   return{names:names,count:count,amount:amount};
 }
@@ -670,15 +677,35 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-if('serviceWorker' in navigator){
-  /* لا إعادة تحميل عند تغيّر المتحكم: على iOS standalone تسبب حلقة انهيار
-     «حدثت مشكلة بشكل متكرر». الشبكة أولاً في service worker تجلب أحدث
-     نسخة عند كل فتح، فيصل التحديث للمثبتات تلقائياً دون إعادة تحميل. */
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-    setInterval(function(){reg.update()},3600000);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update()});
+var APP_BUILD='v9';
+/* فحص نسخة أحدث عند الفتح والعودة: GitHub يرسل Cache-Control max-age=600
+   والمثبت على iOS يُستأنف من الذاكرة دون إعادة فتح، فلا يصل التحديث.
+   إن وُجدت نسخة أحدث نعيد التحميل مرة واحدة فقط لكل نسخة (حارس
+   sessionStorage) فلا تتكرر إعادة التحميل ولا تحدث حلقة الانهيار. */
+var lastBuildCheck=0;
+function checkForUpdate(){
+  var now=Date.now();
+  if(now-lastBuildCheck<30000)return;
+  lastBuildCheck=now;
+  fetch('index.html?buildcheck='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/APP_BUILD='(v\d+)'/);
+    if(m&&m[1]!==APP_BUILD){
+      try{
+        if(sessionStorage.getItem('qarawa-reloaded-for')===m[1])return;
+        sessionStorage.setItem('qarawa-reloaded-for',m[1]);
+      }catch(e){}
+      location.reload();
+    }
   }).catch(function(){});
 }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update()},3600000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update();checkForUpdate()}});
+  }).catch(function(){});
+}
+setTimeout(checkForUpdate,1500);
 refresh();cloudPull();
 setInterval(cloudPull,60000);
 window.addEventListener('online',function(){cloudPush();cloudPull()});

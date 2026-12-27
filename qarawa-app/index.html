@@ -231,7 +231,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <div class="finger">👆🧾</div>
     <div class="t1">اضغط هنا</div>
     <div class="t2">لرفع الإيصال</div>
-    <div class="t3">اختر اسم العضو الرافع ثم صورة الإيصال</div>
+    <div class="t3">اختر صورة الإيصال ثم اسم العضو الرافع عند المعاينة</div>
   </button>
   <input type="file" id="fileInput" accept="image/*,.pdf" multiple class="hidden">
   <div class="memberslabel">👥 أعضاء اللجنة — اضغط اسمك للدخول</div>
@@ -2073,7 +2073,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v39';
+var APP_BUILD='v41';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -2112,27 +2112,49 @@ function showUpdateBadge(build){
 }
 function hideUpdateBadge(){
   pendingBuild='';
+  ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
+    var b=$(id);if(b)b.classList.remove('hasupd-on');
+  });
   document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display='none'});
 }
-function checkForUpdate(){
+function buildNum(v){var m=String(v||'').match(/v(\d+)/);return m?parseInt(m[1],10):0}
+function checkForUpdate(force){
   var now=Date.now();
-  if(now-lastBuildCheck<30000)return;
+  if(!force&&now-lastBuildCheck<10000)return;
   lastBuildCheck=now;
-  fetch('index.html?buildcheck='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-    var m=t.match(/APP_BUILD='(v\d+)'/);
-    if(m&&m[1]!==APP_BUILD){
-      var first=pendingBuild!==m[1];
-      showUpdateBadge(m[1]);
+  var cur=buildNum(APP_BUILD),found=0;
+  function done(){
+    if(found>cur){
+      var first=pendingBuild!=='v'+found;
+      showUpdateBadge('v'+found);
       if(first)toast('🔔 يوجد تحديث جديد للتطبيق، اضغط زر التحديث');
     }else hideUpdateBadge();
-  }).catch(function(){});
+  }
+  var jobs=[
+    fetch('sw.js?buildcheck='+now+'-'+Math.random(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var m=t.match(/qarawa-app-v(\d+)/);if(m)found=Math.max(found,parseInt(m[1],10));
+    }).catch(function(){}),
+    fetch('index.html?buildcheck='+now+'-'+Math.random(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var m=t.match(/APP_BUILD='v(\d+)'/);if(m)found=Math.max(found,parseInt(m[1],10));
+    }).catch(function(){})
+  ];
+  Promise.all(jobs).then(done);
 }
-setInterval(function(){if(!document.hidden)checkForUpdate()},300000);
+setInterval(function(){if(!document.hidden)checkForUpdate()},120000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate(true)});
+window.addEventListener('pageshow',function(){checkForUpdate(true)});
+window.addEventListener('focus',function(){checkForUpdate(true)});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
     reg.update();
     setInterval(function(){reg.update()},3600000);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update();checkForUpdate()}});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update()});
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',function(){
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)checkForUpdate(true);
+      });
+    });
   }).catch(function(){});
 }
 setTimeout(checkForUpdate,1500);

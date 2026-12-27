@@ -575,7 +575,7 @@ function downloadExcel(){
 }
 function reportCanvas(){
   var lines=reportLines(),cv=document.createElement('canvas');
-  cv.width=1240;cv.height=180+lines.length*56;
+  cv.width=1240;cv.height=Math.max(700,180+lines.length*56);
   var x=cv.getContext('2d');
   x.fillStyle='#ffffff';x.fillRect(0,0,cv.width,cv.height);
   x.strokeStyle='#c9a227';x.lineWidth=10;x.strokeRect(24,24,cv.width-48,cv.height-48);
@@ -636,17 +636,13 @@ $('installBtn').onclick=function(){
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
 if('serviceWorker' in navigator){
+  /* لا إعادة تحميل عند تغيّر المتحكم: على iOS standalone تسبب حلقة انهيار
+     «حدثت مشكلة بشكل متكرر». الشبكة أولاً في service worker تجلب أحدث
+     نسخة عند كل فتح، فيصل التحديث للمثبتات تلقائياً دون إعادة تحميل. */
   navigator.serviceWorker.register('sw.js').then(function(reg){
-    reg.update();
     setInterval(function(){reg.update()},3600000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update()});
   }).catch(function(){});
-  var reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(reloaded)return;reloaded=true;
-    if(sessionStorage.getItem('qaUpdated'))return;
-    sessionStorage.setItem('qaUpdated','1');location.reload();
-  });
 }
 refresh();cloudPull();
 setInterval(cloudPull,60000);

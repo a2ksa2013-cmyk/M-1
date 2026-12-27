@@ -103,6 +103,10 @@ body.radi #dashErrors .ic{font-size:42px}
 .errlist{font-size:22px;line-height:1.8;text-align:right}
 .errlist .eh{font-weight:700;color:#a11;margin-top:12px}
 .errlist .okh{font-weight:700;color:#14632e;margin-top:12px}
+.updatebar{display:none;margin:0 0 12px;background:#c0392b;color:#fff;border:3px solid #c9a227;border-radius:18px;padding:12px;text-align:center;font-size:24px;font-weight:700;line-height:1.5;box-shadow:0 4px 14px rgba(192,57,43,.35)}
+.updatebar.show{display:block}
+.updatebar .upd-badge{display:inline-block;position:static;vertical-align:middle}
+.updatebar button{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:27px;font-weight:700;background:#fff;color:#a11;border:3px solid #c9a227;border-radius:14px;padding:12px;cursor:pointer}
 .hasupd{position:relative}
 .upd-badge{display:none;position:absolute;top:-8px;inset-inline-start:-8px;background:#c0392b;color:#fff;border:2px solid #fff;border-radius:999px;font-size:16px;font-weight:700;line-height:1;padding:4px 9px;box-shadow:0 2px 8px rgba(192,57,43,.5);animation:updpulse 1.2s infinite}
 .hasupd-on .upd-badge{display:block}
@@ -250,6 +254,7 @@ html,body{overflow-x:hidden}
 
 <!-- الواجهة: خاصة بأعضاء اللجنة -->
 <main id="view-home">
+  <div class="updatebar" role="alert">🔔 يوجد تحديث جديد للتطبيق<button class="updateNowBtn" type="button">🔄 تحديث الآن <span class="upd-badge" style="position:static;display:inline-block">جديد</span></button></div>
   <header>
     <div class="committee">لجنة عشيرة القراوعة</div>
     <h1>المشاركة بحملة دية حامد مفلح العواجي</h1>
@@ -296,6 +301,7 @@ html,body{overflow-x:hidden}
 <!-- لوحة العضو: اضغط هنا والأسماء والإيصالات فقط، والباقي في الإعدادات -->
 <main id="view-dash" class="hidden">
   <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl" id="dashTitle"></div><button class="navbtn" data-next>التالي</button></div>
+  <div class="updatebar" role="alert">🔔 يوجد تحديث جديد للتطبيق<button class="updateNowBtn" type="button">🔄 تحديث الآن <span class="upd-badge" style="position:static;display:inline-block">جديد</span></button></div>
   <div class="stats">
     <div class="stat"><div class="n" id="stCount">0</div><div class="l">عدد المشاركين</div></div>
     <div class="stat"><div class="n" id="stReceipts">0</div><div class="l">عدد الإيصالات</div></div>
@@ -2300,7 +2306,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v43';
+var APP_BUILD='v44';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -2321,6 +2327,7 @@ function forceUpdate(btn){
   });
 }
 $('updateBtn').onclick=function(){forceUpdate($('updateBtn'))};
+document.querySelectorAll('.updateNowBtn').forEach(function(b){b.onclick=function(){forceUpdate(b)}});
 $('dashUpdate').onclick=function(){forceUpdate($('dashUpdate'))};
 
 /* فحص نسخة أحدث عند الفتح والعودة: GitHub يرسل Cache-Control max-age=600
@@ -2335,14 +2342,15 @@ function showUpdateBadge(build){
   ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
     var b=$(id);if(b)b.classList.add('hasupd-on');
   });
-  document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display='block'});
+  document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display=''});
+  document.querySelectorAll('.updatebar').forEach(function(x){x.classList.add('show')});
 }
 function hideUpdateBadge(){
   pendingBuild='';
   ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
     var b=$(id);if(b)b.classList.remove('hasupd-on');
   });
-  document.querySelectorAll('.upd-badge').forEach(function(x){x.style.display='none'});
+  document.querySelectorAll('.updatebar').forEach(function(x){x.classList.remove('show')});
 }
 function buildNum(v){var m=String(v||'').match(/v(\d+)/);return m?parseInt(m[1],10):0}
 function checkForUpdate(force){

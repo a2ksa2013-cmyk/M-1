@@ -1617,7 +1617,19 @@ function reportLines(){
   lines.push('','إعداد وتصميم عياش الأسمر العياش');
   return lines;
 }
-function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+/* تنزيل مباشر: الملف نفسه (PDF/صورة/Excel) بامتداده ونوعه، دون أي تحويل أو صفحة HTML وسيطة */
+function saveBlob(blob,name){
+  if(!blob||!blob.size){toast('تعذّر تجهيز الملف، حاول مرة أخرى');return}
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  if(blob.type)a.type=blob.type;
+  a.rel='noopener';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},6000);
+}
+function fontsReady(){return (document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve()}
 function crc32(bytes){var table=crc32.t;if(!table){table=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}var crc=0xFFFFFFFF;for(var i=0;i<bytes.length;i++)crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
 function zipStore(files){
   var enc=new TextEncoder(),chunks=[],central=[],offset=0;
@@ -1713,8 +1725,8 @@ function pdfBlob(lines){
     return new Blob(parts,{type:'application/pdf'});
   });
 }
-function downloadImage(){canvasBlob(reportLines(),'image/png').then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
-function downloadPdf(){pdfBlob(reportLines()).then(function(b){saveBlob(b,'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
+function downloadImage(){fontsReady().then(function(){return canvasBlob(reportLines(),'image/png')}).then(function(b){saveBlob(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png');toast('تم تنزيل الصورة ✓')})}
+function downloadPdf(){fontsReady().then(function(){return pdfBlob(reportLines())}).then(function(b){saveBlob(new Blob([b],{type:'application/pdf'}),'كشف-أسماء-لجنة-القراوعة.pdf');toast('تم تنزيل PDF ✓')})}
 function printReport(){
   var t=totals();
   var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
@@ -1744,7 +1756,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v29';
+var APP_BUILD='v30';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

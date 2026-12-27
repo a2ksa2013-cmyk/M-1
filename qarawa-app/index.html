@@ -196,12 +196,11 @@ tr:nth-child(even) td{background:#fff8e6}
   <div class="sheet">
     <h2>تم التسجيل ✓</h2>
     <p class="dua">جزاك الله خيراً، وبارك الله فيك وفي مالك وأهلك، وجعل ما قدمته في موازين حسناتك، وكتب الله أجرك، ورفع قدرك في الدنيا والآخرة.</p>
-    <button class="primary" id="duaWa">💬 إرسال الإيصال والأسماء للجنة الثلاثة</button>
-    <div style="font-size:20px;text-align:center;margin-top:8px;line-height:1.6">يفتح واتساب مباشرة لعضو بعد عضو من اللجنة، والرسالة والأسماء مرقّمة جاهزة؛ ارجع واضغط الزر مرة أخرى للعضو التالي، ولإرفاق صورة الإيصال اضغط + في المحادثة.<br>أو أرسل لعضو واحد مباشرة:</div>
+    <div style="font-size:21px;text-align:center;margin-top:8px;line-height:1.7;font-weight:700">أرسل لعضو اللجنة عبر واتساب:</div>
+    <div role="alert" style="font-size:20px;text-align:center;margin:8px 0;line-height:1.7;background:#fff3cd;border:2px solid #b8860b;border-radius:12px;padding:10px">⚠️ تنبيه: بعد فتح واتساب أرفق صورة الإيصال من زر + في المحادثة ثم أرسل.</div>
     <button class="secondary" data-wa-member="0">💬 إرسال لتركي صالح الهولا</button>
     <button class="secondary" data-wa-member="1">💬 إرسال لراضي عودة حضيري</button>
     <button class="secondary" data-wa-member="2">💬 إرسال لعياش الأسمر العياش</button>
-    <div style="font-size:19px;text-align:center;margin-top:8px;line-height:1.6">زر العضو يفتح محادثته في واتساب والرسالة جاهزة، ولإرفاق الصورة اضغط + في المحادثة واختر صورة الإيصال.</div>
     <button class="secondary" id="duaClose">إغلاق</button>
   </div>
 </div>
@@ -421,7 +420,7 @@ $('pvConfirm').onclick=function(){
   S.receipts.push(lastReceipt);
   $('previewModal').classList.add('hidden');
   cloudPush();refresh();
-  waQueue=null;refreshWaButtons();$('duaModal').classList.remove('hidden');
+  refreshWaButtons();$('duaModal').classList.remove('hidden');
 };
 $('duaClose').onclick=function(){$('duaModal').classList.add('hidden')};
 function waMessage(){
@@ -430,11 +429,6 @@ function waMessage(){
 }
 function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){});}catch(e){}
-}
-var waQueue=null,waQueueReceipt=null;
-function waRecipients(){
-  var self=actingAs||me;
-  return MEMBERS.filter(function(m){return !self||m.id!==self.id});
 }
 function refreshWaButtons(){
   var self=actingAs||me;
@@ -456,16 +450,6 @@ function openWhatsApp(phone,msg){
     }
   },1600);
 }
-$('duaWa').onclick=function(){
-  if(!lastReceipt)return;
-  if(!waQueue||waQueueReceipt!==lastReceipt.id||!waQueue.length){
-    waQueue=waRecipients().slice();waQueueReceipt=lastReceipt.id;
-  }
-  var member=waQueue.shift();
-  if(!member){toast('لا يوجد عضو آخر للإرسال له');return}
-  toast('يفتح واتساب '+member.name+(waQueue.length?'، ارجع واضغط الزر مرة أخرى للعضو التالي':'، وهو آخر عضو'));
-  openWhatsApp(member.wa,waMessage());
-};
 document.querySelectorAll('[data-wa-member]').forEach(function(b){
   b.onclick=function(){
     if(!lastReceipt)return;

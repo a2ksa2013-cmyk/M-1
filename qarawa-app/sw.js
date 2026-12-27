@@ -1,10 +1,34 @@
-var CACHE='qarawa-app-v46';
+var CACHE='qarawa-app-v47';
+var VERSION=47;
+function indexBuild(text){
+  var m=String(text||'').match(/APP_BUILD='v(\d+)'/);
+  return m?parseInt(m[1],10):0;
+}
+/* تثبيت: نجلب الصفحة بعنوان مكسور الذاكرة ونتحقق أن إصدارها يطابق
+   إصدار هذا العامل قبل حفظها، فلا تُحفظ نسخة سابقة تحت اسم الجديد
+   إن تأخر نشر GitHub أو خدمته ذاكرة وسيطة. */
+function cacheIndex(c,tries){
+  return fetch('./index.html?swinstall='+Date.now()+'-'+Math.random(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.text():''})
+    .then(function(t){
+      if(t&&indexBuild(t)>=VERSION){
+        return c.put('./index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+      }
+      if(tries>1)return new Promise(function(res){setTimeout(res,2500)}).then(function(){return cacheIndex(c,tries-1)});
+      return null;
+    }).catch(function(){
+      if(tries>1)return new Promise(function(res){setTimeout(res,2500)}).then(function(){return cacheIndex(c,tries-1)});
+      return null;
+    });
+}
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(['./index.html','./manifest.json','./icon.svg'].map(function(u){
-      return fetch(u,{cache:'reload'}).then(function(r){if(r.ok)return c.put(u,r)}).catch(function(){});
-    }));
+    return Promise.all([
+      cacheIndex(c,4),
+      fetch('./manifest.json',{cache:'reload'}).then(function(r){if(r.ok)return c.put('./manifest.json',r)}).catch(function(){}),
+      fetch('./icon.svg',{cache:'reload'}).then(function(r){if(r.ok)return c.put('./icon.svg',r)}).catch(function(){})
+    ]);
   }));
 });
 self.addEventListener('activate',function(e){
@@ -32,7 +56,21 @@ self.addEventListener('fetch',function(e){
   var url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return;
   if(url.pathname.slice(-5)==='sw.js')return;
+  var isIndex=/\/(index\.html)?$/.test(url.pathname);
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(r){
+    if(isIndex&&r&&r.ok){
+      /* إن رد الخادم أو ذاكرته الوسيطة بنسخة أقدم من إصدار هذا العامل،
+         نقدّم المحفوظة الأحدث فلا يرجع التطبيق لإصدار سابق. */
+      return r.clone().text().then(function(t){
+        if(indexBuild(t)>=VERSION){
+          caches.open(CACHE).then(function(c){
+            c.put('./index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+          }).catch(function(){});
+          return r;
+        }
+        return caches.match('./index.html').then(function(m){return m||r});
+      }).catch(function(){return r});
+    }
     if(r&&r.ok&&r.type==='basic'){
       var copy=r.clone();
       caches.open(CACHE).then(function(c){c.put(e.request,copy)}).catch(function(){});

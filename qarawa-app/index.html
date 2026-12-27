@@ -248,6 +248,118 @@ html,body{overflow-x:hidden}
 #previewModal .row2>div{min-width:0}
 #previewModal .sheet textarea,#previewModal .sheet input{min-width:0}
 
+
+/* شاشة واحدة دون تمرير: الواجهة واللوحة تتمدد وتنكمش مع مقاس الجهاز،
+   وشريط التحديث إن ظهر ينكمش ما تحته بدل دفع الصفحة للتمرير */
+#view-home,#view-dash{display:flex;flex-direction:column;height:calc(100vh - 40px);height:calc(100dvh - 40px);overflow:hidden}
+#view-home>*,#view-dash>*{flex:0 1 auto;min-height:0}
+#view-home .bigbtn,#view-dash .bigbtn{flex:1.25 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#view-home .membersrow{flex:1 1 0;min-height:0}
+#view-home .membericon{min-height:0;height:100%}
+#view-dash .maincards{flex:1 1 0;min-height:0}
+#view-dash .maincards button{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#view-dash .reportcard{flex:.55 1 0;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+#view-home .bigbtn .finger{font-size:clamp(34px,7vh,64px)}
+#view-home .bigbtn .t1{font-size:clamp(36px,6.5vh,52px)}
+#view-home .bigbtn .t2{font-size:clamp(24px,4vh,32px)}
+#view-home .bigbtn .t3{font-size:clamp(16px,2.6vh,21px)}
+#view-dash .bigbtn .finger{font-size:clamp(24px,4vh,36px)}
+#view-dash .bigbtn .t1{font-size:clamp(30px,5vh,40px)}
+#view-dash .bigbtn .t2{font-size:clamp(20px,3.4vh,27px)}
+.membericon .mic-name{font-size:clamp(28px,5vh,42px)}
+.membericon .mic-full{font-size:clamp(15px,2.6vh,21px)}
+@media (max-height:720px){
+ header{padding:7px 8px}header .committee{font-size:17px}header h1{font-size:23px}header .per{font-size:18px}
+ .memberslabel{margin-top:8px;font-size:18px}.footrow{margin-top:8px}.credit{margin-top:5px;font-size:14px}
+ #view-dash .stats{margin-top:4px}#view-dash .stat .n{font-size:20px}#view-dash .lastadd{font-size:17px}
+ .smallicons button{padding:7px 2px}body.radi .smallicons button{padding:9px 2px;font-size:18px}
+ .updatebar{font-size:20px;padding:8px}.updatebar button{font-size:23px;padding:9px;margin-top:5px}
+}
+@media (max-height:800px){
+ #view-home .bigbtn .t3{display:none}
+ #view-dash .lastadd{display:none}
+ #view-dash .bigbtn .finger{display:none}
+ #view-dash .credit,#view-home .credit{display:none}
+ .topbar .ttl{font-size:21px}.navbtn{font-size:17px;padding:6px 14px}
+ #view-dash .maincards button{font-size:27px;padding:6px}
+ body.radi #view-dash .maincards button{font-size:29px;padding:6px}
+ #view-dash .maincards button .ic,body.radi #view-dash .maincards button .ic{font-size:30px}
+ #view-dash .reportcard,body.radi #view-dash .reportcard{font-size:26px;padding:6px}
+ #view-dash .reportcard .ic{font-size:26px}
+ .smallicons button{font-size:14px;padding:6px 1px}.smallicons button .ic{font-size:22px}
+ body.radi .smallicons button{font-size:16px;padding:7px 1px}body.radi .smallicons button .ic{font-size:26px}
+ .membericon{padding:8px 2px}.membericon .mic-full{margin-top:2px;line-height:1.25}
+ .bigbtn{padding:10px}
+}
+@media (max-height:680px){
+ header h1{font-size:20px}header .committee{font-size:15px}header .per{font-size:16px}
+ #view-home .bigbtn .t1{font-size:34px}#view-home .bigbtn .t2{font-size:22px}
+ #view-home .bigbtn .finger{font-size:30px}
+ .memberslabel{font-size:16px;margin-top:6px}
+ .membericon .mic-name{font-size:26px}.membericon .mic-full{font-size:13px}
+ .smallbtn{font-size:16px;padding:5px 12px}
+ #view-dash .stat{padding:3px}#view-dash .stat .n{font-size:17px}#view-dash .stat .l{font-size:13px}
+ #view-dash .bigbtn .t1{font-size:28px}#view-dash .bigbtn .t2{font-size:19px}
+ #view-dash .maincards button,body.radi #view-dash .maincards button{font-size:24px}
+ #view-dash .reportcard,body.radi #view-dash .reportcard{font-size:22px}
+ .updatebar{font-size:17px;padding:6px}.updatebar button{font-size:20px;padding:7px}
+}
+#view-dash .smallicons #dashErrors{font-size:17px;padding:10px 2px;line-height:1.35}
+#view-dash .smallicons #dashErrors .ic{display:block;font-size:28px}
+body.radi #view-dash .smallicons #dashErrors{font-size:20px;padding:13px 2px}
+body.radi #view-dash .smallicons #dashErrors .ic{font-size:34px}
+#view-dash .bigbtn{min-height:96px}
+#view-dash .maincards{min-height:104px}
+#view-dash .reportcard{min-height:54px}
+@media (max-height:800px){
+ #view-dash .smallicons #dashErrors{font-size:14px;padding:6px 1px}
+ #view-dash .smallicons #dashErrors .ic{font-size:22px}
+ body.radi #view-dash .smallicons #dashErrors{font-size:16px;padding:7px 1px}
+ body.radi #view-dash .smallicons #dashErrors .ic{font-size:26px}
+ #view-dash .bigbtn{min-height:76px}#view-dash .maincards{min-height:84px}#view-dash .reportcard{min-height:44px}
+ .membericon{padding:4px 2px}.membericon .mic-full{font-size:13px}
+}
+#view-dash .reportcard{white-space:nowrap;font-size:clamp(22px,3.4vh,30px)}
+body.radi #view-dash .reportcard{font-size:clamp(24px,3.8vh,34px)}
+#view-dash .bigbtn .finger{font-size:26px}
+#view-dash .bigbtn .t1{font-size:clamp(30px,4.6vh,38px);line-height:1.2}
+#view-dash .bigbtn .t2{font-size:clamp(20px,3.2vh,26px);line-height:1.25}
+#view-dash .stat{padding:5px 4px}#view-dash .stat .l{line-height:1.3}
+#view-dash .smallicons button{line-height:1.25}
+body.radi #view-dash .smallicons #dashErrors{font-size:17px;line-height:1.25}
+@media (max-height:900px){#view-dash .bigbtn .finger{display:none}}
+#view-dash .reportcard{font-size:clamp(20px,3vh,27px)}
+body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
+#view-dash .reportcard .ic{font-size:22px}
+.membericon .mic-name{font-size:clamp(26px,4.4vh,38px);white-space:nowrap}
+.membericon .mic-full{font-size:clamp(14px,2.3vh,19px)}
+#view-home .bigbtn{flex:1 1 0}
+#view-home .membersrow{flex:1.1 1 0}
+@media (max-height:900px){#view-home .bigbtn .t3{display:none}}
+#view-home .bigbtn .finger{font-size:clamp(28px,5vh,46px);line-height:1.1}
+#view-home .bigbtn .t1{font-size:clamp(34px,5.6vh,48px);line-height:1.2}
+#view-home .bigbtn .t2{font-size:clamp(22px,3.6vh,30px);line-height:1.25}
+.topbar .ttl{white-space:nowrap;overflow:hidden}
+@media (max-height:680px){
+ .topbar .ttl{font-size:17px}.topbar{margin-bottom:5px}
+ #view-dash .stat .l{font-size:12px}#view-dash .stat .n{font-size:15px}
+}
+.topbar .ttl{white-space:normal;font-size:22px;line-height:1.25}
+#view-dash .bigbtn{flex:1.4 1 0;min-height:88px}
+@media (max-height:800px){
+ #view-dash .bigbtn{min-height:84px}
+ #view-dash .maincards{min-height:76px}
+ .topbar .ttl{font-size:19px}
+}
+@media (max-height:620px){
+ #view-dash .stat .l{display:none}
+ .updatebar{font-size:15px;padding:5px}.updatebar button{font-size:18px;padding:6px}
+ .smallicons button,body.radi .smallicons button{font-size:12px;padding:5px 1px}
+ .smallicons button .ic,body.radi .smallicons button .ic{font-size:20px}
+ #view-dash .smallicons #dashErrors,body.radi #view-dash .smallicons #dashErrors{font-size:12px;padding:5px 1px}
+ #view-dash .smallicons #dashErrors .ic,body.radi #view-dash .smallicons #dashErrors .ic{font-size:20px}
+ #view-dash .maincards{min-height:64px}#view-dash .bigbtn{min-height:72px}
+}
 </style>
 </head>
 <body>
@@ -2288,25 +2400,62 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v46';
+var APP_BUILD='v47';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
 var updating=false;
+function waitWorker(reg){
+  return new Promise(function(res){
+    if(!reg)return res();
+    var w=reg.installing||reg.waiting;
+    if(!w)return res();
+    var done=false;function fin(){if(!done){done=true;res()}}
+    w.addEventListener('statechange',function(){if(w.state==='activated'||w.state==='redundant')fin()});
+    setTimeout(fin,8000);
+  });
+}
+function fetchBuild(){
+  return fetch('index.html?forceupdate='+Date.now()+'-'+Math.random(),{cache:'no-store'})
+    .then(function(r){return r.text()})
+    .then(function(t){var m=t.match(/APP_BUILD='v(\d+)'/);return m?parseInt(m[1],10):0})
+    .catch(function(){return 0});
+}
+/* التحديث لا يمسح الذاكرة ولا يعيد التحميل إلا بعد التحقق أن النسخة
+   الجديدة وصلت فعلاً من الخادم، فلا يرجع التطبيق لإصدار سابق إن تأخر
+   نشر GitHub أو خدمته ذاكرة وسيطة. */
 function forceUpdate(btn){
   if(updating)return;
-  updating=true;hideUpdateBadge();
+  updating=true;
+  var target=Math.max(buildNum(APP_BUILD),buildNum(pendingBuild));
   if(btn){btn.disabled=true;btn.dataset.old=btn.innerHTML;btn.innerHTML='⏳ جارٍ التحديث…'}
   toast('جارٍ تحديث التطبيق، انتظر لحظة…');
   saveLocal();
-  var jobs=[];
-  if('caches' in window)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k)}))}).catch(function(){}));
-  if('serviceWorker' in navigator)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null}).catch(function(){}));
-  jobs.push(fetch('index.html?forceupdate='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).catch(function(){return ''}));
-  Promise.all(jobs).then(function(){
-    try{sessionStorage.removeItem('qarawa-reloaded-for');sessionStorage.setItem('qarawa-open-home','1')}catch(e){}
-    location.replace(location.pathname+'?updated='+Date.now());
-  });
+  var tries=0;
+  function attempt(){
+    tries++;
+    var regP=('serviceWorker' in navigator)
+      ?navigator.serviceWorker.getRegistration().then(function(reg){
+          return reg?reg.update().then(function(){return waitWorker(reg)}):null;
+        }).catch(function(){})
+      :Promise.resolve();
+    regP.then(fetchBuild).then(function(found){
+      if(found>=target&&found>0){
+        hideUpdateBadge();
+        try{sessionStorage.setItem('qarawa-open-home','1')}catch(e){}
+        location.replace(location.pathname+'?updated='+Date.now());
+      }else if(tries<6){
+        setTimeout(attempt,2500);
+      }else{
+        updating=false;
+        if(btn){btn.disabled=false;if(btn.dataset.old)btn.innerHTML=btn.dataset.old}
+        showUpdateBadge('v'+target);
+        toast('التحديث لم يصل بعد، اضغط «تحديث الآن» بعد دقيقة');
+        setTimeout(function(){checkForUpdate(true)},60000);
+      }
+    });
+  }
+  attempt();
 }
 $('updateBtn').onclick=function(){forceUpdate($('updateBtn'))};
 document.querySelectorAll('.updateNowBtn').forEach(function(b){b.onclick=function(){forceUpdate(b)}});
@@ -2375,6 +2524,17 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
 }
 setTimeout(checkForUpdate,1500);
+/* حماية من الرجوع لإصدار سابق: نحفظ أعلى إصدار وصل الجهاز، فإن فُتح
+   إصدار أقدم منه من ذاكرة قديمة حدّث نفسه تلقائياً مرة واحدة. */
+try{
+  var maxBuild=parseInt(localStorage.getItem('qarawa-max-build')||'0',10);
+  if(buildNum(APP_BUILD)>maxBuild)localStorage.setItem('qarawa-max-build',String(buildNum(APP_BUILD)));
+  else if(buildNum(APP_BUILD)<maxBuild&&!sessionStorage.getItem('qarawa-healed')){
+    sessionStorage.setItem('qarawa-healed','1');
+    pendingBuild='v'+maxBuild;showUpdateBadge(pendingBuild);
+    setTimeout(function(){forceUpdate(document.querySelector('.updateNowBtn'))},1200);
+  }
+}catch(e){}
 /* عند فتح التطبيق: إن كانت صلاحية العضو باقية (لم يسجّل خروجاً) يدخل
    لوحته مباشرة، وإلا واجهة المشاركين كما هي. لكن بعد التحديث يفتح
    على الواجهة لا آخر صفحة، وتبقى الصلاحية فزر اللجنة يرجع للوحة. */

@@ -70,7 +70,7 @@ body.radi .grid button .ic{font-size:48px}
 body.radi .radi-hide{display:none}
 #waLinkBtn{display:none;background:#e9f9ef;border-color:#128c4a;color:#0b5c30}
 body.radi #waLinkBtn{display:block}
-body.radi .r1{order:1}body.radi .r2{order:2}body.radi .r3{order:3}body.radi .r4{order:4}body.radi .r5{order:5;grid-column:1/-1}
+body.radi .r1{order:1}body.radi .r2{order:2}body.radi .r3{order:3}body.radi .r4{order:4}body.radi .r5{order:5;grid-column:1/-1}body.radi .r6{order:6;grid-column:1/-1}
 body.radi .stat .n{font-size:36px}
 .waicon{position:relative}
 .waicon .badge{position:absolute;top:6px;left:10px;background:#1faa55;color:#fff;border-radius:999px;font-size:17px;padding:1px 10px}
@@ -189,6 +189,7 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
     <button id="dashUpdate" class="radi-hide"><span class="ic">🔄</span>تحديث التطبيق</button>
     <button id="waLinkBtn" class="r5"><span class="ic">💬⬇️</span>ربط واتساب — تنزيل إيصال</button>
     <button id="adminBtn" class="hidden"><span class="ic">⚙️</span>إدارة الأعضاء</button>
+    <button id="logoutBtn" class="r6"><span class="ic">🚪</span>خروج</button>
   </div>
   <div class="credit" id="syncNote"></div>
 </main>
@@ -271,6 +272,16 @@ td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
   </div>
 </div>
 
+<!-- تأكيد بنعم أو لا بدل كتابة كلمات مثل حذف أو تصفير -->
+<div class="modal hidden" id="yesNoModal">
+  <div class="sheet">
+    <h2 id="ynTitle"></h2>
+    <p id="ynMsg" style="font-size:24px;line-height:1.8;text-align:center;white-space:pre-line"></p>
+    <button class="primary" id="ynYes" style="font-size:30px">نعم</button>
+    <button class="secondary" id="ynNo" style="font-size:30px">لا</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -288,6 +299,16 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},3200)}
+/* تأكيد بنعم أو لا فقط، دون كتابة كلمات مثل حذف أو تصفير */
+var ynCallback=null;
+function askYesNo(title,msg,cb){
+  $('ynTitle').textContent=title;
+  $('ynMsg').textContent=msg;
+  ynCallback=cb;
+  $('yesNoModal').classList.remove('hidden');
+}
+$('ynYes').onclick=function(){$('yesNoModal').classList.add('hidden');var cb=ynCallback;ynCallback=null;if(cb)cb(true)};
+$('ynNo').onclick=function(){$('yesNoModal').classList.add('hidden');var cb=ynCallback;ynCallback=null;if(cb)cb(false)};
 function saveLocal(){
   try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){}
   /* امتلأت ذاكرة الجهاز بصور الإيصالات: نحرّر أقدم الصور المحلية فقط،
@@ -933,7 +954,42 @@ function sendReceiptToMember(member){
 }
 
 /* ---------- اللجنة ---------- */
-$('committeeBtn').onclick=function(){show('gate')};
+/* جلسة العضو تبقى صلاحيتها محفوظة على هذا الجهاز بعد الدخول بالرقم
+   السري، حتى لو أُغلق التطبيق وفُتح أو وصل تحديث، ولا تنتهي إلا
+   بضغط أيقونة «خروج» فترجع واجهة المشاركين ويُطلب الرقم من جديد.
+   تُحفظ بصمة الرقم السري مع الجلسة، فإن صُفّر الرقم أو تغيّر لم تعد
+   الجلسة صالحة. عياش وحده قد تكون جلسته بحساب عضو آخر. */
+var SESSION_LS='qarawaAppSessionV1';
+function saveSession(){
+  try{
+    if(me&&actingAs)localStorage.setItem(SESSION_LS,JSON.stringify({me:me.id,acting:actingAs.id,pin:S.pins[me.id]||'',ts:Date.now()}));
+    else localStorage.removeItem(SESSION_LS);
+  }catch(e){}
+}
+function restoreSession(){
+  try{
+    var s=JSON.parse(localStorage.getItem(SESSION_LS)||'null');
+    if(!s||!s.me||!s.acting)return false;
+    var m=MEMBERS.filter(function(x){return x.id===s.me})[0];
+    var a=MEMBERS.filter(function(x){return x.id===s.acting})[0];
+    if(!m||!a)return false;
+    if(a.id!==m.id&&m.id!=='ayash')return false;
+    if(!s.pin||S.pins[m.id]!==s.pin){localStorage.removeItem(SESSION_LS);return false}
+    me=m;actingAs=a;return true;
+  }catch(e){return false}
+}
+function logout(){
+  me=null;actingAs=null;saveSession();
+  document.body.classList.remove('radi');
+  $('adminBtn').classList.add('hidden');
+  stack=['home'];stackPos=0;show('home',false);
+  toast('تم تسجيل الخروج، رجعت واجهة المشاركين');
+}
+$('logoutBtn').onclick=logout;
+$('committeeBtn').onclick=function(){
+  /* الصلاحية باقية حتى الخروج: زر اللجنة يرجع للوحة مباشرة دون رقم */
+  if(me&&actingAs)enterAs(actingAs);else show('gate');
+};
 function renderGate(){
   $('memberList').innerHTML=MEMBERS.map(function(m){return '<button class="member" data-member="'+m.id+'">'+esc(m.name)+'</button>'}).join('');
   document.querySelectorAll('[data-member]').forEach(function(b){b.onclick=function(){askPin(b.getAttribute('data-member'))}});
@@ -979,6 +1035,7 @@ $('pinGo').onclick=function(){
 };
 function enterAs(member){
   actingAs=member;
+  saveSession();
   document.body.classList.toggle('radi',member.id==='radi');
   $('dashTitle').textContent=member.name;
   $('adminBtn').classList.toggle('hidden',!(me&&me.id==='ayash'));
@@ -1106,19 +1163,21 @@ function deleteParticipant(p,permanent){
 }
 function askDeleteName(id){
   var p=S.participants.filter(function(x){return x.id===id})[0];if(!p)return;
-  if(!confirm('حذف «'+p.name+'» من الأسماء؟\nسيُخصم مبلغه '+fmt(p.amount)+' ريال من الإجمالي، ويمكن استعادته من المحذوفات.'))return;
-  deleteParticipant(p);cloudPush();refresh();
-  toast('تم حذف '+p.name+'، ويمكن استعادته من المحذوفات');
+  askYesNo('حذف الاسم؟','حذف «'+p.name+'» من الأسماء؟\nسيُخصم مبلغه '+fmt(p.amount)+' ريال من الإجمالي، ويمكن استعادته من المحذوفات.',function(yes){
+    if(!yes)return;
+    deleteParticipant(p);cloudPush();refresh();
+    toast('تم حذف '+p.name+'، ويمكن استعادته من المحذوفات');
+  });
 }
 function askDeleteAllNames(){
   if(!S.participants.length)return;
-  if(!confirm('حذف قائمة الأسماء كلها ('+fmt(S.participants.length)+' اسماً)؟\nستبقى كلها في المحذوفات قابلة للاستعادة.'))return;
-  var word=prompt('للتأكيد اكتب: حذف');
-  if(!word||word.trim()!=='حذف'){toast('لم يُحذف شيء');return}
-  var all=S.participants.slice();
-  all.forEach(deleteParticipant);
-  cloudPush();refresh();
-  toast('تم حذف القائمة كلها ('+fmt(all.length)+' اسماً)، ويمكن استعادتها من المحذوفات');
+  askYesNo('حذف القائمة كلها؟','حذف قائمة الأسماء كلها ('+fmt(S.participants.length)+' اسماً)؟\nستبقى كلها في المحذوفات قابلة للاستعادة.',function(yes){
+    if(!yes){toast('لم يُحذف شيء');return}
+    var all=S.participants.slice();
+    all.forEach(deleteParticipant);
+    cloudPush();refresh();
+    toast('تم حذف القائمة كلها ('+fmt(all.length)+' اسماً)، ويمكن استعادتها من المحذوفات');
+  });
 }
 function restoreParticipant(t){
   var p=t.p,now=Date.now();
@@ -1142,9 +1201,11 @@ function restoreName(id){
 }
 function restoreAllNames(){
   if(!S.trash.length)return;
-  if(!confirm('استعادة كل المحذوفات ('+fmt(S.trash.length)+' اسماً)؟'))return;
-  S.trash.slice().forEach(restoreParticipant);
-  cloudPush();refresh();toast('تمت استعادة كل المحذوفات ✓');
+  askYesNo('استعادة المحذوفات؟','استعادة كل المحذوفات ('+fmt(S.trash.length)+' اسماً)؟',function(yes){
+    if(!yes)return;
+    S.trash.slice().forEach(restoreParticipant);
+    cloudPush();refresh();toast('تمت استعادة كل المحذوفات ✓');
+  });
 }
 document.querySelectorAll('#dashGrid [data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
 $('dashUpload').onclick=function(){startUpload('app')};
@@ -1206,9 +1267,10 @@ function askDeleteDuplicatesChecked(){
   var d=duplicateExtras();
   if(!d.participants.length&&!d.receipts.length){toast('لا يوجد مكرر ✓');return}
   var names=d.participants.map(function(p){return p.name}).join('، ');
-  if(!confirm('حذف المكرر؟\nأسماء مكررة: '+fmt(d.participants.length)+(names?'\n'+names:'')+
+  askYesNo('حذف المكرر؟','أسماء مكررة: '+fmt(d.participants.length)+(names?'\n'+names:'')+
     '\nإيصالات مكررة: '+fmt(d.receipts.length)+
-    '\nسيبقى الأقدم من كل مكرر، ويُخصم مبلغ المحذوف من الإجمالي.'))return;
+    '\nسيبقى الأقدم من كل مكرر، ويُخصم مبلغ المحذوف من الإجمالي.',function(yes){
+  if(!yes){toast('لم يُحذف شيء');return}
   var now=Date.now(),removedP=0,removedR=0;
   d.receipts.forEach(function(r){
     S.participants.filter(function(p){return p.receiptId===r.id}).slice()
@@ -1223,15 +1285,15 @@ function askDeleteDuplicatesChecked(){
   });
   cloudPush();refresh();renderAdmin();
   toast('تم حذف المكرر: '+fmt(removedP)+' اسماً و'+fmt(removedR)+' إيصالاً ✓');
+  });
 }
 function askResetAll(){
   if(!isAyashAdmin()){toast('هذه الإدارة لعياش فقط');return}
   if(!S.participants.length&&!S.receipts.length){toast('الأسماء والإيصالات مصفّرة أصلاً');return}
-  if(!confirm('تصفير الأسماء والإيصالات كلها؟\nالأسماء: '+fmt(S.participants.length)+
+  askYesNo('تصفير الكل؟','تصفير الأسماء والإيصالات كلها؟\nالأسماء: '+fmt(S.participants.length)+
     '\nالإيصالات: '+fmt(S.receipts.length)+
-    '\nستُنزَّل نسخة احتياطية أولاً، وتبقى الأرقام السرية كما هي.'))return;
-  var word=prompt('للتأكيد القوي اكتب: تصفير');
-  if(!word||word.trim()!=='تصفير'){toast('لم يُصفَّر شيء');return}
+    '\nستُنزَّل نسخة احتياطية أولاً، وتبقى الأرقام السرية كما هي.',function(yes){
+  if(!yes){toast('لم يُصفَّر شيء');return}
   /* نسخة احتياطية: ملف يُنزَّل على الجهاز + نسخة سحابية */
   var stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
   saveBlob(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),
@@ -1248,6 +1310,7 @@ function askResetAll(){
   S.participants=[];S.receipts=[];S.trash=[];S.trashClearedAt=now;
   cloudPush();refresh();renderAdmin();
   toast('تم تصفير الأسماء والإيصالات، والنسخة الاحتياطية نُزّلت ✓');
+  });
 }
 function renderAdmin(){
   if(!isAyashAdmin()){toast('هذه الإدارة لعياش فقط');return}
@@ -1256,7 +1319,7 @@ function renderAdmin(){
     '<section class="frame"><h2>إدارة عياش</h2>'+
     '<button class="secondary" id="dupBtn">🧹 المكرر — حذف التكرار ('+fmt(d.participants.length)+' اسماً، '+fmt(d.receipts.length)+' إيصالاً)</button>'+
     '<button class="secondary" id="resetAllBtn" style="color:#a11;border-color:#a11">🗑️ تصفير الأسماء والإيصالات</button>'+
-    '<div class="credit">التصفير بعد نسخة احتياطية وتأكيد قوي، والأرقام السرية تبقى</div></section>'+
+    '<div class="credit">التصفير بعد نسخة احتياطية وتأكيد بزر نعم، والأرقام السرية تبقى</div></section>'+
     MEMBERS.map(function(m){
       return '<section class="frame"><h2>'+esc(m.name)+'</h2>'+
       '<button class="secondary" data-enter="'+m.id+'">الدخول بحسابه</button>'+
@@ -1270,7 +1333,7 @@ $('adminBtn').onclick=function(){renderAdmin();show('admin')};
 
 /* ---------- الأمر الصوتي للجنة ---------- */
 $('voiceCmd').onclick=function(){
-  toast('قل أمرك: الأسماء، الإيصالات، واتساب، رفع إيصال، تنزيل اكسل، تنزيل بي دي اف، تنزيل صورة، طباعة، رجوع');
+  toast('قل أمرك: الأسماء، الإيصالات، واتساب، رفع إيصال، تنزيل اكسل، تنزيل بي دي اف، تنزيل صورة، طباعة، رجوع، خروج');
   listen(function(t){
     var c=norm(t);
     if(c.indexOf('اسماء')>-1||c.indexOf('الأسماء')>-1){renderList('names');show('list')}
@@ -1282,6 +1345,7 @@ $('voiceCmd').onclick=function(){
     else if(c.indexOf('صوره')>-1||c.indexOf('صورة')>-1)downloadImage();
     else if(c.indexOf('تحديث')>-1)forceUpdate($('dashUpdate'));
     else if(c.indexOf('طباع')>-1)printReport();
+    else if(c.indexOf('خروج')>-1)logout();
     else if(c.indexOf('رجوع')>-1)show('home');
     else toast('لم أفهم الأمر: '+t);
   },$('voiceCmd'));
@@ -1419,7 +1483,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v22';
+var APP_BUILD='v23';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -1470,7 +1534,9 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
 }
 setTimeout(checkForUpdate,1500);
-refresh();cloudPull();
+/* عند فتح التطبيق: إن كانت صلاحية العضو باقية (لم يسجّل خروجاً) يدخل
+   لوحته مباشرة، وإلا واجهة المشاركين كما هي. */
+if(restoreSession())enterAs(actingAs);else{refresh();cloudPull()}
 /* مزامنة فورية تقريباً: فحص كل ٨ ثوانٍ أثناء الظهور، وعند العودة
    للتطبيق أو التركيز عليه، فينعكس أي تغيير عند جميع الأعضاء. */
 setInterval(function(){

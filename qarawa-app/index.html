@@ -103,6 +103,16 @@ body.radi #dashErrors .ic{font-size:42px}
 .errlist{font-size:22px;line-height:1.8;text-align:right}
 .errlist .eh{font-weight:700;color:#a11;margin-top:12px}
 .errlist .okh{font-weight:700;color:#14632e;margin-top:12px}
+.erritem{border:2px solid #e3d3ae;border-radius:14px;padding:10px 12px;margin:8px 0;background:#fffdf7}
+.erritem .errrow{display:flex;align-items:flex-start;gap:10px}
+.erritem .errnum{font-weight:700;color:#5e1224;white-space:nowrap}
+.erritem .errtxt{flex:1;min-width:0;overflow-wrap:break-word}
+.errlist label.errsel{display:flex;align-items:center;gap:8px;font-weight:700;color:#5e1224;cursor:pointer;margin-top:8px;font-size:21px}
+.erritem input[type=checkbox],.errlist label.errall input[type=checkbox]{width:32px;height:32px;margin:0;padding:0;flex:0 0 auto;accent-color:#5e1224;cursor:pointer}
+.err-okbtn{display:inline-block;line-height:1.6;min-height:52px;vertical-align:middle;font-family:inherit;font-size:20px;font-weight:700;color:#14632e;background:#eef7ee;border:3px solid #14632e;border-radius:12px;padding:8px 14px;margin-top:8px;cursor:pointer;max-width:100%}
+.err-undobtn{color:#a11;background:#fff;border-color:#a11}
+.errlist label.errall{display:flex;align-items:center;gap:10px;font-weight:700;color:#5e1224;font-size:22px;margin:10px 0;cursor:pointer}
+#errorsFix:disabled{opacity:.45;cursor:not-allowed}
 .updatebar{display:none;margin:0 0 12px;background:#c0392b;color:#fff;border:3px solid #c9a227;border-radius:18px;padding:12px;text-align:center;font-size:24px;font-weight:700;line-height:1.5;box-shadow:0 4px 14px rgba(192,57,43,.35)}
 .updatebar.show{display:block}
 .updatebar .upd-badge{display:inline-block;position:static;vertical-align:middle}
@@ -623,7 +633,7 @@ body.radi #view-dash .smallicons button{font-size:clamp(14px,4.2vw,20px)}
   <div class="sheet">
     <h2>🔎 تدقيق الأخطاء والمكرر</h2>
     <div class="errlist" id="errorsBody"></div>
-    <button class="primary hidden" id="errorsFix">🛠️ إصلاح</button>
+    <button class="primary hidden" id="errorsFix">🛠️ إصلاح المختار</button>
     <button class="secondary" id="errorsClose">إغلاق</button>
   </div>
 </div>
@@ -677,9 +687,9 @@ var MEMBERS=[{id:'turki',name:'تركي صالح الهولا',wa:'966509295566'
 var PER=800;
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'qarawa-app'};
 var LS='qarawaAppV1';
-var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],trashReceipts:[],trashClearedAt:0,deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
+var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],trashReceipts:[],trashClearedAt:0,deletedP:{},restoredP:{},deletedR:{},restoredR:{},auditOk:{},auditOkUndo:{}};
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
-S.trash=S.trash||[];S.trashReceipts=S.trashReceipts||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
+S.trash=S.trash||[];S.trashReceipts=S.trashReceipts||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;S.auditOk=S.auditOk||{};S.auditOkUndo=S.auditOkUndo||{};
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
 var uploadMember=null, pvMember=null;
 var stack=['home'], stackPos=0;
@@ -730,6 +740,7 @@ function mergeState(remote){
   if(!remote)return;
   var dp=mergeTs(remote.deletedP,S.deletedP),rp=mergeTs(remote.restoredP,S.restoredP);
   var dr=mergeTs(remote.deletedR,S.deletedR),rr=mergeTs(remote.restoredR,S.restoredR);
+  var auditOk=mergeTs(remote.auditOk,S.auditOk),auditOkUndo=mergeTs(remote.auditOkUndo,S.auditOkUndo);
   var pinReset=mergeTs(remote.pinReset,S.pinReset),pinSetAt=mergeTs(remote.pinSetAt,S.pinSetAt);
   var trashClearedAt=Math.max(remote.trashClearedAt||0,S.trashClearedAt||0);
   var pmap={},rmap={},tmap={},trmap={};
@@ -770,7 +781,7 @@ function mergeState(remote){
      pinReset:pinReset,pinSetAt:pinSetAt,trashClearedAt:trashClearedAt,
      trash:Object.keys(tmap).map(function(k){return tmap[k]}),
      trashReceipts:Object.keys(trmap).map(function(k){return trmap[k]}),
-     deletedP:dp,restoredP:rp,deletedR:dr,restoredR:rr};
+     deletedP:dp,restoredP:rp,deletedR:dr,restoredR:rr,auditOk:auditOk,auditOkUndo:auditOkUndo};
   saveLocal();
 }
 
@@ -2178,34 +2189,86 @@ function scanErrors(){
         man('عدم تطابق مع الإيصال أو الرافع','اسم في إيصال غير موجود في الأسماء: «'+n+'» — يحتاج مراجعة اللجنة');
     });
   });
-  return{fixable:fixable,manual:manual,dup:d};
+  /* مفتاح ثابت لكل بند حتى يُعتمد «ليس خطأً» فلا يرجع في التدقيقات
+     القادمة، ويتغير المفتاح إذا تغير نص البند فيظهر من جديد. */
+  var occ={};
+  function keyed(list){
+    return list.map(function(x){
+      var base=(x.kind||'manual')+'|'+(x.id||'')+'|'+norm(x.text);
+      occ[base]=(occ[base]||0)+1;
+      x.key=base+'#'+occ[base];
+      return x;
+    });
+  }
+  var allF=keyed(fixable),allM=keyed(manual);
+  function isApproved(x){return (S.auditOk[x.key]||0)>(S.auditOkUndo[x.key]||0)}
+  return{fixable:allF.filter(function(x){return !isApproved(x)}),
+    manual:allM.filter(function(x){return !isApproved(x)}),
+    approved:allF.concat(allM).filter(isApproved),dup:d};
 }
+var showApprovedAudit=false;
 function renderErrors(){
   var plan=scanErrors();lastErrorPlan=plan;
-  var html='';
+  var admin=isAyashAdmin(),html='',num=0;
+  function itemHtml(x,fixable){
+    num++;x.num=num;
+    var h='<div class="erritem"><div class="errrow"><span class="errnum">'+fmt(num)+'-</span>'+
+      '<span class="errtxt">'+esc(x.text)+'</span></div>';
+    if(admin){
+      if(fixable)h+='<label class="errsel"><input type="checkbox" class="err-check" data-key="'+esc(x.key)+'"> اختيار هذا البند للإصلاح</label>';
+      h+='<button class="err-okbtn" data-audit-ok="'+esc(x.key)+'">✓ اعتمده صحيحاً</button>';
+    }
+    return h+'</div>';
+  }
+  function grouped(list,title,fixable){
+    var cats=[],byCat={};
+    list.forEach(function(x){var c=x.cat||'أخرى';if(!byCat[c]){byCat[c]=[];cats.push(c)}byCat[c].push(x)});
+    var out='<div class="eh">'+title+' ('+fmt(list.length)+'):</div>';
+    cats.forEach(function(c){
+      out+='<div class="eh" style="font-size:22px">'+esc(c)+' ('+fmt(byCat[c].length)+'):</div>'+
+        byCat[c].map(function(x){return itemHtml(x,fixable)}).join('');
+    });
+    return out;
+  }
   if(!plan.fixable.length&&!plan.manual.length){
     html='<div class="okh">✓ لا أخطاء إملائية ولا مكرر ولا أسماء مشوهة، البيانات سليمة</div>';
   }else{
-    function grouped(list,title){
-      var cats=[],byCat={};
-      list.forEach(function(x){var c=x.cat||'أخرى';if(!byCat[c]){byCat[c]=[];cats.push(c)}byCat[c].push(x)});
-      var out='<div class="eh">'+title+' ('+fmt(list.length)+'):</div>',n=0;
-      cats.forEach(function(c){
-        out+='<div class="eh" style="font-size:22px">'+esc(c)+' ('+fmt(byCat[c].length)+'):</div>'+
-          byCat[c].map(function(x){n++;return fmt(n)+'- '+esc(x.text)}).join('<br>');
-      });
-      return out;
+    if(plan.fixable.length){
+      html+=grouped(plan.fixable,'⚠️ قابل للإصلاح بعد التأكيد',true);
+      if(admin)html='<label class="errall"><input type="checkbox" id="errSelectAll"> تحديد الكل</label><button class="err-okbtn err-undobtn" id="errClearSel" style="margin:0 0 10px">إلغاء التحديد</button>'+html;
     }
-    if(plan.fixable.length)html+=grouped(plan.fixable,'⚠️ قابل للإصلاح بعد التأكيد');
-    if(plan.manual.length)html+=grouped(plan.manual,'⚠️ يحتاج مراجعة اللجنة، لا يُصلَح تلقائياً');
-    if(plan.fixable.length&&!isAyashAdmin())
-      html+='<div class="eh">الإصلاح بيد عياش فقط، وهذه معاينة فقط.</div>';
+    if(plan.manual.length)html+=grouped(plan.manual,'⚠️ يحتاج مراجعة اللجنة، لا يُصلَح تلقائياً',false);
+    if(!admin)html+='<div class="eh">الإصلاح و«اعتمده صحيحاً» بيد عياش فقط، وهذه معاينة فقط.</div>';
+  }
+  if(plan.approved.length){
+    html+='<button class="err-okbtn" id="errToggleApproved">'+(showApprovedAudit?'إخفاء':'إظهار')+
+      ' المعتمدة صحيحة، ليست أخطاء ('+fmt(plan.approved.length)+')</button>';
+    if(showApprovedAudit){
+      html+='<div class="eh" style="color:#14632e">✓ معتمدة صحيحة، ليست أخطاء:</div>'+
+        plan.approved.map(function(x){
+          return '<div class="erritem"><div class="errtxt">'+esc(x.text)+'</div>'+
+            (admin?'<button class="err-okbtn err-undobtn" data-audit-undo="'+esc(x.key)+'">↩️ إرجاع للتدقيق</button>':'')+'</div>';
+        }).join('');
+    }
   }
   $('errorsBody').innerHTML=html;
-  $('errorsFix').classList.toggle('hidden',!plan.fixable.length);
+  updateErrorsFixBtn();
   $('errorsModal').classList.remove('hidden');
 }
-function applyErrorFixes(plan){
+function selectedErrorItems(){
+  if(!lastErrorPlan)return[];
+  var keys={};
+  document.querySelectorAll('.err-check:checked').forEach(function(c){keys[c.getAttribute('data-key')]=1});
+  return lastErrorPlan.fixable.filter(function(x){return keys[x.key]});
+}
+function updateErrorsFixBtn(){
+  var btn=$('errorsFix'),n=selectedErrorItems().length;
+  btn.classList.toggle('hidden',!(lastErrorPlan&&lastErrorPlan.fixable.length&&isAyashAdmin()));
+  btn.disabled=!n;
+  btn.textContent='🛠️ إصلاح المختار'+(n?' ('+fmt(n)+')':'');
+}
+function applyErrorFixes(items){
+  var plan={fixable:items};
   var now=Date.now(),removedP=0,removedR=0,fixed=0;
   /* الإيصالات المكررة أولاً ثم الأسماء المكررة، كما في حذف المكرر */
   plan.fixable.filter(function(x){return x.kind==='dupR'}).forEach(function(x){
@@ -2238,7 +2301,7 @@ function applyErrorFixes(plan){
     }
   });
   cloudPush();refresh();
-  toast('تم الإصلاح: نُقل '+fmt(removedP)+' اسماً مكرراً للمحذوفات وحُذف '+fmt(removedR)+' إيصالاً مكرراً، وصُحّح/نُظّف '+fmt(fixed)+' ✓');
+  toast('تم إصلاح المختار: نُقل '+fmt(removedP)+' اسماً مكرراً للمحذوفات وحُذف '+fmt(removedR)+' إيصالاً مكرراً، وصُحّح/نُظّف '+fmt(fixed)+' ✓');
   renderErrors();
 }
 $('dashErrors').onclick=function(){
@@ -2249,14 +2312,42 @@ $('errorsClose').onclick=function(){$('errorsModal').classList.add('hidden')};
 $('errorsFix').onclick=function(){
   if(!lastErrorPlan||!lastErrorPlan.fixable.length)return;
   if(!isAyashAdmin()){toast('الإصلاح بيد عياش فقط، وهذه معاينة فقط');return}
-  var plan=lastErrorPlan;
-  askYesNo('إصلاح الأخطاء والمكرر؟',
-    'عاينت '+fmt(plan.fixable.length)+' خطأً ومكرراً في القائمة.\nسيُنقل المكرر للمحذوفات ويبقى الأقدم، وتُنظَّف الرموز والمسافات و«القروعي» المكررة، وتُصحَّح المبالغ والأعداد كما في المعاينة.\nهل تؤكد الإصلاح؟',
+  var items=selectedErrorItems();
+  if(!items.length){toast('اختر بنداً واحداً على الأقل للإصلاح');return}
+  var nums=items.map(function(x){return fmt(x.num)}).join('، ');
+  askYesNo('إصلاح المختار فقط؟',
+    'سيُصلَح البند رقم '+nums+' فقط ('+fmt(items.length)+' من '+fmt(lastErrorPlan.fixable.length)+' قابلاً للإصلاح)، ولن يتغير بقية البنود.\n'+
+    items.map(function(x){return fmt(x.num)+'- '+x.text}).join('\n')+'\nهل تؤكد الإصلاح؟',
     function(yes){
       if(!yes){toast('لم يُصلَح شيء');return}
-      applyErrorFixes(plan);
+      applyErrorFixes(items);
     });
 };
+/* اختيار البنود، واعتماد «هذا صحيح، ليس خطأً» وإرجاعه للتدقيق.
+   القرار يُحفظ ويتزامن سحابياً فلا يرجع البند عند أي عضو. */
+$('errorsBody').addEventListener('change',function(e){
+  if(e.target.id==='errSelectAll'){
+    document.querySelectorAll('.err-check').forEach(function(c){c.checked=e.target.checked});
+  }
+  updateErrorsFixBtn();
+});
+$('errorsBody').addEventListener('click',function(e){
+  var okBtn=e.target.closest?e.target.closest('[data-audit-ok]'):null;
+  var undoBtn=e.target.closest?e.target.closest('[data-audit-undo]'):null;
+  if(e.target.id==='errToggleApproved'){showApprovedAudit=!showApprovedAudit;renderErrors();return}
+  if(e.target.id==='errClearSel'){document.querySelectorAll('.err-check').forEach(function(c){c.checked=false});var sa=$('errSelectAll');if(sa)sa.checked=false;updateErrorsFixBtn();return}
+  if(!okBtn&&!undoBtn)return;
+  if(!isAyashAdmin()){toast('«اعتمده صحيحاً» بيد عياش فقط');return}
+  if(okBtn){
+    S.auditOk[okBtn.getAttribute('data-audit-ok')]=Date.now();
+    cloudPush();renderErrors();
+    toast('✓ اعتُمد صحيحاً، ليس خطأً، ولن يظهر في التدقيقات القادمة');
+  }else{
+    S.auditOkUndo[undoBtn.getAttribute('data-audit-undo')]=Date.now();
+    cloudPush();renderErrors();
+    toast('↩️ أُرجع البند إلى التدقيق');
+  }
+});
 
 /* ---------- إدارة عياش فقط: المكرر والتصفير ---------- */
 function isAyashAdmin(){return !!(me&&me.id==='ayash')}
@@ -2848,7 +2939,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v58';
+var APP_BUILD='v59';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

@@ -234,6 +234,7 @@ body.radi .pickbtn{font-size:27px;padding:16px 6px}
 #receiptImg{width:100%;max-height:62vh;max-height:62dvh;object-fit:contain;border:2px solid #e3d3ae;border-radius:12px;background:#fff}
 #receiptFrame{width:100%;height:62vh;height:62dvh;border:2px solid #e3d3ae;border-radius:12px;background:#fff}
 #printArea{display:none}
+@page{size:A4;margin:8mm}
 @media print{body{background:#fff}.sadu,.wrap,.modal,#newNote{display:none!important}#printArea{display:block!important;color:#3a0d18;text-align:center;font-family:'NaskhOfficial',serif}
 #printArea h1{font-size:24px;margin:0 0 4px}#printArea h2{font-size:20px;margin:0 0 10px}
 #printArea table{width:100%;border-collapse:collapse;font-size:17px}
@@ -252,7 +253,7 @@ body.radi .pickbtn{font-size:27px;padding:16px 6px}
 #printArea .fmeta{font-size:18px;font-weight:bold;margin:8px 0}
 #printArea .fpageimg{display:block;width:100%;height:auto;max-height:268mm;object-fit:contain;margin:0 auto;page-break-after:always;page-break-inside:avoid}
 #printArea .fpageimg:last-child{page-break-after:auto}
-@page{size:A4;margin:14mm}}
+}
 .pvmembers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
 .pvmember{font-family:inherit;font-size:22px;font-weight:800;padding:14px 4px;border-radius:14px;border:3px solid #b8860b;background:#fff8e6;color:#5e1224;cursor:pointer;line-height:1.35}
 .pvmember.sel{background:#5e1224;color:#f5d98b;border-color:#5e1224;box-shadow:0 0 0 3px #d4af37 inset}
@@ -2435,46 +2436,107 @@ function downloadExcel(){
   saveBlob(blob,'كشف-أسماء-لجنة-القراوعة.xlsx');toast('تم تنزيل Excel ✓');
 }
 function canvasBlob(type,q){return new Promise(function(res){reportCanvas().toBlob(res,type,q)})}
-function pdfBlob(){
-  /* صفحات A4 بجدول مثل الطباعة، رأس الجدول يتكرر في كل صفحة
-     ولا ينقسم صف بين صفحتين، ودون عمود «المصدر». */
-  var rows=reportRows(),perPage=22,pages=[];
-  var pageCount=Math.max(1,Math.ceil(rows.length/perPage));
-  for(var pg=0;pg<pageCount;pg++){
-    var slice=rows.slice(pg*perPage,(pg+1)*perPage);
-    pages.push(drawReport(slice,pg*perPage,{
-      height:1754,total:pg===pageCount-1,
-      pageLabel:pageCount>1?('صفحة '+fmt(pg+1)+' من '+fmt(pageCount)):''}));
+
+/* ===== تصميم تقرير PDF المعتمد (نفس ملف المرجع): عاجي وبني ذهبي،
+   برواز مزدوج رفيع، «لجنة عشيرة القراوعة» أصغر، العنوان الأكبر،
+   صندوقا العدد والمبلغ، جدول م|الاسم|المبلغ ريال بصفوف بيج متناوبة.
+   التذييل محجوز له مكانه أسفل الصفحة الأولى فلا يتداخل مع الأسماء،
+   وقيمة المبلغ داخل صندوقها بهامش واضح فلا تلامس الحد. ===== */
+function reportPageBase(pageNo,totalPages){
+  var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var x=cv.getContext('2d');
+  x.fillStyle='#fdfaf5';x.fillRect(0,0,W,H);
+  x.strokeStyle='#c8a86b';x.lineWidth=3;x.strokeRect(28,28,W-56,H-56);
+  x.lineWidth=1.5;x.strokeRect(40,40,W-80,H-80);
+  x.direction='rtl';x.textBaseline='middle';
+  x.textAlign='center';x.fillStyle='#8a7350';x.font="30px 'NaskhOfficial',serif";
+  x.fillText('صفحة '+fmt(pageNo)+' من '+fmt(totalPages),W/2,H-72);
+  return {cv:cv,x:x,W:W,H:H};
+}
+function fitFont(x,text,maxW,size,bold){
+  var fs=size;
+  x.font=(bold?'bold ':'')+fs+"px 'NaskhOfficial',serif";
+  while(fs>22&&x.measureText(text).width>maxW){fs-=2;x.font=(bold?'bold ':'')+fs+"px 'NaskhOfficial',serif"}
+  return fs;
+}
+function drawNamesPage(rows,startIdx,pageNo,totalPages,isFirst,isLast){
+  var all=reportRows(),t={count:all.length,amount:all.reduce(function(a,p){return a+(p.amount||0)},0)};
+  var b=reportPageBase(pageNo,totalPages),x=b.x,W=b.W,H=b.H;
+  var tx=90,tw=W-180,tableTop;
+  if(isFirst){
+    x.textAlign='right';x.fillStyle='#8a7350';x.font="30px 'NaskhOfficial',serif";
+    x.fillText(fullDate(),W-90,92);
+    x.textAlign='center';x.fillStyle='#785831';
+    x.font="bold 42px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,152);
+    fitFont(x,'تقرير حملة عشيرة القراوعة بدية حامد العواجي',tw,64,true);
+    x.fillText('تقرير حملة عشيرة القراوعة بدية حامد العواجي',W/2,226);
+    /* صندوقا العدد والمبلغ: التسمية والقيمة داخل الصندوق بهامش واضح */
+    var bw=(tw-40)/2,by=282,bh=118;
+    function statBox(bx,label,value){
+      x.fillStyle='#f3e9d2';x.fillRect(bx,by,bw,bh);
+      x.strokeStyle='#c8a86b';x.lineWidth=2.5;x.strokeRect(bx,by,bw,bh);
+      x.fillStyle='#4a3418';x.textAlign='center';
+      x.font="bold 36px 'NaskhOfficial',serif";x.fillText(label,bx+bw/2,by+36);
+      fitFont(x,value,bw-56,44,true);x.fillText(value,bx+bw/2,by+84);
+    }
+    statBox(tx+bw+40,'عدد المشاركين',fmt(t.count));
+    statBox(tx,'إجمالي المبلغ',fmt(t.amount)+' ريال');
+    tableTop=448;
+  }else{
+    tableTop=110;
   }
-  var pageH=842,pageW=595,margin=28,drawW=pageW-margin*2;
-  var scale=drawW/1240;
-  return Promise.all(pages.map(function(pc){
-    return new Promise(function(res){pc.toBlob(function(b){b.arrayBuffer().then(function(buf){res({img:new Uint8Array(buf),h:pc.height})})},'image/jpeg',0.92)});
-  })).then(function(imgs){
-    var parts=[],offsets={},pos=0;
-    function push(u){parts.push(u);pos+=u.length}
-    function pushStr(t){push(new TextEncoder().encode(t))}
-    function obj(n,body){offsets[n]=pos;pushStr(n+' 0 obj\n'+body+'\nendobj\n')}
-    pushStr('%PDF-1.4\n');
-    var kids=imgs.map(function(_,i){return (3+i*3)+' 0 R'}).join(' ');
-    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-    obj(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+imgs.length+' >>');
-    imgs.forEach(function(im,i){
-      var page=3+i*3,image=4+i*3,content=5+i*3;
-      var drawH=Math.round(im.h*scale);
-      var c='q '+drawW+' 0 0 '+drawH+' '+margin+' '+(pageH-margin-drawH)+' cm /Im'+i+' Do Q';
-      obj(page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /XObject << /Im'+i+' '+image+' 0 R >> >> /Contents '+content+' 0 R >>');
-      offsets[image]=pos;
-      pushStr(image+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1240 /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.img.length+' >>\nstream\n');
-      push(im.img);pushStr('\nendstream\nendobj\n');
-      obj(content,'<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
-    });
-    var total=2+imgs.length*3,xref=pos;
-    pushStr('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');
-    for(var n=1;n<=total;n++)pushStr(String(offsets[n]).padStart(10,'0')+' 00000 n \n');
-    pushStr('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
-    return new Blob(parts,{type:'application/pdf'});
+  var headH=58,rowH=50;
+  var cols=[{x:tx+tw-100,w:100,label:'م'},{x:tx+300,w:tw-400,label:'الاسم'},{x:tx,w:300,label:'المبلغ ريال'}];
+  function cell(c,y,h,text,fill,bold,size,align){
+    if(fill){x.fillStyle=fill;x.fillRect(c.x,y,c.w,h)}
+    x.fillStyle='#4a3418';
+    fitFont(x,text,c.w-36,size||37,bold);
+    if(align==='right'){x.textAlign='right';x.fillText(text,c.x+c.w-28,y+h/2+2)}
+    else{x.textAlign='center';x.fillText(text,c.x+c.w/2,y+h/2+2)}
+  }
+  cols.forEach(function(c){cell(c,tableTop,headH,c.label,'#efe4ce',false,36,c.label==='الاسم'?'right':'center')});
+  var y=tableTop+headH;
+  if(!rows.length){cell({x:tx,w:tw},y,rowH,'لا أسماء بعد',null,false,37);y+=rowH}
+  rows.forEach(function(p,i){
+    var fill=(startIdx+i)%2?'#f5ede0':null;
+    cell(cols[0],y,rowH,fmt(startIdx+i+1),fill,true);
+    cell(cols[1],y,rowH,p.name,fill,false,37,'right');
+    cell(cols[2],y,rowH,fmt(p.amount),fill,true);
+    y+=rowH;
   });
+  if(isLast&&rows.length){
+    cell({x:tx+300,w:tw-300},y,60,'المجموع','#efe4ce',true,40,'right');
+    cell(cols[2],y,60,fmt(t.amount),'#efe4ce',true,40);
+    y+=60;
+  }
+  if(isFirst){
+    /* تذييل الصفحة الأولى فقط، في مساحة محجوزة أسفل الجدول */
+    x.textAlign='center';x.fillStyle='#785831';
+    x.font="bold 38px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,H-196);
+    x.font="bold 36px 'NaskhOfficial',serif";
+    x.fillText('تركي صالح الهولا، راضي عودة حضيري، عياش الأسمر العياش',W/2,H-140);
+  }
+  return b.cv;
+}
+function namesPageSlices(){
+  var rows=reportRows(),slices=[],i=0,first=true;
+  if(!rows.length)return[{rows:[],start:0}];
+  while(i<rows.length){
+    var cap=first?20:27;
+    slices.push({rows:rows.slice(i,i+cap),start:i});
+    i+=cap;first=false;
+  }
+  return slices;
+}
+function namesReportCanvases(extraPages){
+  var slices=namesPageSlices(),total=slices.length+(extraPages||0);
+  return slices.map(function(sl,i){
+    return drawNamesPage(sl.rows,sl.start,i+1,total,i===0,i===slices.length-1);
+  });
+}
+
+function pdfBlob(){
+  return makePdfFromCanvases(namesReportCanvases(0));
 }
 
 /* ---------- تقرير مدعم بإيصالاته: جدول المشاركين ثم صفحة لكل إيصال ---------- */
@@ -2504,71 +2566,24 @@ function ordinalAr(n){
   var o=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
   return o[n-1]||('رقم '+fmt(n));
 }
-function fullPageBase(pageNo,totalPages){
-  var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
-  var x=cv.getContext('2d');
-  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
-  x.strokeStyle='#c9a227';x.lineWidth=10;x.strokeRect(24,24,W-48,H-48);
-  x.direction='rtl';x.textBaseline='middle';
-  /* التاريخ صغير أعلى اليسار */
-  x.textAlign='left';x.fillStyle='#5e1224';x.font="28px 'NaskhOfficial',serif";
-  x.fillText(fullDate(),56,64);
-  /* التذييل: لجنة عشيرة القراوعة، أسماء الأعضاء عنابي عريض، رقم الصفحة */
-  x.strokeStyle='#c9a227';x.lineWidth=3;
-  x.beginPath();x.moveTo(70,H-150);x.lineTo(W-70,H-150);x.stroke();
-  x.textAlign='center';x.fillStyle='#5e1224';
-  x.font="bold 34px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,H-112);
-  x.font="bold 36px 'NaskhOfficial',serif";
-  x.fillText('تركي الهولا  •  راضي العودة  •  عياش الأسمر',W/2,H-66);
-  x.textAlign='left';x.font="28px 'NaskhOfficial',serif";x.fillStyle='#7a5a2a';
-  x.fillText('صفحة '+fmt(pageNo)+' من '+fmt(totalPages),56,H-66);
-  return {cv:cv,x:x,W:W,H:H};
-}
+function fullPageBase(pageNo,totalPages){return reportPageBase(pageNo,totalPages)}
 function drawFullNamesPage(rows,startIdx,pageNo,totalPages,isLast){
-  var all=reportRows(),t={count:all.length,amount:all.reduce(function(a,p){return a+(p.amount||0)},0)};
-  var b=fullPageBase(pageNo,totalPages),x=b.x,W=b.W;
-  x.textAlign='center';x.fillStyle='#5e1224';
-  x.font="bold 58px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,128);
-  x.font="bold 46px 'NaskhOfficial',serif";x.fillText('تقرير المشاركة بحملة دية حامد مفلح العواجي',W/2,196);
-  x.font="bold 40px 'NaskhOfficial',serif";
-  x.fillText('عدد المشاركين: '+fmt(t.count)+'   |   إجمالي المبالغ: '+fmt(t.amount)+' ريال',W/2,258);
-  var tx=70,tw=W-140,tableTop=300,headH=64,rowH=56;
-  var cols=[{x:tx+tw-110,w:110,label:'م'},{x:tx+540,w:tw-650,label:'الاسم'},{x:tx+240,w:300,label:'رفعه'},{x:tx,w:240,label:'المبلغ (ريال)'}];
-  function cell(c,y,h,text,fill,color,bold,size){
-    if(fill){x.fillStyle=fill;x.fillRect(c.x,y,c.w,h)}
-    x.strokeStyle='#cbb27a';x.lineWidth=2;x.strokeRect(c.x,y,c.w,h);
-    var fs=size||37;x.font=(bold?'bold ':'')+fs+"px 'NaskhOfficial',serif";
-    while(fs>23&&x.measureText(text).width>c.w-24){fs-=2;x.font=(bold?'bold ':'')+fs+"px 'NaskhOfficial',serif"}
-    x.fillStyle=color||'#3a0d18';x.textAlign='center';x.fillText(text,c.x+c.w/2,y+h/2+2);
-  }
-  cols.forEach(function(c){cell(c,tableTop,headH,c.label,'#5e1224','#ffffff',true,40)});
-  var y=tableTop+headH;
-  if(!rows.length){cell({x:tx,w:tw},y,rowH,'لا أسماء بعد','#ffffff','#3a0d18',false,37);y+=rowH}
-  rows.forEach(function(p,i){
-    var fill=i%2?'#faf3e3':'#ffffff';
-    cell(cols[0],y,rowH,fmt(startIdx+i+1),fill);
-    cell(cols[1],y,rowH,p.name,fill);
-    cell(cols[2],y,rowH,p.by||'—',fill,false,33);
-    cell(cols[3],y,rowH,fmt(p.amount),fill);
-    y+=rowH;
-  });
-  if(isLast){
-    cell({x:tx+240,w:tw-240},y,64,'الإجمالي — عدد المشاركين: '+fmt(t.count),'#f3e5c3','#5e1224',true,40);
-    cell(cols[3],y,64,fmt(t.amount),'#f3e5c3','#5e1224',true,40);
-  }
-  return b.cv;
+  return drawNamesPage(rows,startIdx,pageNo,totalPages,pageNo===1,isLast);
 }
 function drawFullReceiptPage(r,idx,pageNo,totalPages,img){
   var b=fullPageBase(pageNo,totalPages),x=b.x,W=b.W,H=b.H;
-  x.textAlign='center';x.fillStyle='#5e1224';
-  x.font="bold 54px 'NaskhOfficial',serif";x.fillText('الإيصال '+ordinalAr(idx+1),W/2,128);
-  x.font="bold 40px 'NaskhOfficial',serif";
-  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   |   العدد: '+fmt(r.count)+'   |   رفعه: '+(r.by||'—'),W/2,196);
-  var boxX=90,boxY=250,boxW=W-180,boxH=H-250-190;
-  x.strokeStyle='#cbb27a';x.lineWidth=3;x.strokeRect(boxX,boxY,boxW,boxH);
+  x.textAlign='center';x.fillStyle='#785831';
+  x.font="bold 52px 'NaskhOfficial',serif";x.fillText('الإيصال '+ordinalAr(idx+1),W/2,140);
+  /* فاصل بمعيّن في وسطه مثل المرجع */
+  x.strokeStyle='#c8a86b';x.lineWidth=2;
+  x.beginPath();x.moveTo(W/2-260,196);x.lineTo(W/2-26,196);x.moveTo(W/2+26,196);x.lineTo(W/2+260,196);x.stroke();
+  x.save();x.translate(W/2,196);x.rotate(Math.PI/4);x.fillStyle='#785831';x.fillRect(-9,-9,18,18);x.restore();
+  x.fillStyle='#4a3418';x.font="36px 'NaskhOfficial',serif";
+  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   العدد: '+fmt(r.count)+'   رفعه: '+(r.by||'—'),W/2,252);
+  var boxX=90,boxY=300,boxW=W-180,boxH=H-300-150;
+  x.strokeStyle='#c8a86b';x.lineWidth=2.5;x.strokeRect(boxX,boxY,boxW,boxH);
   if(img){
-    /* الصورة كاملة بملاءمة contain دون قص من أي جهة */
-    var sc=Math.min(boxW/img.width,boxH/img.height);
+    var sc=Math.min((boxW-24)/img.width,(boxH-24)/img.height);
     var dw=img.width*sc,dh=img.height*sc;
     x.drawImage(img,boxX+(boxW-dw)/2,boxY+(boxH-dh)/2,dw,dh);
   }else{
@@ -2588,17 +2603,14 @@ function loadImg(src){
   });
 }
 function fullReportCanvases(){
-  var rows=reportRows(),perPage=20;
   var receipts=S.receipts.slice().sort(function(a,b){return a.ts-b.ts});
-  var namePages=Math.max(1,Math.ceil(rows.length/perPage));
-  var totalPages=namePages+receipts.length;
+  var slices=namesPageSlices(),namePages=slices.length,totalPages=namePages+receipts.length;
   return cloudFetchImages(receipts).catch(function(){return false}).then(function(){
     return Promise.all(receipts.map(function(r){return loadImg(r.img)}));
   }).then(function(imgs){
-    var pages=[];
-    for(var pg=0;pg<namePages;pg++){
-      pages.push(drawFullNamesPage(rows.slice(pg*perPage,(pg+1)*perPage),pg*perPage,pg+1,totalPages,pg===namePages-1));
-    }
+    var pages=slices.map(function(sl,i){
+      return drawNamesPage(sl.rows,sl.start,i+1,totalPages,i===0,i===slices.length-1);
+    });
     receipts.forEach(function(r,i){
       pages.push(drawFullReceiptPage(r,i,namePages+i+1,totalPages,imgs[i]));
     });
@@ -2637,21 +2649,10 @@ function makePdfFromCanvases(pages){
   });
 }
 function saveReportFile(blob,name){
-  /* لا نافذة blob للتقرير أبداً: في آيفون فتح الرابط المؤقت يجعل مشاركته
-     لواتساب ترسل الرابط نفسه فيفشل. الملف الفعلي يُشارك/يُحفظ مباشرة. */
-  var file=null;
-  try{file=new File([blob],name,{type:blob.type||'application/pdf'})}catch(e){}
-  if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-    navigator.share({files:[file],title:name}).then(function(){
-      toast('اختر «حفظ في الملفات» لحفظ التقرير، أو واتساب لإرساله ✓');
-    }).catch(function(err){
-      if(err&&err.name==='AbortError')return;
-      saveBlob(blob,name);
-    });
-  }else{
-    saveBlob(blob,name);
-    toast('تم تنزيل التقرير ✓');
-  }
+  /* حفظ مباشر بضغطة واحدة: ملف PDF حقيقي باسمه وامتداده ينزّل فوراً،
+     دون صفحة أو نافذة HTML وسيطة ودون ورقة مشاركة أو خطوات تحويل. */
+  saveBlob(blob,name);
+  toast('تم تنزيل التقرير PDF ✓');
 }
 function downloadFullPdf(){
   if(reportPdfCache&&reportPdfCache.mode==='full'&&reportPdfCache.blob){
@@ -2681,26 +2682,26 @@ function printFullReport(){
 function downloadImage(){if(reportImgCache){saveReportFile(reportImgCache,'كشف-أسماء-لجنة-القراوعة.png');return}fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveReportFile(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png')})}
 function downloadPdf(){if(reportPdfCache&&reportPdfCache.mode==='names'&&reportPdfCache.blob){saveReportFile(reportPdfCache.blob,reportPdfName());return}fontsReady().then(function(){return pdfBlob()}).then(function(b){saveReportFile(new Blob([b],{type:'application/pdf'}),reportPdfName())})}
 function printReport(){
-  var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};
-  var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.by||'—')+'</td><td>'+fmt(p.amount)+'</td></tr>'}).join('');
-  $('printArea').innerHTML=
-    '<h1>لجنة عشيرة القراوعة</h1><h2>المشاركة بحملة دية حامد مفلح العواجي</h2>'+
-    '<div class="sum">عدد المشاركين: '+fmt(t.count)+' &nbsp;|&nbsp; إجمالي المبالغ: '+fmt(t.amount)+' ريال</div>'+
-    '<table><tr><th>م</th><th>الاسم</th><th>رفعه</th><th>المبلغ (ريال)</th></tr>'+
-    (rows||'<tr><td colspan="4">لا أسماء بعد</td></tr>')+'</table>'+
-    '<div class="credit">إعداد وتصميم لجنة عشيرة القراوعة</div>'+
-    '<div class="date">'+esc(reportDate())+'</div>';
-  var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(go,60)});
-  else setTimeout(go,60);
+  fontsReady().then(function(){
+    var pages=namesReportCanvases(0);
+    $('printArea').innerHTML=pages.map(function(cv){
+      return '<img class="fpageimg" src="'+cv.toDataURL('image/jpeg',0.92)+'" alt="">';
+    }).join('');
+    var imgs=$('printArea').querySelectorAll('img'),pending=imgs.length;
+    var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
+    if(!pending){go();return}
+    imgs.forEach(function(im){
+      var done=function(){if(--pending===0)setTimeout(go,80)};
+      if(im.complete)done();else{im.onload=done;im.onerror=done}
+    });
+  }).catch(function(){toast('تعذّر تجهيز الطباعة، حاول مرة أخرى')});
 }
 
 /* إرسال التقرير واتساب عضواً عضواً: ملف PDF فعلي بمشاركة النظام،
    ولا يُرسل رابط blob أبداً (واتساب يرفضه وتظهر «تعذّر إرسال الرسالة»).
    يُجهَّز الملف عند فتح النافذة حتى تبقى المشاركة بضغطة العضو مباشرة. */
 var reportPdfCache=null,reportImgCache=null;
-function reportPdfName(){return dlMode==='full'?'تقرير-المشاركة-بحملة-دية-حامد-مفلح-العواجي-مدعم-بالإيصالات.pdf':'كشف-أسماء-لجنة-القراوعة.pdf'}
+function reportPdfName(){return 'تقرير حملة عشيرة القراوعة بدية حامد العواجي.pdf'}
 function buildReportPdf(){
   if(dlMode==='full')return fontsReady().then(fullReportCanvases).then(makePdfFromCanvases);
   return fontsReady().then(function(){return pdfBlob()});
@@ -2766,7 +2767,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v56';
+var APP_BUILD='v57';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

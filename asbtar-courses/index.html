@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>دورات التطوير - ثانوية اسبطر مسارات بنين</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eefaf1;
+        --bg-deep: #dcf3e3;
+        --surface: #ffffff;
+        --ink: #16302a;
+        --ink-soft: #4a655e;
+        --line: #c9dcd2;
+        --brand: #0d5c4d;
+        --brand-ink: #ffffff;
+        --gold: #b8860b;
+        --nomo: #15803d;
+        --nomo-bg: #e7f6ec;
+        --abaad: #1d6fb8;
+        --abaad-bg: #e8f2fb;
+        --meet: #b45309;
+        --meet-bg: #fdf1e2;
+        --shadow: 0 10px 28px rgba(13, 60, 48, 0.13);
+        --shadow-hover: 0 16px 36px rgba(13, 60, 48, 0.2);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; height: 100%; }
+      body {
+        font-family: "Noto Naskh Arabic", "Traditional Arabic", "Amiri", serif;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-text-size-adjust: 100%;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      [hidden] { display: none !important; }
+
+      /* Decorative merged symbol, kept faint and clear of the text */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .backdrop svg {
+        position: absolute;
+        width: min(130vw, 880px);
+        height: auto;
+        left: 50%;
+        bottom: -34%;
+        transform: translateX(-50%);
+        opacity: 0.05;
+        color: var(--brand);
+      }
+
+      /* One screen, no scrolling: the view fills the viewport height and
+         its flexible parts (platform buttons / teacher grid) absorb
+         whatever space remains. */
+      .screen {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: clamp(10px, 2.4vh, 28px) 18px clamp(8px, 1.8vh, 20px);
+        text-align: center;
+      }
+      .view {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 1.9vh, 24px);
+        width: 100%;
+      }
+
+      /* ---- Heading ---- */
+      .emblem {
+        width: clamp(50px, 10vh, 96px);
+        height: clamp(50px, 10vh, 96px);
+        border-radius: 50%;
+        background: var(--brand);
+        color: var(--brand-ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow);
+        border: 3px solid var(--gold);
+        flex: none;
+      }
+      .emblem svg { width: 58%; height: 58%; }
+
+      .school {
+        margin: 0;
+        font-size: clamp(1rem, min(3.4vw, 2.8vh), 1.55rem);
+        font-weight: 700;
+        color: var(--brand);
+        line-height: 1.5;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.9rem, min(8vw, 6.4vh), 3.8rem);
+        font-weight: 800;
+        line-height: 1.3;
+      }
+      .rule {
+        width: 92px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--gold);
+        margin: 2px auto 0;
+      }
+      .manager {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: clamp(6px, 1.4vh, 12px);
+        padding: 3px 20px 5px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        box-shadow: var(--shadow);
+        font-size: clamp(0.95rem, min(3.2vw, 2.5vh), 1.25rem);
+        font-weight: 600;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+      .manager strong {
+        font-weight: 800;
+        color: var(--brand);
+      }
+      .manager .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold);
+        flex: none;
+      }
+      .hint {
+        margin: 0;
+        font-size: clamp(0.95rem, min(3vw, 2.5vh), 1.3rem);
+        color: var(--ink-soft);
+        font-weight: 600;
+        line-height: 1.5;
+      }
+
+      /* ---- Platform buttons ---- */
+      .platforms {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+        gap: clamp(10px, 2vh, 20px);
+        width: 100%;
+        max-width: 560px;
+      }
+      @media (min-width: 820px) {
+        .platforms {
+          flex: none;
+          grid-template-columns: repeat(3, 1fr);
+          grid-template-rows: 1fr;
+          height: min(36vh, 300px);
+          max-width: 1020px;
+        }
+      }
+
+      .platform {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 0;
+        padding: clamp(10px, 2vh, 20px) 20px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        text-align: right;
+        overflow: hidden;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+      @media (min-width: 820px) {
+        .platform {
+          flex-direction: column;
+          text-align: center;
+          justify-content: center;
+          padding: 20px;
+          gap: 10px;
+        }
+      }
+      .platform:hover,
+      .platform:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+      }
+      .platform:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      .platform:active { transform: translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .platform, .teacher, .back-btn { transition: none; }
+        .platform:hover, .platform:focus-visible,
+        .teacher:hover, .teacher:focus-visible { transform: none; }
+      }
+
+      .platform .icon {
+        flex: none;
+        width: clamp(46px, 8.5vh, 64px);
+        height: clamp(46px, 8.5vh, 64px);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @media (min-width: 820px) {
+        .platform .icon {
+          width: clamp(58px, 11vh, 84px);
+          height: clamp(58px, 11vh, 84px);
+          border-radius: 24px;
+        }
+      }
+      .platform .icon svg { width: 56%; height: 56%; }
+      .platform .name {
+        display: block;
+        font-size: clamp(1.25rem, min(4.6vw, 3.6vh), 1.8rem);
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      .platform .desc {
+        display: block;
+        font-size: clamp(0.88rem, min(3vw, 2.3vh), 1.02rem);
+        font-weight: 600;
+        color: var(--ink-soft);
+        line-height: 1.55;
+      }
+      .platform .go {
+        margin-inline-start: auto;
+        flex: none;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--ink-soft);
+      }
+      @media (min-width: 820px) {
+        .platform .go { display: none; }
+      }
+
+      .p-nomo:hover, .p-nomo:focus-visible { border-color: var(--nomo); }
+      .p-nomo .icon { background: var(--nomo-bg); color: var(--nomo); }
+      .p-abaad:hover, .p-abaad:focus-visible { border-color: var(--abaad); }
+      .p-abaad .icon { background: var(--abaad-bg); color: var(--abaad); }
+      .p-meet:hover, .p-meet:focus-visible { border-color: var(--meet); }
+      .p-meet .icon { background: var(--meet-bg); color: var(--meet); }
+
+      /* ---- Teachers view ---- */
+      #namesView { gap: clamp(8px, 1.7vh, 18px); justify-content: flex-start; }
+      #namesView.accent-nomo { --accent: var(--nomo); --accent-bg: var(--nomo-bg); }
+      #namesView.accent-abaad { --accent: var(--abaad); --accent-bg: var(--abaad-bg); }
+      #namesView.accent-meet { --accent: var(--meet); --accent-bg: var(--meet-bg); }
+
+      .names-top {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 1020px;
+        flex: none;
+      }
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 6px 22px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        font-size: 1.12rem;
+        font-weight: 800;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .back-btn:hover, .back-btn:focus-visible {
+        border-color: var(--accent, var(--brand));
+        box-shadow: var(--shadow-hover);
+      }
+      .back-btn:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
+      .back-btn .arrow { font-size: 1.3rem; line-height: 1; color: var(--accent, var(--brand)); }
+
+      .names-head { flex: none; }
+      .names-head .school { font-size: clamp(0.95rem, min(3vw, 2.4vh), 1.25rem); }
+      .platform-title {
+        margin: 0;
+        font-size: clamp(1.6rem, min(6.5vw, 4.8vh), 2.9rem);
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--accent, var(--brand));
+      }
+      .platform-title:focus { outline: none; }
+
+      .teachers {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 1fr;
+        gap: clamp(6px, 1.2vh, 14px);
+        width: 100%;
+        max-width: 1020px;
+      }
+      @media (min-width: 700px) {
+        .teachers { grid-template-columns: repeat(3, 1fr); }
+      }
+      .teacher {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 4px 10px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        text-decoration: none;
+        text-align: center;
+        font-size: clamp(0.76rem, min(3.6vw, 2.05vh), 1.18rem);
+        font-weight: 700;
+        line-height: 1.4;
+        overflow: hidden;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      /* The school principal's card, marked with a gold edge */
+      .teacher.is-manager {
+        border-color: var(--gold);
+        background: #fdf8ea;
+        font-weight: 800;
+        color: var(--brand);
+      }
+      .teacher:hover, .teacher:focus-visible {
+        transform: translateY(-2px);
+        border-color: var(--accent, var(--brand));
+        background: var(--accent-bg, var(--surface));
+        box-shadow: var(--shadow-hover);
+      }
+      .teacher:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .teacher:active { transform: translateY(0); }
+
+      /* ---- Footer ---- */
+      .note {
+        margin: 0;
+        font-size: clamp(0.9rem, min(2.8vw, 2.2vh), 1rem);
+        font-weight: 600;
+        color: var(--ink-soft);
+        line-height: 1.6;
+        max-width: 560px;
+      }
+      .credit {
+        margin: -4px 0 0;
+        font-size: 0.66rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #8a5f00;
+      }
+
+      /* Shorter phones: compact the names header so all 19 names keep
+         fitting one screen with the back button clear. */
+      @media (max-height: 700px) {
+        #namesView { gap: 6px; }
+        .names-head .school { font-size: 0.92rem; }
+        .platform-title { font-size: 1.55rem; }
+        #namesView .hint { font-size: 0.92rem; }
+        .back-btn { min-height: 40px; font-size: 1.05rem; }
+        .teachers { gap: 6px; }
+        .teacher { border-radius: 13px; padding: 2px 8px; }
+      }
+
+      /* Short screens (landscape phones): trim decoration so the single
+         screen still holds everything without scrolling. */
+      @media (max-height: 540px) {
+        .emblem { display: none; }
+        .platform .desc, .note { display: none; }
+        .platform .icon { width: 40px; height: 40px; border-radius: 12px; }
+        .teacher { font-size: 0.78rem; line-height: 1.35; border-radius: 12px; }
+        .back-btn { min-height: 38px; }
+      }
+    </style>
+  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e7a5f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27110%27 fill=%27%230e7a5f%27/%3E%3Cpath d=%27M256 120 430 200 256 280 82 200Z%27 fill=%27%23f4c95d%27/%3E%3Cpath d=%27M150 245v95c0 45 212 45 212 0v-95l-106 48Z%27 fill=%27%23ffffff%27/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27110%27 fill=%27%230e7a5f%27/%3E%3Cpath d=%27M256 120 430 200 256 280 82 200Z%27 fill=%27%23f4c95d%27/%3E%3Cpath d=%27M150 245v95c0 45 212 45 212 0v-95l-106 48Z%27 fill=%27%23ffffff%27/%3E%3C/svg%3E"></head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <!-- Open book with a rising sprout: learning and growth -->
+      <svg viewBox="0 0 640 420" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M320 130 C 260 90, 170 78, 70 96 L 70 340 C 170 322, 260 334, 320 374 C 380 334, 470 322, 570 340 L 570 96 C 470 78, 380 90, 320 130 Z" />
+        <path d="M320 130 L 320 374" />
+        <path d="M320 130 C 320 92, 306 64, 278 44" />
+        <path d="M320 118 C 322 82, 340 56, 370 42" />
+        <path d="M278 44 C 250 46, 232 30, 228 6 C 254 4, 272 18, 278 44 Z" fill="currentColor" stroke="none" />
+        <path d="M370 42 C 398 42, 414 26, 418 4 C 392 4, 376 18, 370 42 Z" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+
+    <main class="screen">
+      <!-- Home: choose a platform -->
+      <section class="view" id="homeView">
+        <header>
+          <div class="emblem" aria-hidden="true" style="margin: 0 auto clamp(6px, 1.4vh, 14px);">
+            <!-- Graduation cap over an open book -->
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 12 L60 24 L32 36 L4 24 Z" fill="currentColor" stroke="none" />
+              <path d="M16 30 L16 44 C 16 50, 48 50, 48 44 L48 30" />
+              <path d="M60 24 L60 40" />
+              <circle cx="60" cy="44" r="3" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <p class="school">ثانوية اسبطر مسارات بنين</p>
+          <h1>دورات التطوير</h1>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="manager">
+            <span class="dot" aria-hidden="true"></span>
+            مدير المدرسة: <strong>خلف فريح العنزي</strong>
+            <span class="dot" aria-hidden="true"></span>
+          </p>
+        </header>
+
+        <p class="hint">اختر المنصة ثم اختر اسمك</p>
+
+        <nav class="platforms" aria-label="منصات دورات التطوير">
+          <button type="button" class="platform p-nomo" data-platform="nomo">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 42 L24 24" />
+                <path d="M24 24 C 24 14, 17 8, 7 8 C 7 18, 13 24, 24 24 Z" />
+                <path d="M24 19 C 24 10, 30 4, 41 4 C 41 14, 35 20, 24 19 Z" />
+                <path d="M10 42 L38 42" />
+              </svg>
+            </span>
+            <span>
+              <span class="name">منصة نمو</span>
+              <span class="desc">دورات وشهادات منصة نمو</span>
+            </span>
+            <span class="go" aria-hidden="true">‹</span>
+          </button>
+
+          <button type="button" class="platform p-abaad" data-platform="abaad">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 5 L44 15 L24 25 L4 15 Z" />
+                <path d="M6 25 L24 34 L42 25" />
+                <path d="M6 34 L24 43 L42 34" />
+              </svg>
+            </span>
+            <span>
+              <span class="name">منصة أبعاد</span>
+              <span class="desc">دورات وشهادات منصة أبعاد</span>
+            </span>
+            <span class="go" aria-hidden="true">‹</span>
+          </button>
+
+          <button type="button" class="platform p-meet" data-platform="meet">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="36" height="26" rx="3" />
+                <path d="M24 32 L24 40" />
+                <path d="M14 44 L34 44" />
+                <circle cx="17" cy="16" r="3.4" />
+                <path d="M11 27 C 12 22, 22 22, 23 27" />
+                <path d="M29 14 L38 14" />
+                <path d="M29 20 L38 20" />
+                <path d="M29 26 L35 26" />
+              </svg>
+            </span>
+            <span>
+              <span class="name">اللقاءات والورش</span>
+              <span class="desc">شهادات اللقاءات والورش التدريبية</span>
+            </span>
+            <span class="go" aria-hidden="true">‹</span>
+          </button>
+        </nav>
+
+        <p class="note">اضغط على المنصة، ثم اختر اسمك لفتح مجلدك في Google Drive.</p>
+        <p class="credit">إعداد وتصميم عياش العياش</p>
+      </section>
+
+      <!-- Teachers: choose your name -->
+      <section class="view" id="namesView" hidden aria-label="أسماء المعلمين">
+        <div class="names-top">
+          <button type="button" class="back-btn" id="backBtn">
+            <span class="arrow" aria-hidden="true">→</span>
+            رجوع
+          </button>
+        </div>
+
+        <header class="names-head">
+          <p class="school">ثانوية اسبطر مسارات بنين</p>
+          <h2 class="platform-title" id="platformTitle" tabindex="-1"></h2>
+          <p class="hint">اختر اسمك</p>
+        </header>
+
+        <nav class="teachers" id="teachersList" aria-label="اختر اسمك"></nav>
+      </section>
+
+    </main>
+
+    <script>
+      var PLATFORMS = {
+        nomo: {
+          title: "منصة نمو",
+          folder: "https://drive.google.com/drive/folders/1enBApOpNCbb9t1ajs8RxHYPhM3-oaAxI"
+        },
+        abaad: {
+          title: "منصة أبعاد",
+          folder: "https://drive.google.com/drive/folders/1J0Oi6_xCYUTbsuNifEzA6GaWTFi1ad2p"
+        },
+        meet: {
+          title: "اللقاءات والورش",
+          folder: "https://drive.google.com/drive/folders/1ElamUpK2wyb3HPGT9sSi4yQOTGEQUa5N"
+        }
+      };
+
+      var MANAGER = "خلف فريح العنزي";
+
+      // 19 names (the 18 teachers plus the school principal), alphabetical.
+      // Each name temporarily opens its platform folder until the per-teacher
+      // folder links arrive: then give each teacher an object
+      // { name: "...", folders: { nomo: "...", ... } } or add a links map here.
+      var TEACHERS = [
+        "احمد سعيد محمد الزهراني",
+        "احمد صالح مرزوق الحربي",
+        "بندر شليويح العنزي",
+        "حسن ابراهيم علي عري",
+        "خالد عيد بطي الجابري",
+        "خلف فريح العنزي",
+        "عبدالعزيز ابراهيم محمد الصبحي",
+        "عبدالعزيز جميعان هجيني الرشيدي",
+        "عبدالعزيز عائد مساعد العطوي",
+        "عبدالله بن متعب بن عبدالله الشمري",
+        "عمر بن صويدر بن حمود الجعفري العنزي",
+        "فايز هويدي سليمان العنزي",
+        "ماجد سعود فياض العنزي",
+        "محمد سعود مرزوق الحربي",
+        "محمد عويض رجاء العنزي",
+        "محمد مرشد رشيد الحربي",
+        "محمد يحي عطيه المالكي",
+        "مشعل معوض عتيق العنزي",
+        "ناصر نافع عبدالله العازمي"
+      ];
+
+      var homeView = document.getElementById("homeView");
+      var namesView = document.getElementById("namesView");
+      var platformTitle = document.getElementById("platformTitle");
+      var teachersList = document.getElementById("teachersList");
+      var backBtn = document.getElementById("backBtn");
+      var lastPlatformBtn = null;
+
+      function openPlatform(key, btn) {
+        var platform = PLATFORMS[key];
+        if (!platform) return;
+        lastPlatformBtn = btn || null;
+        namesView.className = "view accent-" + key;
+        platformTitle.textContent = platform.title;
+
+        teachersList.innerHTML = "";
+        TEACHERS.forEach(function (name) {
+          var a = document.createElement("a");
+          a.className = "teacher" + (name === MANAGER ? " is-manager" : "");
+          a.href = platform.folder;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = name;
+          teachersList.appendChild(a);
+        });
+
+        homeView.hidden = true;
+        namesView.hidden = false;
+        window.scrollTo(0, 0);
+        platformTitle.focus();
+      }
+
+      function goBack() {
+        namesView.hidden = true;
+        homeView.hidden = false;
+        window.scrollTo(0, 0);
+        if (lastPlatformBtn) lastPlatformBtn.focus();
+      }
+
+      var platformBtns = document.querySelectorAll(".platform[data-platform]");
+      Array.prototype.forEach.call(platformBtns, function (btn) {
+        btn.addEventListener("click", function () {
+          openPlatform(btn.getAttribute("data-platform"), btn);
+        });
+      });
+
+      backBtn.addEventListener("click", goBack);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !namesView.hidden) goBack();
+      });
+    </script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){r.update();});var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!reloaded){reloaded=true;location.reload();}});});}</script></body>
+</html>

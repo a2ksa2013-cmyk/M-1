@@ -1,0 +1,19 @@
+{
+  "name": "دورات التطوير - ثانوية اسبطر مسارات بنين",
+  "short_name": "دورات التطوير",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#eefaf1",
+  "theme_color": "#0e7a5f",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27110%27 fill=%27%230e7a5f%27/%3E%3Cpath d=%27M256 120 430 200 256 280 82 200Z%27 fill=%27%23f4c95d%27/%3E%3Cpath d=%27M150 245v95c0 45 212 45 212 0v-95l-106 48Z%27 fill=%27%23ffffff%27/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

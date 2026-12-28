@@ -1,4 +1,4 @@
-var CACHE='qarawa-app-v57';
+var CACHE='qarawa-app-v58';
 var VERSION=57;
 function indexBuild(text){
   var m=String(text||'').match(/APP_BUILD='v(\d+)'/);

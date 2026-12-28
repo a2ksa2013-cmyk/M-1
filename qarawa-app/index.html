@@ -192,7 +192,12 @@ body.radi #voiceStatus{font-size:30px}
 #listPrint{background:#5e1224;color:#fff;border:3px solid #c9a227}
 #listDownload{background:#14632e;color:#fff;border:3px solid #c9a227}
 #listDeleteAll{background:#fff;color:#a11;border:3px solid #a11}
-.delbtn{font-family:inherit;font-size:19px;font-weight:700;background:#fff;color:#a11;border:2px solid #a11;border-radius:12px;padding:6px 14px;cursor:pointer}
+.delbtn{font-family:inherit;font-size:20px;font-weight:700;background:#fff;color:#a11;border:3px solid #a11;border-radius:12px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+body.radi .delbtn{font-size:22px;padding:10px 12px}
+.ractions{display:flex;gap:10px;margin-top:10px}
+.ractions button{flex:1;margin-top:0!important;font-size:24px;padding:14px 6px}
+.ractions .rdelbtn{font-family:inherit;font-weight:700;background:#fff;color:#a11;border:3px solid #a11;border-radius:16px;cursor:pointer;line-height:1.4}
+body.radi .ractions button{font-size:27px;padding:16px 6px}
 .resbtn{font-family:inherit;font-size:19px;font-weight:700;background:#14632e;color:#fff;border:none;border-radius:12px;padding:6px 14px;cursor:pointer}
 .trashhead{font-size:25px;font-weight:700;color:#5e1224;text-align:center;margin:18px 0 8px}
 .rcard{background:rgba(255,255,255,.95);border:3px solid #c9a227;border-radius:18px;padding:12px;margin-top:12px;text-align:center}
@@ -202,6 +207,30 @@ body.radi #voiceStatus{font-size:30px}
 .rnames{font-size:22px;line-height:1.8;text-align:right;background:#fff8e6;border:2px solid #e3d3ae;border-radius:12px;padding:8px 14px;margin-top:8px}
 td.num{font-weight:700;font-size:24px;color:#5e1224;background:#fff8e6}
 .rnoimg{font-size:20px;color:#8a5a00;font-weight:700;margin-top:6px}
+.cmpbanner{background:#fff3cd;border:3px solid #b8860b;border-radius:16px;padding:12px;margin-bottom:12px;text-align:center;font-size:24px;font-weight:700;color:#5e1224;line-height:1.6}
+.cmpbanner button{font-family:inherit;font-size:22px;font-weight:700;background:#fff;color:#a11;border:3px solid #a11;border-radius:12px;padding:8px 20px;cursor:pointer;margin-top:8px}
+.pickbtn{display:block;width:100%;font-family:inherit;font-size:24px;font-weight:700;background:#14632e;color:#fff;border:3px solid #c9a227;border-radius:16px;padding:14px 6px;margin-top:10px;cursor:pointer}
+.pickbtn.picked{background:#5e1224}
+body.radi .pickbtn{font-size:27px;padding:16px 6px}
+#compareModal .sheet,#compareReportsModal .sheet{max-width:920px}
+.cmpgrid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+@media(min-width:720px){.cmpgrid{grid-template-columns:1fr 1fr}}
+.cmpcol{background:#fffbf0;border:3px solid #c9a227;border-radius:18px;padding:12px;text-align:center;min-width:0}
+.cmpcol h3{margin:0 0 8px;font-size:27px;color:#5e1224}
+.cmpcol img{display:block;width:100%;max-height:340px;object-fit:contain;border:2px solid #e3d3ae;border-radius:12px;background:#fff}
+.cmpsum{background:#fff8e6;border:3px solid #c9a227;border-radius:16px;padding:12px;font-size:22px;line-height:1.8;text-align:right;margin-top:10px}
+.cmpsum .same{color:#14632e;font-weight:700}
+.cmpsum .diff{color:#a11;font-weight:700}
+.rnames .shared{background:#e3f4e5;border-radius:8px;padding:0 6px}
+.rnames .only{background:#fdecec;border-radius:8px;padding:0 6px}
+.cmpdates{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.cmpdates{grid-template-columns:1fr 1fr}}
+.cmpdates label{font-size:23px;font-weight:700;color:#5e1224;text-align:center}
+.cmpdates input{width:100%;font-family:inherit;font-size:24px;padding:12px;border:3px solid #5e1224;border-radius:14px;margin-top:6px;text-align:center;background:#fff}
+#listBody table{font-size:19px}
+#listBody td,#listBody th{padding:7px 4px}
+#compareReportsBody table{font-size:18px}
+#compareReportsBody td,#compareReportsBody th{padding:7px 4px;word-break:break-word}
 #receiptImg{width:100%;max-height:62vh;max-height:62dvh;object-fit:contain;border:2px solid #e3d3ae;border-radius:12px;background:#fff}
 #receiptFrame{width:100%;height:62vh;height:62dvh;border:2px solid #e3d3ae;border-radius:12px;background:#fff}
 #printArea{display:none}
@@ -555,6 +584,7 @@ body.radi #view-dash .smallicons button{font-size:clamp(14px,4.2vw,20px)}
     <button class="secondary" data-report-wa="0" style="font-size:26px;padding:16px">💬 إرسال لتركي صالح الهولا</button>
     <button class="secondary" data-report-wa="1" style="font-size:26px;padding:16px">💬 إرسال لراضي عودة حضيري</button>
     <button class="secondary" data-report-wa="2" style="font-size:26px;padding:16px">💬 إرسال لعياش الأسمر العياش</button>
+    <button class="secondary" id="dlCompareReports" style="font-size:26px;padding:16px;color:#14632e;border-color:#14632e">⚖️ مقارنة بين تقريرين</button>
     <button class="secondary" id="dlClose">إغلاق</button>
   </div>
 </div>
@@ -597,6 +627,31 @@ body.radi #view-dash .smallicons button{font-size:clamp(14px,4.2vw,20px)}
   </div>
 </div>
 
+<!-- مقارنة بين إيصالين -->
+<div class="modal hidden" id="compareModal">
+  <div class="sheet">
+    <h2>⚖️ مقارنة بين إيصالين</h2>
+    <div id="compareBody"></div>
+    <button class="secondary" id="compareAgain">🔄 اختيار إيصالين آخرين</button>
+    <button class="secondary" id="compareClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- مقارنة بين تقريرين حتى تاريخين -->
+<div class="modal hidden" id="compareReportsModal">
+  <div class="sheet">
+    <h2>⚖️ مقارنة بين تقريرين</h2>
+    <p style="font-size:22px;line-height:1.7;text-align:center;margin:0 0 10px">اختر تاريخين، وستُقارن بيانات التقرير حتى كل تاريخ منهما.</p>
+    <div class="cmpdates">
+      <label>التقرير الأول حتى تاريخ<input type="date" id="cmpDateA"></label>
+      <label>التقرير الثاني حتى تاريخ<input type="date" id="cmpDateB"></label>
+    </div>
+    <button class="primary" id="cmpReportsGo" style="font-size:28px">⚖️ قارن التقريرين</button>
+    <div id="compareReportsBody"></div>
+    <button class="secondary" id="compareReportsClose">إغلاق</button>
+  </div>
+</div>
+
 <!-- تأكيد بنعم أو لا بدل كتابة كلمات مثل حذف أو تصفير -->
 <div class="modal hidden" id="yesNoModal">
   <div class="sheet">
@@ -621,9 +676,9 @@ var MEMBERS=[{id:'turki',name:'تركي صالح الهولا',wa:'966509295566'
 var PER=800;
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'qarawa-app'};
 var LS='qarawaAppV1';
-var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],trashClearedAt:0,deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
+var S={participants:[],receipts:[],pins:{},pinReset:{},pinSetAt:{},trash:[],trashReceipts:[],trashClearedAt:0,deletedP:{},restoredP:{},deletedR:{},restoredR:{}};
 try{var saved=JSON.parse(localStorage.getItem(LS)||'null');if(saved&&saved.participants)S=saved;}catch(e){}
-S.trash=S.trash||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
+S.trash=S.trash||[];S.trashReceipts=S.trashReceipts||[];S.deletedP=S.deletedP||{};S.restoredP=S.restoredP||{};S.deletedR=S.deletedR||{};S.restoredR=S.restoredR||{};S.pinReset=S.pinReset||{};S.pinSetAt=S.pinSetAt||{};S.trashClearedAt=S.trashClearedAt||0;
 var me=null, actingAs=null, uploadSource='app', lastReceipt=null;
 var uploadMember=null, pvMember=null;
 var stack=['home'], stackPos=0;
@@ -650,6 +705,11 @@ function saveLocal(){
     delete withImg[i].img;
     try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){}
   }
+  var trashImg=(S.trashReceipts||[]).filter(function(t){return t.r&&t.r.img});
+  for(var j=0;j<trashImg.length;j++){
+    delete trashImg[j].r.img;
+    try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){}
+  }
   return false;
 }
 function fmtDate(ts){
@@ -671,7 +731,7 @@ function mergeState(remote){
   var dr=mergeTs(remote.deletedR,S.deletedR),rr=mergeTs(remote.restoredR,S.restoredR);
   var pinReset=mergeTs(remote.pinReset,S.pinReset),pinSetAt=mergeTs(remote.pinSetAt,S.pinSetAt);
   var trashClearedAt=Math.max(remote.trashClearedAt||0,S.trashClearedAt||0);
-  var pmap={},rmap={},tmap={};
+  var pmap={},rmap={},tmap={},trmap={};
   /* الأسماء والإيصالات موحّدة عند جميع الأعضاء: نجمع نسخة السحابة
      ونسخة الجهاز، وعند اختلاف سجل واحد يبقى الأحدث تعديلاً،
      فلا تطغى نسخة قديمة عند عضو على إضافة أو تغيير عند غيره. */
@@ -692,6 +752,11 @@ function mergeState(remote){
   });
   (remote.trash||[]).concat(S.trash||[]).forEach(function(t){
     if(t&&t.p&&t.p.id&&!pmap[t.p.id]&&(t.ts||0)>trashClearedAt)tmap[t.p.id]=t});
+  (remote.trashReceipts||[]).concat(S.trashReceipts||[]).forEach(function(t){
+    if(t&&t.r&&t.r.id&&!rmap[t.r.id]&&(t.ts||0)>trashClearedAt&&isGone(dr,rr,t.r.id)){
+      var prev=trmap[t.r.id];
+      if(!prev||(t.ts||0)>=(prev.ts||0))trmap[t.r.id]=t;
+    }});
   var pins={};
   MEMBERS.forEach(function(m){
     var rp2=(remote.pins||{})[m.id],lp=S.pins[m.id];
@@ -703,6 +768,7 @@ function mergeState(remote){
      receipts:Object.keys(rmap).map(function(k){return rmap[k]}),pins:pins,
      pinReset:pinReset,pinSetAt:pinSetAt,trashClearedAt:trashClearedAt,
      trash:Object.keys(tmap).map(function(k){return tmap[k]}),
+     trashReceipts:Object.keys(trmap).map(function(k){return trmap[k]}),
      deletedP:dp,restoredP:rp,deletedR:dr,restoredR:rr};
   saveLocal();
 }
@@ -816,6 +882,8 @@ function cloudPushNow(){
   /* البيانات الأساسية بلا صور؛ الصور في صفوفها المستقلة */
   var light=Object.assign({},S,{receipts:S.receipts.map(function(r){
     var c=Object.assign({},r);delete c.img;return c;
+  }),trashReceipts:(S.trashReceipts||[]).map(function(t){
+    var c=Object.assign({},t);c.r=Object.assign({},t.r);delete c.r.img;return c;
   })});
   var main=fetch(CLOUD.url+'/rest/v1/campaign_state?on_conflict=id',{method:'POST',
     headers:Object.assign(cloudHeaders(),{'Prefer':'resolution=merge-duplicates'}),
@@ -1608,7 +1676,7 @@ function refresh(){
   $('stTotal').textContent=fmt(t.amount);
   $('lastAdd').textContent='آخر اسم أُضيف: '+(t.last?t.last.name:'—');
   if($('waBadge'))$('waBadge').textContent=fmt(t.wa);
-  if($('trashBadge'))$('trashBadge').textContent=fmt(S.trash.length);
+  if($('trashBadge'))$('trashBadge').textContent=fmt(S.trash.length+(S.trashReceipts||[]).length);
   if(!$('view-list').classList.contains('hidden')&&currentList)renderList(currentList);
 }
 var currentList=null;
@@ -1646,11 +1714,19 @@ function renderList(kind){
     $('listTitle').textContent='المحذوفات';
     var trows=S.trash.slice().sort(function(a,b){return b.ts-a.ts}).map(function(t,i){
       return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(t.p.name)+'</td><td>'+fmt(t.p.amount)+'</td><td><button class="resbtn" data-restore="'+t.p.id+'">↩️ استعادة</button></td></tr>'}).join('');
+    var trcards=(S.trashReceipts||[]).slice().sort(function(a,b){return b.ts-a.ts}).map(function(t){
+      var r=t.r,names=(r.names||[]).map(function(n,i){return fmt(i+1)+'- '+esc(n)}).join('<br>');
+      return '<section class="rcard"><div class="rnames">'+(names||'—')+'</div>'+
+        '<div class="rmeta">إيصال محذوف — العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>رفعه: <b>'+esc(r.by||'—')+'</b></div>'+
+        '<button class="secondary" data-restore-receipt="'+r.id+'" style="color:#14632e;border-color:#14632e">↩️ استعادة الإيصال وأسمائه</button></section>';
+    }).join('');
     $('listBody').innerHTML=
       '<div class="trashhead">المحذوفات — قابلة للاستعادة</div>'+
-      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>استعادة</th></tr>'+(trows||'<tr><td colspan="4">لا محذوفات</td></tr>')+'</table>'+
-      (S.trash.length?'<button class="secondary" id="restoreAll">↩️ استعادة كل المحذوفات</button>':'');
+      (trcards?'<div class="trashhead">إيصالات محذوفة</div>'+trcards:'')+
+      '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>استعادة</th></tr>'+(trows||'<tr><td colspan="4">لا أسماء محذوفة</td></tr>')+'</table>'+
+      ((S.trash.length||(S.trashReceipts||[]).length)?'<button class="secondary" id="restoreAll">↩️ استعادة كل المحذوفات</button>':'');
     document.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){restoreName(b.getAttribute('data-restore'))}});
+    document.querySelectorAll('[data-restore-receipt]').forEach(function(b){b.onclick=function(){restoreReceipt(b.getAttribute('data-restore-receipt'))}});
     if($('restoreAll'))$('restoreAll').onclick=restoreAllNames;
   }else{
     var list=S.receipts.filter(function(r){return kind!=='wa'||r.source==='whatsapp'}).slice().sort(function(a,b){return b.ts-a.ts});
@@ -1667,15 +1743,31 @@ function renderList(kind){
         '<div class="rnames">'+(names||'—')+'</div>'+
         '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
         'التاريخ: '+esc(fmtDate(r.ts))+'<br>رفعه: <b>'+esc(r.by||'—')+'</b>'+(r.source==='whatsapp'?' — من واتساب':'')+'</div>'+
+        (compareMode?'<button class="pickbtn'+(comparePick.indexOf(r.id)>-1?' picked':'')+'" data-pick-receipt="'+r.id+'">'+(comparePick.indexOf(r.id)>-1?'✓ مختار للمقارنة ('+fmt(comparePick.indexOf(r.id)+1)+' من 2) — اضغط للإلغاء':'⚖️ اختر هذا الإيصال للمقارنة')+'</button>':'')+
+        '<div class="ractions">'+
         (r.img?'<button class="secondary" data-open-receipt="'+r.id+'">🧾 عرض الإيصال</button>':'')+
+        '<button class="rdelbtn" data-del-receipt="'+r.id+'">🗑️ حذف الإيصال</button></div>'+
         '</section>';
     }).join('');
-    $('listBody').innerHTML=listToolbar(kind==='wa'?'':'<button id="tbWa">💬 إيصالات واتساب</button>')+
+    $('listBody').innerHTML=listToolbar('<button id="tbCompare">⚖️ مقارنة بين إيصالين</button>'+(kind==='wa'?'':'<button id="tbWa">💬 إيصالات واتساب</button>'))+
+      (compareMode?'<div class="cmpbanner">⚖️ اختر إيصالين للمقارنة ('+fmt(comparePick.length)+' من 2)<br><button id="cmpCancel">إلغاء المقارنة</button></div>':'')+
       (cards||'<section class="rcard"><div class="rmeta">لا إيصالات بعد</div></section>');
     bindToolbar();
+    if($('tbCompare'))$('tbCompare').onclick=function(){
+      if(S.receipts.length<2){toast('يلزم إيصالات اثنان على الأقل للمقارنة');return}
+      compareMode=true;comparePick=[];renderList(kind);
+      toast('اختر الإيصال الأول ثم الثاني');
+    };
+    if($('cmpCancel'))$('cmpCancel').onclick=function(){compareMode=false;comparePick=[];renderList(kind)};
+    document.querySelectorAll('[data-pick-receipt]').forEach(function(b){
+      b.onclick=function(){pickCompare(b.getAttribute('data-pick-receipt'),kind)};
+    });
     if($('tbWa'))$('tbWa').onclick=function(){renderList('wa')};
     document.querySelectorAll('[data-open-receipt]').forEach(function(b){
       b.onclick=function(){openReceipt(b.getAttribute('data-open-receipt'))};
+    });
+    document.querySelectorAll('[data-del-receipt]').forEach(function(b){
+      b.onclick=function(){askDeleteReceipt(b.getAttribute('data-del-receipt'))};
     });
     /* جلب صور الإيصالات المحفوظة سحابياً وغير الموجودة في هذا الجهاز */
     cloudFetchImages(list).then(function(got){
@@ -1733,6 +1825,155 @@ function deleteParticipant(p,permanent){
     }
   }
 }
+/* ---------- مقارنة بين إيصالين ---------- */
+var compareMode=false,comparePick=[];
+function pickCompare(id,kind){
+  var i=comparePick.indexOf(id);
+  if(i>-1)comparePick.splice(i,1);
+  else{
+    comparePick.push(id);
+    if(comparePick.length===2){openCompare();return}
+  }
+  renderList(kind||'receipts');
+}
+function cmpNamesHtml(r,other){
+  var otherSet={};(other.names||[]).forEach(function(n){otherSet[norm(n)]=1});
+  return (r.names||[]).map(function(n,i){
+    var shared=!!otherSet[norm(n)];
+    return '<span class="'+(shared?'shared':'only')+'">'+fmt(i+1)+'- '+esc(n)+(shared?' ✓':'')+'</span>';
+  }).join('<br>')||'—';
+}
+function cmpColHtml(r,other,title){
+  var isPdf=r.mime==='application/pdf'||/\.pdf$/i.test(r.file||'');
+  var media=r.img?(isPdf?'<div class="rpdf">📕</div>':'<img src="'+esc(r.img)+'" alt="صورة الإيصال">')
+                 :'<div class="rnoimg">صورة هذا الإيصال غير محفوظة</div>';
+  return '<div class="cmpcol"><h3>'+title+'</h3>'+media+
+    '<div class="rnames">'+cmpNamesHtml(r,other)+'</div>'+
+    '<div class="rmeta">العدد: <b>'+fmt(r.count)+'</b> &nbsp;|&nbsp; المبلغ: <b>'+fmt(r.amount)+' ريال</b><br>'+
+    'التاريخ: '+esc(fmtDate(r.ts))+'<br>رفعه: <b>'+esc(r.by||'—')+'</b></div></div>';
+}
+function openCompare(){
+  var a=S.receipts.filter(function(x){return x.id===comparePick[0]})[0];
+  var b=S.receipts.filter(function(x){return x.id===comparePick[1]})[0];
+  if(!a||!b){compareMode=false;comparePick=[];return}
+  var aSet={},bSet={};
+  (a.names||[]).forEach(function(n){aSet[norm(n)]=n});
+  (b.names||[]).forEach(function(n){bSet[norm(n)]=n});
+  var shared=Object.keys(aSet).filter(function(k){return bSet[k]}).map(function(k){return aSet[k]});
+  var onlyA=Object.keys(aSet).filter(function(k){return !bSet[k]}).map(function(k){return aSet[k]});
+  var onlyB=Object.keys(bSet).filter(function(k){return !aSet[k]}).map(function(k){return bSet[k]});
+  function line(label,same,val){return label+': <span class="'+(same?'same':'diff')+'">'+val+'</span><br>'}
+  $('compareBody').innerHTML=
+    '<div class="cmpsum">'+
+    line('العدد',a.count===b.count,a.count===b.count?'متطابق ('+fmt(a.count)+')':'مختلف — الأول '+fmt(a.count)+' والثاني '+fmt(b.count))+
+    line('المبلغ',a.amount===b.amount,a.amount===b.amount?'متطابق ('+fmt(a.amount)+' ريال)':'مختلف — الأول '+fmt(a.amount)+' والثاني '+fmt(b.amount)+' ريال')+
+    line('الأسماء المشتركة',shared.length>0,shared.length?fmt(shared.length)+': '+esc(shared.join('، ')):'لا أسماء مشتركة')+
+    (onlyA.length?'في الأول فقط: '+esc(onlyA.join('، '))+'<br>':'')+
+    (onlyB.length?'في الثاني فقط: '+esc(onlyB.join('، ')):'')+
+    '</div>'+
+    '<div class="cmpgrid">'+cmpColHtml(a,b,'الإيصال الأول')+cmpColHtml(b,a,'الإيصال الثاني')+'</div>';
+  compareMode=false;
+  $('compareModal').classList.remove('hidden');
+  cloudFetchImages([a,b]).then(function(got){if(got&&!$('compareModal').classList.contains('hidden'))openCompare()});
+}
+$('compareClose').onclick=function(){$('compareModal').classList.add('hidden');comparePick=[];refresh()};
+$('compareAgain').onclick=function(){
+  $('compareModal').classList.add('hidden');compareMode=true;comparePick=[];
+  show('list');renderList('receipts');toast('اختر الإيصال الأول ثم الثاني');
+};
+
+/* ---------- مقارنة بين تقريرين حتى تاريخين ---------- */
+function reportSnapshot(endTs){
+  var ps=S.participants.filter(function(x){return (x.ts||0)<=endTs});
+  var rs=S.receipts.filter(function(x){return (x.ts||0)<=endTs});
+  return{participants:ps,receipts:rs,count:ps.length,receiptCount:rs.length,
+         amount:rs.reduce(function(s2,r){return s2+(r.amount||0)},0)};
+}
+function dateInputVal(ts){
+  var d=new Date(ts),m=('0'+(d.getMonth()+1)).slice(-2),day=('0'+d.getDate()).slice(-2);
+  return d.getFullYear()+'-'+m+'-'+day;
+}
+function openCompareReports(){
+  var times=S.receipts.map(function(r){return r.ts||0}).filter(Boolean);
+  var earliest=times.length?Math.min.apply(null,times):Date.now();
+  if(!$('cmpDateA').value)$('cmpDateA').value=dateInputVal(earliest);
+  $('cmpDateB').value=dateInputVal(Date.now());
+  $('compareReportsBody').innerHTML='';
+  $('compareReportsModal').classList.remove('hidden');
+}
+function cmpReportNames(list){
+  if(!list.length)return 'لا أسماء';
+  return list.slice().sort(function(x,y){return x.ts-y.ts}).map(function(x,i){
+    return fmt(i+1)+'- '+esc(x.name)+' — '+fmt(x.amount)+' ريال — رفعه: '+esc(x.by||'—');
+  }).join('<br>');
+}
+function runCompareReports(){
+  var va=$('cmpDateA').value,vb=$('cmpDateB').value;
+  if(!va||!vb){toast('اختر التاريخين أولاً');return}
+  var endA=new Date(va+'T23:59:59').getTime(),endB=new Date(vb+'T23:59:59').getTime();
+  var A=reportSnapshot(endA),B=reportSnapshot(endB);
+  var aIds={},bIds={};
+  A.participants.forEach(function(x){aIds[x.id]=1});
+  B.participants.forEach(function(x){bIds[x.id]=1});
+  var addedB=B.participants.filter(function(x){return !aIds[x.id]});
+  var addedA=A.participants.filter(function(x){return !bIds[x.id]});
+  function diff(n){return (n>0?'+':'')+fmt(n)}
+  $('compareReportsBody').innerHTML=
+    '<table style="margin-top:14px"><tr><th>البند</th><th>حتى '+esc(va)+'</th><th>حتى '+esc(vb)+'</th><th>الفرق</th></tr>'+
+    '<tr><td>عدد المشاركين</td><td>'+fmt(A.count)+'</td><td>'+fmt(B.count)+'</td><td><b>'+diff(B.count-A.count)+'</b></td></tr>'+
+    '<tr><td>عدد الإيصالات</td><td>'+fmt(A.receiptCount)+'</td><td>'+fmt(B.receiptCount)+'</td><td><b>'+diff(B.receiptCount-A.receiptCount)+'</b></td></tr>'+
+    '<tr><td>إجمالي المبلغ</td><td>'+fmt(A.amount)+' ريال</td><td>'+fmt(B.amount)+' ريال</td><td><b>'+diff(B.amount-A.amount)+' ريال</b></td></tr></table>'+
+    '<div class="cmpsum"><b>الأسماء في التقرير الثاني وغير الموجودة في الأول ('+fmt(addedB.length)+'):</b><br>'+cmpReportNames(addedB)+'</div>'+
+    (addedA.length?'<div class="cmpsum"><b>الأسماء في التقرير الأول وغير الموجودة في الثاني ('+fmt(addedA.length)+'):</b><br>'+cmpReportNames(addedA)+'</div>':'');
+}
+$('cmpReportsGo').onclick=runCompareReports;
+$('compareReportsClose').onclick=function(){$('compareReportsModal').classList.add('hidden')};
+if($('dlCompareReports'))$('dlCompareReports').onclick=function(){
+  $('dlModal').classList.add('hidden');openCompareReports();
+};
+
+/* حذف إيصال كامل بأسمائه المرتبطة: يُخصم من الإجمالي، ويُحفظ في
+   المحذوفات قابلاً للاستعادة، وتُزامَن علامتا الحذف حتى لا يرجع
+   من جهاز عضو آخر. صورة الإيصال تبقى في صفها السحابي وتُجلب
+   عند الاستعادة وفتح قسم الإيصالات. */
+function deleteReceipt(r){
+  var now=Date.now();
+  var linked=S.participants.filter(function(x){return x.receiptId===r.id});
+  var snap=JSON.parse(JSON.stringify(r));
+  if(!(S.trashReceipts||[]).some(function(t){return t.r.id===r.id}))
+    S.trashReceipts.push({r:snap,participants:JSON.parse(JSON.stringify(linked)),ts:now});
+  linked.forEach(function(x){S.deletedP[x.id]=now});
+  S.deletedR[r.id]=now;
+  S.participants=S.participants.filter(function(x){return x.receiptId!==r.id});
+  S.receipts=S.receipts.filter(function(x){return x.id!==r.id});
+}
+function askDeleteReceipt(id){
+  var r=S.receipts.filter(function(x){return x.id===id})[0];if(!r)return;
+  var linked=S.participants.filter(function(x){return x.receiptId===r.id});
+  var names=(r.names||[]).join('، ');
+  askYesNo('حذف الإيصال؟','حذف هذا الإيصال وأسمائه؟\n'+(names?names+'\n':'')+
+    'العدد: '+fmt(r.count)+' — المبلغ: '+fmt(r.amount)+' ريال\n'+
+    'سيُخصم من الإجمالي، ويمكن استعادته من المحذوفات.',function(yes){
+    if(!yes){toast('لم يُحذف شيء');return}
+    deleteReceipt(r);cloudPush();refresh();
+    toast('تم حذف الإيصال'+(linked.length?' وأسمائه ('+fmt(linked.length)+')':'')+'، ويمكن استعادته من المحذوفات');
+  });
+}
+function restoreReceiptEntry(t){
+  var now=Date.now(),r=JSON.parse(JSON.stringify(t.r));
+  S.trashReceipts=(S.trashReceipts||[]).filter(function(x){return x.r.id!==r.id});
+  S.restoredR[r.id]=now;r.upd=now;
+  if(!S.receipts.some(function(x){return x.id===r.id}))S.receipts.push(r);
+  (t.participants||[]).forEach(function(p){
+    S.restoredP[p.id]=now;
+    if(!S.participants.some(function(x){return x.id===p.id}))S.participants.push(p);
+  });
+}
+function restoreReceipt(id){
+  var t=(S.trashReceipts||[]).filter(function(x){return x.r.id===id})[0];if(!t)return;
+  restoreReceiptEntry(t);cloudPush();refresh();
+  toast('تمت استعادة الإيصال وأسمائه ✓');
+}
 function askDeleteName(id){
   var p=S.participants.filter(function(x){return x.id===id})[0];if(!p)return;
   askYesNo('حذف الاسم؟','حذف «'+p.name+'» من الأسماء؟\nسيُخصم مبلغه '+fmt(p.amount)+' ريال من الإجمالي، ويمكن استعادته من المحذوفات.',function(yes){
@@ -1772,9 +2013,11 @@ function restoreName(id){
   toast('تمت استعادة '+t.p.name+' ✓');
 }
 function restoreAllNames(){
-  if(!S.trash.length)return;
-  askYesNo('استعادة المحذوفات؟','استعادة كل المحذوفات ('+fmt(S.trash.length)+' اسماً)؟',function(yes){
+  var total=S.trash.length+(S.trashReceipts||[]).length;
+  if(!total)return;
+  askYesNo('استعادة المحذوفات؟','استعادة كل المحذوفات ('+fmt(S.trash.length)+' اسماً و'+fmt((S.trashReceipts||[]).length)+' إيصالاً)؟',function(yes){
     if(!yes)return;
+    (S.trashReceipts||[]).slice().forEach(restoreReceiptEntry);
     S.trash.slice().forEach(restoreParticipant);
     cloudPush();refresh();toast('تمت استعادة كل المحذوفات ✓');
   });
@@ -2002,7 +2245,7 @@ function askResetAll(){
   var now=Date.now();
   S.participants.forEach(function(p){S.deletedP[p.id]=now});
   S.receipts.forEach(function(r){S.deletedR[r.id]=now});
-  S.participants=[];S.receipts=[];S.trash=[];S.trashClearedAt=now;
+  S.participants=[];S.receipts=[];S.trash=[];S.trashReceipts=[];S.trashClearedAt=now;
   cloudPush();refresh();renderAdmin();
   toast('تم تصفير الأسماء والإيصالات، والنسخة الاحتياطية نُزّلت ✓');
   });
@@ -2523,7 +2766,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v55';
+var APP_BUILD='v56';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

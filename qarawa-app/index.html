@@ -1813,10 +1813,12 @@ function openReceipt(id){
 $('receiptClose').onclick=function(){$('receiptModal').classList.add('hidden');$('receiptFrame').src='about:blank'};
 $('receiptDownload').onclick=function(){
   if(!viewingReceipt||!viewingReceipt.img)return;
-  var isPdf=viewingReceipt.mime==='application/pdf';
+  var isPdf=viewingReceipt.mime==='application/pdf'||/\.pdf$/i.test(viewingReceipt.file||'');
+  var name=viewingReceipt.file||('إيصال-القراوعة.'+(isPdf?'pdf':'jpg'));
+  if(isPdf){var b=dataUrlBlob(viewingReceipt.img,'application/pdf');if(b){savePdfFile(b,name);return}}
   var a=document.createElement('a');
   a.href=viewingReceipt.img;
-  a.download=viewingReceipt.file||('إيصال-القراوعة.'+(isPdf?'pdf':'jpg'));
+  a.download=name;
   document.body.appendChild(a);a.click();a.remove();
   toast('تم تنزيل الإيصال ✓');
 };
@@ -2820,11 +2822,45 @@ function makePdfFromCanvases(pages){
     return new Blob(parts,{type:'application/pdf'});
   });
 }
-function saveReportFile(blob,name){
-  /* حفظ مباشر بضغطة واحدة: ملف PDF حقيقي باسمه وامتداده ينزّل فوراً،
-     دون صفحة أو نافذة HTML وسيطة ودون ورقة مشاركة أو خطوات تحويل. */
-  saveBlob(blob,name);
+function dataUrlBlob(dataUrl,type){
+  try{
+    var parts=String(dataUrl).split(','),bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:type||'application/octet-stream'});
+  }catch(e){return null}
+}
+function isIOSDevice(){
+  var ua=navigator.userAgent||'';
+  return /iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function savePdfFile(blob,name){
+  /* آيفون/آيباد: سفاري يتجاهل download لروابط blob فيفتح معاينة برابط
+     blob ظاهر. الحل مشاركة الملف الفعلي وحده بمشاركة النظام، فيظهر
+     باسمه ونوعه PDF مع خيار «حفظ في الملفات»، دون رابط أو نص معه.
+     غير iOS: تنزيل مباشر. وإن لم تدعم مشاركة الملفات: تنزيل مباشر. */
+  if(!blob||!blob.size){toast('تعذّر تجهيز الملف، حاول مرة أخرى');return}
+  var pdfBlob=blob.type==='application/pdf'?blob:new Blob([blob],{type:'application/pdf'});
+  if(isIOSDevice()&&navigator.share){
+    var file=null;
+    try{file=new File([pdfBlob],name,{type:'application/pdf'})}catch(e){}
+    if(file&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      navigator.share({files:[file]}).then(function(){
+        toast('اختر «حفظ في الملفات» لحفظ التقرير PDF ✓');
+      }).catch(function(err){
+        if(err&&err.name==='AbortError')return;
+        if(err&&err.name==='NotAllowedError'){toast('التقرير جاهز، اضغط «تنزيل PDF» مرة أخرى لحفظه');return}
+        saveBlob(pdfBlob,name);
+      });
+      return;
+    }
+  }
+  saveBlob(pdfBlob,name);
   toast('تم تنزيل التقرير PDF ✓');
+}
+function saveReportFile(blob,name){
+  if(/\.pdf$/i.test(name||'')||(blob&&blob.type==='application/pdf')){savePdfFile(blob,name);return}
+  saveBlob(blob,name);
+  toast('تم تنزيل الملف ✓');
 }
 function downloadFullPdf(){
   if(reportPdfCache&&reportPdfCache.mode==='full'&&reportPdfCache.blob){
@@ -2832,7 +2868,9 @@ function downloadFullPdf(){
   }
   toast('جارٍ تجهيز التقرير المدعم بإيصالاته…');
   fontsReady().then(fullReportCanvases).then(makePdfFromCanvases).then(function(b){
-    saveReportFile(new Blob([b],{type:'application/pdf'}),reportPdfName());
+    var blob=new Blob([b],{type:'application/pdf'});
+    reportPdfCache={mode:'full',blob:blob,promise:Promise.resolve(blob)};
+    saveReportFile(blob,reportPdfName());
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
 function printFullReport(){
@@ -2852,7 +2890,7 @@ function printFullReport(){
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
 function downloadImage(){if(reportImgCache){saveReportFile(reportImgCache,'كشف-أسماء-لجنة-القراوعة.png');return}fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveReportFile(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png')})}
-function downloadPdf(){if(reportPdfCache&&reportPdfCache.mode==='names'&&reportPdfCache.blob){saveReportFile(reportPdfCache.blob,reportPdfName());return}fontsReady().then(function(){return pdfBlob()}).then(function(b){saveReportFile(new Blob([b],{type:'application/pdf'}),reportPdfName())})}
+function downloadPdf(){if(reportPdfCache&&reportPdfCache.mode==='names'&&reportPdfCache.blob){saveReportFile(reportPdfCache.blob,reportPdfName());return}fontsReady().then(function(){return pdfBlob()}).then(function(b){var blob=new Blob([b],{type:'application/pdf'});reportPdfCache={mode:'names',blob:blob,promise:Promise.resolve(blob)};saveReportFile(blob,reportPdfName())})}
 function printReport(){
   fontsReady().then(function(){
     var pages=namesReportCanvases(0);
@@ -2939,7 +2977,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v59';
+var APP_BUILD='v60';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

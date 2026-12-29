@@ -223,6 +223,104 @@ table.items td{height:22px}.pf input,.pf select{height:20px}.pf label{font-size:
 .sumBox .v{font-size:.78rem}.sumBox .l{font-size:.55rem}
 
 td.dot{width:23px}.dotBtn{width:15px;height:15px}td.num{width:18px}table.items th{font-size:.58rem;padding:1px 0}table.items td{height:21px}
+
+/* v10 visual fixes: date inside bounds, wider stage, wider item column, one screen */
+.pRow2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pRow3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf{min-width:0}
+.pf input,.pf select{min-width:0;max-width:100%}
+.pf input[type="date"]{-webkit-appearance:none;appearance:none;text-align:center;padding:1px;font-size:.68rem}
+.schoolWrap{grid-template-columns:minmax(0,1fr) 96px}
+.schoolWrap select{font-size:.7rem;padding:1px;white-space:nowrap}
+#app{padding:3px}
+.topbar{padding:2px 4px;gap:3px}
+.topbar button{font-size:.66rem;padding:2px 5px}
+#viewForm .paper{padding:5px 6px;margin-top:3px}
+.photoTitle{font-size:1rem;padding:3px}
+.pFields{gap:3px;margin-top:4px}
+.pRow2,.pRow3{gap:5px}
+.pf label{font-size:.62rem;padding:1px;line-height:1.2}
+.pf input,.pf select{height:19px;font-size:.7rem;padding:1px 4px}
+.itemsWrap{gap:5px;margin-top:4px}
+table.items th{font-size:.55rem;padding:2px 0;white-space:nowrap}
+table.items td{height:19px}
+td.num{width:15px;font-size:.66rem;padding:0!important;text-align:center}
+td.dot{width:19px}
+.dotBtn{width:13px;height:13px;border-width:1.5px}
+td.item{font-size:.6rem;line-height:1.15;padding:1px 2px!important;word-break:normal;overflow-wrap:normal}
+.pSec{font-size:.74rem;padding:1px;margin-top:4px}
+.pBoxes{gap:3px;margin-top:3px}
+.pBoxes textarea{height:17px;font-size:.68rem;padding:1px 4px}
+.summary{margin-top:3px}
+.actions{margin-top:3px}
+.actions button{padding:3px;font-size:.74rem}
+.credit{margin-top:3px;padding:2px 6px}
+@media(max-width:400px){
+ .schoolWrap{grid-template-columns:minmax(0,1fr) 92px}
+ td.num{width:13px}
+ td.dot{width:17px}
+ .dotBtn{width:12px;height:12px}
+ td.item{font-size:.55rem}
+ table.items td{height:18px}
+ .pBoxes textarea{height:16px}
+}
+@media(min-width:561px){
+ .schoolWrap{grid-template-columns:minmax(0,1fr) 112px}
+ .pf input,.pf select{height:24px;font-size:.8rem}
+ .pf label{font-size:.72rem}
+ table.items td{height:25px}
+ td.num{width:22px}
+ td.dot{width:27px}
+ .dotBtn{width:17px;height:17px}
+ td.item{font-size:.72rem}
+ table.items th{font-size:.68rem}
+ .pBoxes textarea{height:26px}
+ .photoTitle{font-size:1.2rem;padding:5px}
+}
+@media print{
+ .pf input[type="date"]{font-size:.72rem}
+ td.item{font-size:.66rem}
+}
+
+table.items th:nth-child(1){width:15px!important}
+table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:19px!important}
+@media(max-width:400px){table.items th:nth-child(1){width:13px!important}table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:17px!important}}
+@media(min-width:561px){table.items th:nth-child(1){width:22px!important}table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:27px!important}}
+@media print{table.items th:nth-child(1){width:26px!important}table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:42px!important}}
+
+/* professional unified formatting */
+.pFields,.pRow2,.pRow3,.itemsWrap,.pBoxes{gap:6px}
+.pf label{display:flex;align-items:center;justify-content:center;min-height:16px}
+.pf input,.pf select{text-align:center}
+.pf input[data-f="school"],.pf input[data-f="edu"],.pf input[data-f="teacher"],.pf select[data-f="teacher"]{text-align:right}
+table.items td{height:22px;vertical-align:middle}
+td.item{font-size:.58rem;line-height:1.1}
+.pBoxes textarea{height:18px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sumBox{min-width:0}
+@media(max-width:400px){table.items td{height:21px}td.item{font-size:.54rem}.pFields,.pRow2,.pRow3,.itemsWrap,.pBoxes{gap:4px}}
+@media(min-width:561px){table.items td{height:26px}td.item{font-size:.72rem;line-height:1.2}.pBoxes textarea{height:26px}}
+
+/* grade headers clear, small screens compact */
+table.items th{font-size:.5rem;overflow:hidden}
+table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:22px!important}
+td.dot{width:22px}
+@media(max-width:400px){
+ table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:20px!important}
+ td.dot{width:20px}
+ table.items td{height:19px}
+ .pf label{min-height:14px;font-size:.58rem}
+ .pf input,.pf select{height:17px}
+ .photoTitle{font-size:.92rem;padding:2px}
+ .pBoxes textarea{height:15px}
+ .pSec{font-size:.7rem;margin-top:3px}
+ .topbar button{font-size:.6rem;padding:1px 4px}
+}
+@media(min-width:561px){table.items th{font-size:.68rem}table.items th:nth-child(3),table.items th:nth-child(4),table.items th:nth-child(5){width:30px!important}td.dot{width:30px}}
+@media print{table.items th{font-size:.72rem}}
+@media(min-width:561px){table.items td{height:22px}td.item{font-size:.68rem}.pBoxes textarea{height:22px}.pf input,.pf select{height:22px}}
+@media(min-width:561px){table.items td{height:20px}td.item{font-size:.66rem}.pBoxes textarea{height:20px}}
+@media print{#page2{page-break-before:always}}
 </style>
 </head>
 <body>
@@ -260,7 +358,7 @@ td.dot{width:23px}.dotBtn{width:15px;height:15px}td.num{width:18px}table.items t
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v9';
+var APP_BUILD='v10';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var ITEM_TEXTS=['تحديد الأهداف بوضوح','استخدام استراتيجيات متنوعة','توظيف الوسائل التعليمية','مراعاة الفروق الفردية','تنويع أنماط التعلم','إثارة دافعية الطلاب','وضوح الشرح والتسلسل','استخدام الأسئلة الصفية','تنمية مهارات التفكير','إدارة وقت الحصة','تعزيز مشاركة الطلاب','التقويم البنائي المستمر','تشجيع طرح الأسئلة','توظيف التقنية في التعليم','تحفيز العمل الجماعي','تنمية القيم والاتجاهات','القدرة على ضبط الصف','استخدام لغة عربية سليمة','تنويع مصادر التعلم','وضوح السبورة والتنظيم','إعطاء واجبات مناسبة','توضيح عناصر الدرس','إبراز النقاط الأساسية','تنويع طرق التقويم','إعطاء أنشطة إثرائية','استخدام أساليب متنوعة','التشجيع على النقد','توظيف الأنشطة بفاعلية'];
 var ITEMS=ITEM_TEXTS.map(function(t,i){return{t:t,d:Math.floor(i/7)}});
@@ -339,7 +437,7 @@ function renderForm(){var v=cur,c=calc(v);
  +pf('التاريخ','<input data-f="date" type="date" value="'+esc(v.date)+'">')+'</div>'
  +'<div class="pRow3">'+pf('المادة',inp('subject',v.subject))+pf('الوحدة',inp('unit',v.unit))+pf('الدرس',inp('lesson',v.lesson))+'</div>'
  +'</div>';
- function table(from){var t='<table class="items"><tr><th style="width:22px">م</th><th>البند</th><th>ممتاز</th><th>جيد</th><th>مقبول</th></tr>';
+ function table(from){var t='<table class="items"><tr><th style="width:15px">م</th><th>البند</th><th style="width:19px">ممتاز</th><th style="width:19px">جيد</th><th style="width:19px">مقبول</th></tr>';
   for(var i=from;i<from+14;i++){t+='<tr><td class="num">'+(i+1)+'</td><td class="item">'+ITEMS[i].t+'</td>'
    +GRADES.map(function(g){return '<td class="dot"><button class="dotBtn'+(v.scores[i]===g.v?' on':'')+'" data-score="'+i+':'+g.v+'" title="'+g.l+'" aria-label="'+g.l+'"></button></td>'}).join('')+'</tr>'}
   return t+'</table>'}

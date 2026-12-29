@@ -260,7 +260,7 @@ td.dot{width:23px}.dotBtn{width:15px;height:15px}td.num{width:18px}table.items t
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v8';
+var APP_BUILD='v9';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var ITEM_TEXTS=['تحديد الأهداف بوضوح','استخدام استراتيجيات متنوعة','توظيف الوسائل التعليمية','مراعاة الفروق الفردية','تنويع أنماط التعلم','إثارة دافعية الطلاب','وضوح الشرح والتسلسل','استخدام الأسئلة الصفية','تنمية مهارات التفكير','إدارة وقت الحصة','تعزيز مشاركة الطلاب','التقويم البنائي المستمر','تشجيع طرح الأسئلة','توظيف التقنية في التعليم','تحفيز العمل الجماعي','تنمية القيم والاتجاهات','القدرة على ضبط الصف','استخدام لغة عربية سليمة','تنويع مصادر التعلم','وضوح السبورة والتنظيم','إعطاء واجبات مناسبة','توضيح عناصر الدرس','إبراز النقاط الأساسية','تنويع طرق التقويم','إعطاء أنشطة إثرائية','استخدام أساليب متنوعة','التشجيع على النقد','توظيف الأنشطة بفاعلية'];
 var ITEMS=ITEM_TEXTS.map(function(t,i){return{t:t,d:Math.floor(i/7)}});
@@ -1013,7 +1013,7 @@ function enterApp(){try{sessionStorage.setItem('classVisitIn','1')}catch(e){}
  renderForm();show('viewForm');
  if(!(S.teachers&&S.teachers.length)&&!sessionStorage.getItem('cvAskedTeachers')){
   try{sessionStorage.setItem('cvAskedTeachers','1')}catch(e){}
-  modal('<h2>هل ترغب بإضافة معلمي مدرستك؟</h2><div>ارفع الملف من هنا بأي صيغة، وتصير أسماء المعلمين قائمة منسدلة في النموذج. الرفع اختياري ويمكنك إدخال الاسم يدوياً.</div>'
+  modal('<h2>هل ترغب بإضافة معلمي ومعلمات مدرستك؟</h2><div>ارفع الملف من هنا بأي صيغة، وتصير أسماء المعلمين والمعلمات قائمة منسدلة دون تغييرها في النموذج. الرفع اختياري ويمكنك إدخال الاسم يدوياً.</div>'
   +'<div class="yn"><button id="askUp">📥 رفع الملف من هنا</button><button id="askSkip" class="no">إدخال يدوي</button></div>');
   $('askSkip').onclick=function(){closeModal();show('viewForm')};
   $('askUp').onclick=function(){closeModal();pickTeacherFile()}}}

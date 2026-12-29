@@ -143,7 +143,7 @@ td.score{width:196px}
   <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم السري">
   <div class="err" id="loginErr"></div>
   <button class="bigBtn" id="loginBtn">دخول</button>
-  <div class="credit">إعداد وتصميم عياش الأسمر العياش</div>
+  <div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div>
  </div>
 </div>
 
@@ -165,7 +165,7 @@ td.score{width:196px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v2';
+var APP_BUILD='v3';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var DOMAINS=[
  {name:'أولاً: التخطيط والإعداد للدرس',items:[
@@ -317,7 +317,7 @@ function renderForm(){var v=cur,c=calc(v);
  +'<button class="blue" id="xlsBtn">⬇️ Excel مباشر</button>'
  +'<button class="gray" id="printBtn">🖨️ طباعة</button>'
  +'<button class="gray" id="previewBtn">👁️ معاينة</button>'
- +'</div><div class="credit">إعداد وتصميم عياش الأسمر العياش</div></div>';
+ +'</div><div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>';
  $('viewForm').innerHTML=h;
  bindForm();renderEvidence();initSigs();
 }
@@ -702,7 +702,7 @@ function renderSettings(){
  +(S.audit.length?S.audit.slice(0,60).map(function(a){
    return '<div class="auditRow">'+esc(a.a)+' <span style="color:#5b6b5d">— '+fmtDate(a.t)+'</span></div>'}).join('')
   :'<div class="empty">لا عمليات مسجلة بعد</div>')
- +'<div class="credit">إعداد وتصميم عياش الأسمر العياش — النسخة '+APP_BUILD+'</div></div>';
+ +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي — النسخة '+APP_BUILD+'</div></div>';
  $('viewSettings').innerHTML=h;
  $('setSave').onclick=function(){S.settings.edu=document.querySelector('[data-f="setEdu"]').value;
   S.settings.school=document.querySelector('[data-f="setSchool"]').value;cloudPush();toast('حُفظت الإعدادات')};
@@ -817,7 +817,7 @@ function renderReportPages(v){var W=1240,H=1754,margin=80;
   if(sg[1]){var img=new Image();img.src=sg[1];
    try{ctx.drawImage(img,x+24,y+74,colW-48,130)}catch(e){}}});
  y+=300;ctx.font='400 26px NaskhOfficial, serif';ctx.fillStyle='#7a6414';ctx.textAlign='center';
- ctx.fillText('إعداد وتصميم عياش الأسمر العياش',W/2,H-84);
+ ctx.fillText('إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي',W/2,H-84);
  pages.forEach(function(p,i){var c2=p.getContext('2d');
   c2.font='400 26px NaskhOfficial, serif';c2.fillStyle='#5b6b5d';c2.textAlign='center';
   c2.fillText('صفحة '+(i+1)+' من '+pages.length,W/2,H-118)});

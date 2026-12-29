@@ -121,6 +121,48 @@ td.score{width:196px}
  .topbar .t{font-size:1.02rem}
  .topbar button{padding:6px 8px;font-size:.92rem}
 }
+
+/* compact official one-screen */
+.scaleNote{display:none;font-size:.62rem;color:#5b6b5d;margin-top:2px;text-align:center}
+.f{position:relative}.hijri{position:absolute;bottom:-9px;right:2px;font-size:.52rem;z-index:2}
+table.items tr.domain td{white-space:nowrap;overflow:hidden;font-size:.6rem}
+.itemsWrap{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:start}
+
+#app{height:100vh;height:100dvh;padding:4px;display:flex;flex-direction:column}
+.topbar{flex:none;padding:3px 6px;flex-wrap:nowrap;top:0}
+.topbar img{width:28px;height:28px}.topbar .t{font-size:.95rem;min-width:0;white-space:nowrap;overflow:hidden}
+.topbar button{padding:3px 6px;font-size:.8rem;white-space:nowrap}
+#viewForm{flex:1;min-height:0}
+#viewArchive,#viewSettings{flex:1;min-height:0;overflow:auto}
+#viewForm .paper{height:100%;margin-top:4px;padding:6px 8px;overflow-y:auto;display:flex;flex-direction:column}
+.officialHead{padding-bottom:3px;margin-bottom:4px}
+.officialHead .gov{font-size:.66rem;display:inline}.officialHead h1{font-size:1.02rem;line-height:1.1;display:inline;margin-right:8px}
+.officialHead .sub{display:none}.refLine{font-size:.68rem;margin-top:1px}
+h2.sec{font-size:.8rem;margin:3px 0 2px;padding:1px 8px;border-radius:5px}
+.fields{grid-template-columns:repeat(4,1fr);gap:3px}
+.f label{font-size:.55rem;line-height:1.15;white-space:nowrap;overflow:hidden}
+.f input,.f select{padding:0 3px;font-size:.68rem;height:18px;border-radius:5px}
+.f textarea{min-height:34px;padding:3px 5px;font-size:.8rem}
+.hijri{font-size:.6rem}
+table.items th{padding:1px;font-size:.7rem}
+table.items td{padding:0 3px}
+table.items tr.domain td{font-size:.7rem;padding:1px 6px}
+td.num{width:20px;font-size:.68rem}
+td.item{font-size:.52rem;line-height:1.05}
+td.score{width:56px}
+.seg{gap:2px}.seg button{padding:2px 0;font-size:.66rem;border-radius:4px;line-height:1.1}
+.summary{gap:4px;margin-top:4px;flex-wrap:nowrap}
+.sumBox{padding:2px;min-width:0;border-radius:7px}
+.sumBox .v{font-size:.85rem;display:inline}.sumBox .l{font-size:.6rem;display:inline;margin-right:4px}
+.actions{gap:4px;margin-top:5px;flex-wrap:nowrap}
+.actions button{min-width:0;padding:4px 2px;font-size:.8rem;border-radius:7px}
+.credit{margin-top:5px;padding:5px 4px}
+#page2 .fields{grid-template-columns:1fr 1fr!important}
+.sigGrid{grid-template-columns:repeat(3,1fr);gap:5px}
+.sigBox{padding:5px}.sigBox h3{font-size:.8rem}.sigBox canvas{height:56px}
+.sigBox button{padding:3px;font-size:.75rem}
+.evRow{padding:4px 7px}
+@media(max-width:560px){td.score{width:52px}.seg button{font-size:.52rem;padding:0}td.item{font-size:.5rem}.topbar .t{display:none}}
 @media print{
  body{background:#fff}
  .topbar,.actions,.toolbar,#updateBar,#toast,.noPrint{display:none!important}
@@ -165,7 +207,7 @@ td.score{width:196px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v5';
+var APP_BUILD='v6';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var DOMAINS=[
  {name:'أولاً: التخطيط والإعداد للدرس',items:[
@@ -267,7 +309,7 @@ function renderForm(){var v=cur,c=calc(v);
  +field('إدارة التعليم','edu',v.edu,'مثال: إدارة تعليم حائل')
  +field('اسم المدرسة','school',v.school)
  +'<div class="f"><label>🏫 المرحلة</label><select data-f="stage">'+['ابتدائية','متوسطة','ثانوية'].map(function(o){return '<option'+(v.stage===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
- +'<div class="f"><label>المعلم المُزار <button type="button" class="evBtn" id="upTeachers" title="رفع أسماء المعلمين بأي صيغة">📥 رفع الأسماء</button></label>'
+ +'<div class="f"><label>المعلم المُزار </label>'
  +((S.teachers&&S.teachers.length)
    ?'<select data-f="teacher"><option value="">اختر المعلم</option>'+S.teachers.map(function(o){return '<option'+(v.teacher===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+(v.teacher&&S.teachers.indexOf(v.teacher)<0?'<option selected>'+esc(v.teacher)+'</option>':'')+'<option value="__free__">✍️ اسم آخر (كتابة حرة)</option></select>'
    :'<input data-f="teacher" value="'+esc(v.teacher)+'" placeholder="اكتب الاسم أو ارفع قائمة الأسماء">')
@@ -284,33 +326,37 @@ function renderForm(){var v=cur,c=calc(v);
  +'<div class="f"><label>الحصة</label><select data-f="period"><option value="">اختر الحصة</option>'+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'].map(function(n){return '<option value="'+n+'"'+(v.period===n?' selected':'')+'>الحصة '+n+'</option>'}).join('')+'</select></div>'
  +field('عدد الطلاب','students',v.students,'','number')
  +'</div>';
- h+='<h2 class="sec">بنود التقييم (28 بنداً)</h2><table class="items"><tr><th style="width:34px">م</th><th>البند</th><th>التقدير</th></tr>';
+ h+='<h2 class="sec">بنود التقييم (28 بنداً)</h2><div class="itemsWrap"><table class="items"><tr><th style="width:20px">م</th><th>البند</th><th>التقدير</th></tr>';
  var idx=0;
  DOMAINS.forEach(function(d){h+='<tr class="domain"><td colspan="3">'+d.name+'</td></tr>';
   d.items.forEach(function(t){var i=idx++;var evCount=v.evidence.filter(function(e){return e.item===i}).length;
-   h+='<tr><td class="num">'+(i+1)+'</td><td class="item">'+t+'<br><button class="evBtn" data-evitem="'+i+'">📎 شاهد هذا البند'+(evCount?' ('+evCount+')':'')+'</button></td><td class="score"><div class="seg">'
-   +GRADES.map(function(g){return '<button data-score="'+i+':'+g.v+'" class="'+(v.scores[i]===g.v?'on':'')+(g.v===0?' na':'')+'" title="'+g.l+'">'+(g.v===0?'لا ينطبق':g.v)+'</button>'}).join('')
-   +'</div></td></tr>'})});
- h+='</table><div style="font-size:.98rem;color:#5b6b5d;margin-top:6px">سلم التقدير: 5 ممتاز، 4 جيد جداً، 3 جيد، 2 مقبول، 1 ضعيف، أو «لا ينطبق».</div>';
+   h+='<tr><td class="num">'+(i+1)+'</td><td class="item">'+t+'</td><td class="score"><div class="seg">'
+   +GRADES.map(function(g){return '<button data-score="'+i+':'+g.v+'" class="'+(v.scores[i]===g.v?'on':'')+(g.v===0?' na':'')+'" title="'+g.l+'">'+(g.v===0?'—':g.v)+'</button>'}).join('')
+   +'</div></td></tr>';if(idx===14)h+='</table><table class="items"><tr><th style="width:20px">م</th><th>البند</th><th>التقدير</th></tr>'})});
+ h+='</table></div><div class="scaleNote">سلم التقدير: 5 ممتاز، 4 جيد جداً، 3 جيد، 2 مقبول، 1 ضعيف، أو «لا ينطبق».</div>';
  h+='<div class="summary" id="summary">'
  +'<div class="sumBox"><div class="v" id="sumTotal">'+c.sum+' / '+(c.n*5)+'</div><div class="l">المجموع</div></div>'
  +'<div class="sumBox"><div class="v" id="sumPct">'+c.pct+'٪</div><div class="l">النسبة</div></div>'
  +'<div class="sumBox"><div class="v" id="sumGrade">'+c.grade+'</div><div class="l">التقدير العام</div></div>'
  +'<div class="sumBox"><div class="v" id="sumDone">'+(28-c.unset)+' / 28</div><div class="l">بنود مُقيّمة</div></div></div>';
- h+='<h2 class="sec">التغذية الراجعة</h2><div class="fields" style="grid-template-columns:1fr">'
+ h+='<div class="actions noPrint"><button class="gold" id="nextPage">التالي: التوقيعات والأزرار والطباعة ⬅️</button></div>'
+ +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>'
+ +'<div class="paper hidden" id="page2">'
+ +'<h2 class="sec">التغذية الراجعة</h2><div class="fields" style="grid-template-columns:1fr">'
  +['نقاط القوة في التخطيط والإعداد','نقاط القوة في التنفيذ والاستراتيجيات','إدارة الصف والتفاعل مع الطلاب','التقويم والتغذية الراجعة'].map(function(l,i){
    return '<div class="f"><label>'+l+'</label><textarea data-fb="'+i+'">'+esc(v.feedback[i])+'</textarea></div>'}).join('')+'</div>';
  h+='<h2 class="sec">التوصيات</h2><div class="fields" style="grid-template-columns:1fr">'
  +[1,2,3,4].map(function(n,i){return '<div class="f"><label>التوصية '+n+'</label><textarea data-rec="'+i+'">'+esc(v.recs[i])+'</textarea></div>'}).join('')+'</div>';
  h+='<div class="actions noPrint"><button class="gold" id="smartBtn">✨ تعبئة ذكية للتغذية والتوصيات</button></div>';
- h+='<h2 class="sec">الشواهد ('+v.evidence.length+' — الحد الأدنى 3 لاكتمال الزيارة)</h2><div class="evList" id="evList"></div>'
- +'<div class="actions noPrint"><button class="blue" id="addEvBtn">📎 إضافة شاهد (صورة / PDF / ملف)</button><button class="gray" id="addLinkBtn">🔗 إضافة رابط شاهد</button></div>';
+ h+='<h2 class="sec">الشواهد ('+v.evidence.length+' / 2)</h2><div class="evList" id="evList"></div>'
+ +'<div class="actions noPrint"><button class="blue" id="addEvBtn">📷 إضافة صورة شاهد</button></div>';
  h+='<h2 class="sec">التوقيع والاعتماد</h2><div class="sigGrid">'
  +sigBox('توقيع الزائر','sigVisitor',v.visitor)
  +sigBox('اعتماد مدير المدرسة','sigManager','')
  +sigBox('اطلاع المعلم المُزار وتوقيعه','sigTeacher',v.teacher)
  +'</div>';
- h+='<div class="actions noPrint">'
+ h+='<div class="actions noPrint"><button class="gray" id="backPage">➡️ رجوع للنموذج</button></div>'
+ +'<div class="actions noPrint">'
  +'<button id="saveBtn">💾 حفظ الزيارة</button>'
  +'<button class="gold" id="approveBtn">✔ اعتماد الزيارة</button>'
  +'<button class="blue" id="pdfBtn">⬇️ PDF مباشر</button>'
@@ -324,6 +370,8 @@ function renderForm(){var v=cur,c=calc(v);
 function sigBox(title,key,name){return '<div class="sigBox"><h3>'+title+'</h3><div style="color:#5b6b5d;min-height:1.3em">'+esc(name||'')+'</div><canvas data-sig="'+key+'" width="520" height="220"></canvas><div class="row noPrint"><button data-sigclear="'+key+'">مسح التوقيع</button></div></div>'}
 function touch(){cur.updated=Date.now()}
 function bindForm(){
+ if($('nextPage'))$('nextPage').onclick=function(){document.querySelector('#viewForm .paper').classList.add('hidden');$('page2').classList.remove('hidden')};
+ if($('backPage'))$('backPage').onclick=function(){$('page2').classList.add('hidden');document.querySelector('#viewForm .paper').classList.remove('hidden')};
  document.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('input',function(){cur[el.getAttribute('data-f')]=el.value;touch();
   if(el.getAttribute('data-f')==='teacher'&&el.value==='__free__'){
    modal('<h2>اسم المعلم المُزار</h2><div class="f"><label>اكتب الاسم</label><input id="freeTeacher"></div>'
@@ -347,9 +395,8 @@ function bindForm(){
   b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
   if(cur.scores[i]===val)b.classList.add('on');updateSummary()})});
  document.querySelectorAll('[data-evitem]').forEach(function(b){b.addEventListener('click',function(){pickEvidence(+b.getAttribute('data-evitem'))})});
- $('addEvBtn').onclick=function(){pickEvidence(-1)};
+ $('addEvBtn').onclick=function(){if(cur.evidence.length>=2){toast('الشواهد صورة أو صورتان فقط');return}pickEvidence(-1)};
  if($('upTeachers'))$('upTeachers').onclick=pickTeacherFile;
- $('addLinkBtn').onclick=addLinkEvidence;
  $('smartBtn').onclick=smartFill;
  $('saveBtn').onclick=function(){saveVisit(false)};
  $('approveBtn').onclick=approveVisit;
@@ -371,14 +418,14 @@ function renderEvidence(){var box=$('evList');if(!box)return;
  if(!cur.evidence.length){box.innerHTML='<div class="empty">لا شواهد بعد — أضف 3 شواهد على الأقل لاكتمال الزيارة</div>';return}
  box.innerHTML=cur.evidence.map(function(e,i){
   return '<div class="evRow"><span class="nm">'+(i+1)+'. '+esc(e.name)+'</span>'
-  +'<span class="tag">'+(e.item>=0?'البند '+(e.item+1):'شاهد عام')+'</span>'
+  +'<span class="tag">'+'صورة شاهد'+'</span>'
   +'<button data-evopen="'+i+'">عرض</button><button class="del" data-evdel="'+i+'">حذف</button></div>'}).join('');
  box.querySelectorAll('[data-evopen]').forEach(function(b){b.onclick=function(){openEvidence(cur.evidence[+b.getAttribute('data-evopen')])}});
  box.querySelectorAll('[data-evdel]').forEach(function(b){b.onclick=function(){var i=+b.getAttribute('data-evdel');
   confirmYN('حذف الشاهد','حذف «'+esc(cur.evidence[i].name)+'»؟','نعم، احذف',true).then(function(ok){
    if(ok){cur.evidence.splice(i,1);touch();renderForm();toast('حُذف الشاهد')}})}})}
 var pendingItem=-1;
-function pickEvidence(item){pendingItem=item;var f=$('filePick');f.value='';f.click()}
+function pickEvidence(item){pendingItem=-1;var f=$('filePick');f.accept='image/*';f.value='';f.click()}
 function addLinkEvidence(){modal('<h2>إضافة رابط شاهد</h2><div class="f"><label>اسم الشاهد</label><input id="lkName" placeholder="مثال: ملف شواهد الدرس"></div>'
  +'<div class="f" style="margin-top:8px"><label>الرابط</label><input id="lkUrl" dir="ltr" placeholder="https://"></div>'
  +'<div class="f" style="margin-top:8px"><label>يرتبط ببند رقم (اختياري)</label><input id="lkItem" type="number" min="1" max="28"></div>'
@@ -389,7 +436,7 @@ function addLinkEvidence(){modal('<h2>إضافة رابط شاهد</h2><div clas
   var it=parseInt($('lkItem').value,10);
   cur.evidence.push({id:uid(),item:(it>=1&&it<=28)?it-1:-1,name:$('lkName').value.trim()||'رابط شاهد',kind:'link',url:url});
   touch();closeModal();renderForm();toast('أُضيف رابط الشاهد')}}
-function handleFiles(files){var list=Array.prototype.slice.call(files);if(!list.length)return;
+function handleFiles(files){var list=Array.prototype.slice.call(files).filter(function(f){return f.type.indexOf('image/')===0}).slice(0,Math.max(0,2-cur.evidence.length));if(!list.length){toast('الشواهد صورة أو صورتان فقط');return}
  var done=0;
  list.forEach(function(file){
   if(file.size>3.5*1024*1024){toast('«'+file.name+'» أكبر من 3.5 ميجا — ارفعه رابطاً من Drive');done++;return}
@@ -618,7 +665,6 @@ function validate(v,forApprove){var errs=[];
  if(!v.date)errs.push('التاريخ');
  if(forApprove){var c=calc(v);
   if(c.unset)errs.push('تقييم '+c.unset+' بنداً متبقياً (أو «لا ينطبق»)');
-  if(v.evidence.length<3)errs.push('الشواهد: '+(3-v.evidence.length)+' شاهداً ناقصاً عن الحد الأدنى 3');
   if(!v.feedback.some(function(t){return t.trim()}))errs.push('التغذية الراجعة');
   if(!v.recs.some(function(t){return t.trim()}))errs.push('التوصيات');
   if(!v.sigVisitor)errs.push('توقيع الزائر');

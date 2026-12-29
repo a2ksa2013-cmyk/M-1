@@ -170,6 +170,59 @@ td.score{width:56px}
  .paper{border:0;box-shadow:none;margin:0}
  .paper:before{display:none}
 }
+
+/* photo form exact */
+.paper{background:#fff;border:0;box-shadow:none;padding:6px}
+.paper:before{display:none}
+.grad{background:linear-gradient(90deg,#00a58c 0%,#0086a8 55%,#0063a6 100%)}
+.photoTitle{color:#fff;text-align:center;font-size:1.25rem;font-weight:700;border-radius:8px;padding:6px 4px;line-height:1.25}
+.pFields{display:grid;gap:5px;margin-top:7px}
+.pRow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pRow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pf label{display:block;color:#fff;text-align:center;font-weight:700;font-size:.78rem;border-radius:6px;padding:2px 2px;line-height:1.3}
+.pf input,.pf select,.pf textarea{width:100%;border:1.5px solid #0086a8;border-radius:7px;padding:2px 6px;font-size:.8rem;height:26px;background:#fff;color:#123}
+.pf textarea{height:30px;resize:none;line-height:1.25}
+.schoolWrap{display:grid;grid-template-columns:1fr 74px;gap:4px}
+.schoolWrap select{font-size:.72rem;padding:2px}
+.itemsWrap{gap:8px;margin-top:7px}
+table.items{border:1.5px solid #0063a6;border-radius:8px;overflow:hidden}
+table.items th{background:linear-gradient(90deg,#00a58c,#0063a6);color:#fff;border:1px solid #7fb6c9;padding:2px 1px;font-size:.68rem}
+table.items td{border:1px solid #cfe3ea;padding:1px 2px;background:#fbfdff}
+td.num{width:22px;font-size:.72rem;color:#123}
+td.item{font-size:.66rem;line-height:1.2;text-align:center;color:#123}
+td.dot{width:30px;text-align:center;padding:0!important}
+.dotBtn{width:19px;height:19px;border:2px solid #8a8f94;border-radius:50%;background:#fff;cursor:pointer;padding:0;vertical-align:middle}
+.dotBtn.on{background:#0086a8;border-color:#0063a6;box-shadow:inset 0 0 0 3px #fff}
+.pSec{color:#fff;text-align:center;font-weight:700;font-size:.95rem;border-radius:7px;padding:3px;margin-top:7px}
+.pBoxes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+.pBoxes textarea{width:100%;border:1.5px solid #0086a8;border-radius:7px;height:32px;resize:none;padding:3px 6px;font-size:.78rem;line-height:1.3}
+.summary{margin-top:6px}
+#nextPage{background:linear-gradient(90deg,#00a58c,#0063a6)}
+@media(max-width:560px){.photoTitle{font-size:1.05rem}.pf label{font-size:.68rem}.pf input,.pf select{font-size:.72rem;height:23px}td.item{font-size:.58rem}td.dot{width:25px}.dotBtn{width:16px;height:16px}table.items th{font-size:.6rem}.pBoxes textarea{height:27px}}
+@media print{#page2{display:block!important}.paper{padding:2px}}
+
+/* fit one screen */
+.itemsWrap{flex:none}.itemsWrap table.items{height:auto}
+table.items td{height:25px}
+td.item{font-size:.6rem;line-height:1.05}
+.pf label{font-size:.7rem;padding:1px}
+.pf input,.pf select{height:22px}
+.pFields{gap:4px;margin-top:5px}
+.pSec{font-size:.82rem;padding:2px;margin-top:5px}
+.pBoxes{gap:4px;margin-top:4px}.pBoxes textarea{height:24px;font-size:.72rem}
+.photoTitle{font-size:1.05rem;padding:4px}
+.topbar{gap:3px;padding:3px}.topbar img{display:none}
+.topbar button{font-size:.7rem;padding:3px 5px}
+.summary{margin-top:4px}.sumBox{padding:1px}
+.actions{margin-top:4px}.actions button{padding:5px 2px;font-size:.78rem}
+.credit{margin-top:4px}
+@media(max-width:400px){td.item{font-size:.54rem}table.items td{height:23px}.pBoxes textarea{height:21px}}
+
+table.items td{height:22px}.pf input,.pf select{height:20px}.pf label{font-size:.64rem}
+.pBoxes textarea{height:20px}.pSec{font-size:.76rem}
+.sumBox .v{font-size:.78rem}.sumBox .l{font-size:.55rem}
+
+td.dot{width:23px}.dotBtn{width:15px;height:15px}td.num{width:18px}table.items th{font-size:.58rem;padding:1px 0}table.items td{height:21px}
 </style>
 </head>
 <body>
@@ -207,44 +260,11 @@ td.score{width:56px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v7';
+var APP_BUILD='v8';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
-var DOMAINS=[
- {name:'أولاً: التخطيط والإعداد للدرس',items:[
-  'إعداد خطة درس مكتوبة بأهداف واضحة قابلة للقياس',
-  'ربط أهداف الدرس بنواتج التعلم والمحتوى المقرر',
-  'تهيئة الوسائل والمواد التعليمية قبل بدء الحصة',
-  'مراعاة الفروق الفردية في التخطيط للأنشطة',
-  'توزيع زمن الحصة على مراحل الدرس توزيعاً متوازناً']},
- {name:'ثانياً: تنفيذ الدرس واستراتيجيات التدريس',items:[
-  'التهيئة الجاذبة وربط الدرس بخبرات الطلاب السابقة',
-  'وضوح الشرح وتسلسل عرض المفاهيم والأمثلة',
-  'تنويع استراتيجيات التدريس بما يناسب طبيعة الدرس',
-  'توظيف الوسائل والتقنية التعليمية توظيفاً فعّالاً',
-  'إثارة التفكير بأسئلة مفتوحة ومحفزة للحوار',
-  'ربط محتوى الدرس بواقع الطلاب وبيئتهم',
-  'غلق الدرس بتلخيص النقاط الرئيسة وربطها بالأهداف']},
- {name:'ثالثاً: إدارة الصف والتفاعل مع الطلاب',items:[
-  'ضبط الصف والمحافظة على بيئة تعلم آمنة ومحفزة',
-  'تعزيز مشاركة الطلاب وتوزيعها بعدالة بينهم',
-  'التعزيز الإيجابي الفوري للاستجابات الصحيحة',
-  'متابعة أعمال الطلاب الكتابية داخل الحصة وتصحيحها',
-  'التعامل التربوي مع السلوكيات غير المرغوبة',
-  'احترام آراء الطلاب وتشجيعهم على طرح الأسئلة',
-  'استثمار وقت الحصة كاملاً في التعلم دون هدر']},
- {name:'رابعاً: التقويم والتغذية الراجعة',items:[
-  'التقويم البنائي المستمر أثناء مراحل الدرس',
-  'تنويع أدوات التقويم (شفهي، كتابي، أدائي)',
-  'تقديم تغذية راجعة فورية ومحددة للطلاب',
-  'معالجة الأخطاء الشائعة وتصويب المفاهيم الخاطئة',
-  'تكليف الطلاب بواجب أو نشاط ختامي مناسب']},
- {name:'خامساً: البيئة الصفية والمهنية',items:[
-  'تنظيم السبورة ووضوح الخط والعرض عليها',
-  'سلامة اللغة العربية وصحة النطق والمصطلحات',
-  'المظهر المهني اللائق والالتزام ببداية الحصة ونهايتها',
-  'توثيق الحضور والغياب والمتابعة في السجلات']}];
-var ITEMS=[];DOMAINS.forEach(function(d,di){d.items.forEach(function(t){ITEMS.push({t:t,d:di})})});
-var GRADES=[{v:5,l:'ممتاز'},{v:4,l:'جيد جداً'},{v:3,l:'جيد'},{v:2,l:'مقبول'},{v:1,l:'ضعيف'},{v:0,l:'لا ينطبق'}];
+var ITEM_TEXTS=['تحديد الأهداف بوضوح','استخدام استراتيجيات متنوعة','توظيف الوسائل التعليمية','مراعاة الفروق الفردية','تنويع أنماط التعلم','إثارة دافعية الطلاب','وضوح الشرح والتسلسل','استخدام الأسئلة الصفية','تنمية مهارات التفكير','إدارة وقت الحصة','تعزيز مشاركة الطلاب','التقويم البنائي المستمر','تشجيع طرح الأسئلة','توظيف التقنية في التعليم','تحفيز العمل الجماعي','تنمية القيم والاتجاهات','القدرة على ضبط الصف','استخدام لغة عربية سليمة','تنويع مصادر التعلم','وضوح السبورة والتنظيم','إعطاء واجبات مناسبة','توضيح عناصر الدرس','إبراز النقاط الأساسية','تنويع طرق التقويم','إعطاء أنشطة إثرائية','استخدام أساليب متنوعة','التشجيع على النقد','توظيف الأنشطة بفاعلية'];
+var ITEMS=ITEM_TEXTS.map(function(t,i){return{t:t,d:Math.floor(i/7)}});
+var GRADES=[{v:3,l:'ممتاز'},{v:2,l:'جيد'},{v:1,l:'مقبول'}];
 var STAGES={
  'ابتدائية':{classes:['الأول الابتدائي','الثاني الابتدائي','الثالث الابتدائي','الرابع الابتدائي','الخامس الابتدائي','السادس الابتدائي'],
   subjects:['لغتي','رياضيات','علوم','لغة إنجليزية','دراسات إسلامية','اجتماعيات','مهارات رقمية','تربية بدنية','تربية فنية','أخرى']},
@@ -290,70 +310,70 @@ function fmtDate(ts){var d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()
 function newVisit(){var now=new Date(),iso=now.toISOString().slice(0,10);
  var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  return{id:uid(),ref:'CV-'+now.getFullYear()+'-'+uid().slice(-5).toUpperCase(),
-  edu:S.settings.edu||'',school:S.settings.school||'',stage:'متوسطة',teacher:'',day:days[now.getDay()],date:iso,
+  edu:S.settings.edu||'',school:S.settings.school||'',stage:'',teacher:'',day:days[now.getDay()],date:iso,
   subject:'',unit:'',lesson:'',cls:'',period:'',visitor:'',visitorRole:'مدير مدرسة',visitType:'صفية',goal:'',students:'',
-  scores:ITEMS.map(function(){return -1}),feedback:['','','',''],recs:['','','',''],evidence:[],
+  scores:ITEMS.map(function(){return -1}),scale3:true,feedback:['','','',''],recs:['','','',''],evidence:[],
   sigVisitor:'',sigManager:'',sigTeacher:'',approved:false,created:Date.now(),updated:Date.now()}}
-function calc(v){var sum=0,n=0,na=0,unset=0;
- v.scores.forEach(function(s){if(s>0){sum+=s;n++}else if(s===0)na++;else unset++});
- var pct=n?Math.round(sum/(n*5)*100):0;
- var grade=!n?'—':pct>=90?'ممتاز':pct>=80?'جيد جداً':pct>=70?'جيد':pct>=60?'مقبول':'ضعيف';
- return{sum:sum,n:n,na:na,unset:unset,pct:pct,grade:grade}}
+function normScores(v){if(v.scale3)return v;if(!v.scores)v.scores=[];
+ for(var i=0;i<28;i++){var x=v.scores[i];v.scores[i]=(x===5||x===4)?3:(x===3?2:(x===2||x===1)?1:-1)}
+ v.scale3=true;return v}
+function calc(v){normScores(v);var sum=0,n=0,unset=0;
+ v.scores.forEach(function(s){if(s>0){sum+=s;n++}else unset++});
+ var pct=n?Math.round(sum/(n*3)*100):0;
+ var grade=!n?'—':pct>=85?'ممتاز':pct>=65?'جيد':'مقبول';
+ return{sum:sum,n:n,na:0,unset:unset,pct:pct,grade:grade}}
 function show(view){['viewForm','viewArchive','viewSettings'].forEach(function(id){$(id).classList.toggle('hidden',id!==view)});window.scrollTo(0,0)}
 function field(label,key,val,ph,type){return '<div class="f"><label>'+label+'</label><input data-f="'+key+'" type="'+(type||'text')+'" value="'+esc(val)+'" placeholder="'+(ph||'')+'"></div>'}
 function renderForm(){var v=cur,c=calc(v);
- var h='<div class="paper"><div class="officialHead"><div class="gov">المملكة العربية السعودية — وزارة التعليم</div>'
- +'<h1>استمارة زيارة تقييم صفّية</h1><div class="sub">توثيق زيارة صفية وتقييم أداء المعلم داخل الحصة</div>'
- +'<div class="refLine"><span>الرقم المرجعي: <b>'+esc(v.ref)+'</b></span><span>'+(v.approved?'<span class="badge ok">معتمدة</span>':'<span class="badge">مسودة</span>')+'</span></div></div>';
- h+='<h2 class="sec">بيانات الزيارة</h2><div class="fields">'
- +field('إدارة التعليم','edu',v.edu,'مثال: إدارة تعليم حائل')
- +field('اسم المدرسة','school',v.school)
- +'<div class="f"><label>🏫 المرحلة</label><select data-f="stage">'+['ابتدائية','متوسطة','ثانوية'].map(function(o){return '<option'+(v.stage===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
- +'<div class="f"><label>المعلم المُزار </label>'
- +((S.teachers&&S.teachers.length)
-   ?'<select data-f="teacher"><option value="">اختر المعلم</option>'+S.teachers.map(function(o){return '<option'+(v.teacher===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+(v.teacher&&S.teachers.indexOf(v.teacher)<0?'<option selected>'+esc(v.teacher)+'</option>':'')+'<option value="__free__">✍️ اسم آخر (كتابة حرة)</option></select>'
-   :'<input data-f="teacher" value="'+esc(v.teacher)+'" placeholder="اكتب الاسم أو ارفع قائمة الأسماء">')
- +'</div>'
+ function pf(label,inner){return '<div class="pf"><label class="grad">'+label+'</label>'+inner+'</div>'}
+ function inp(key,val,type){return '<input data-f="'+key+'" type="'+(type||'text')+'" value="'+esc(val||'')+'">'}
+ var teacherInner=(S.teachers&&S.teachers.length)
+   ?'<select data-f="teacher"><option value="">اختر المعلم</option>'+S.teachers.map(function(o){return '<option'+(v.teacher===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+(v.teacher&&S.teachers.indexOf(v.teacher)<0?'<option selected>'+esc(v.teacher)+'</option>':'')+'<option value="__free__">✍️ اسم آخر</option></select>'
+   :inp('teacher',v.teacher);
+ var h='<div class="paper"><div class="photoTitle grad">استمارة زيارة تقييم صفّية</div>'
+ +'<div class="pFields">'
+ +'<div class="pRow2">'+pf('إدارة التعليم',inp('edu',v.edu))
+ +pf('اسم المدرسة','<div class="schoolWrap">'+inp('school',v.school)
+   +'<select data-f="stage" title="المرحلة"><option value="">المرحلة</option>'+['ابتدائية','متوسطة','ثانوية'].map(function(o){return '<option'+(v.stage===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>')+'</div>'
+ +'<div class="pRow3">'+pf('المعلم المزار',teacherInner)+pf('اليوم',inp('day',v.day))
+ +pf('التاريخ','<input data-f="date" type="date" value="'+esc(v.date)+'">')+'</div>'
+ +'<div class="pRow3">'+pf('المادة',inp('subject',v.subject))+pf('الوحدة',inp('unit',v.unit))+pf('الدرس',inp('lesson',v.lesson))+'</div>'
+ +'</div>';
+ function table(from){var t='<table class="items"><tr><th style="width:22px">م</th><th>البند</th><th>ممتاز</th><th>جيد</th><th>مقبول</th></tr>';
+  for(var i=from;i<from+14;i++){t+='<tr><td class="num">'+(i+1)+'</td><td class="item">'+ITEMS[i].t+'</td>'
+   +GRADES.map(function(g){return '<td class="dot"><button class="dotBtn'+(v.scores[i]===g.v?' on':'')+'" data-score="'+i+':'+g.v+'" title="'+g.l+'" aria-label="'+g.l+'"></button></td>'}).join('')+'</tr>'}
+  return t+'</table>'}
+ h+='<div class="itemsWrap">'+table(0)+table(14)+'</div>';
+ h+='<div class="pSec grad">التغذية الراجعة</div><div class="pBoxes">'
+  +[0,1,2,3].map(function(i){return '<textarea data-fb="'+i+'">'+esc(v.feedback[i])+'</textarea>'}).join('')+'</div>';
+ h+='<div class="pSec grad">التوصيات</div><div class="pBoxes">'
+  +[0,1,2,3].map(function(i){return '<textarea data-rec="'+i+'">'+esc(v.recs[i])+'</textarea>'}).join('')+'</div>';
+ h+='<div class="summary" id="summary">'
+  +'<div class="sumBox"><div class="v" id="sumTotal">'+c.sum+' / '+(c.n*3)+'</div><div class="l">المجموع</div></div>'
+  +'<div class="sumBox"><div class="v" id="sumPct">'+c.pct+'٪</div><div class="l">النسبة</div></div>'
+  +'<div class="sumBox"><div class="v" id="sumGrade">'+c.grade+'</div><div class="l">التقدير العام</div></div>'
+  +'<div class="sumBox"><div class="v" id="sumDone">'+(28-c.unset)+' / 28</div><div class="l">بنود مُقيّمة</div></div></div>';
+ h+='<div class="actions noPrint"><button id="nextPage">التالي: التوقيعات والأزرار والطباعة ⬅️</button></div>'
+ +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>';
+ /* page 2: additions only */
+ h+='<div class="paper hidden" id="page2"><h2 class="sec">بيانات إضافية</h2><div class="fields">'
  +field('اسم الزائر','visitor',v.visitor)
  +'<div class="f"><label>صفة الزائر</label><select data-f="visitorRole">'+['مدير مدرسة','وكيل','موجه طلابي','مشرف تربوي','رئيس قسم'].map(function(o){return '<option'+(v.visitorRole===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
  +'<div class="f"><label>نوع الزيارة</label><select data-f="visitType">'+['صفية','إشرافية','متابعة','تبادل خبرات'].map(function(o){return '<option'+(v.visitType===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
  +'<div class="f"><label>هدف الزيارة</label><select data-f="goal"><option value="">اختر الهدف</option>'+['تقييم أداء','دعم وتطوير','متابعة خطة','ملاحظة صفية'].map(function(o){return '<option'+(v.goal===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
- +field('اليوم','day',v.day)
- +'<div class="f"><label>التاريخ الميلادي</label><input data-f="date" type="date" value="'+esc(v.date)+'"><div class="hijri" id="hijriLine">'+esc(hijri(v.date))+'</div></div>'
- +'<div class="f"><label>المادة</label><select data-f="subject"><option value="">اختر المادة</option>'+STAGES[v.stage].subjects.map(function(o){return '<option'+(v.subject===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
- +field('الوحدة','unit',v.unit)+field('الدرس','lesson',v.lesson)
- +'<div class="f"><label>الصف / الفصل</label><select data-f="cls"><option value="">اختر الصف</option>'+STAGES[v.stage].classes.map(function(o){return '<option'+(v.cls===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
+ +'<div class="f"><label>الصف / الفصل</label><select data-f="cls"><option value="">اختر الصف</option>'+(STAGES[v.stage]||STAGES['متوسطة']).classes.map(function(o){return '<option'+(v.cls===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
  +'<div class="f"><label>الحصة</label><select data-f="period"><option value="">اختر الحصة</option>'+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'].map(function(n){return '<option value="'+n+'"'+(v.period===n?' selected':'')+'>الحصة '+n+'</option>'}).join('')+'</select></div>'
  +field('عدد الطلاب','students',v.students,'','number')
+ +'<div class="f"><label>التاريخ الهجري</label><div class="hijri" id="hijriLine">'+esc(hijri(v.date))+'</div></div>'
+ +'<div class="f"><label>الرقم المرجعي</label><div>'+esc(v.ref)+' — '+(v.approved?'معتمدة':'مسودة')+'</div></div>'
  +'</div>';
- h+='<h2 class="sec">بنود التقييم (28 بنداً)</h2><div class="itemsWrap"><table class="items"><tr><th style="width:20px">م</th><th>البند</th><th>التقدير</th></tr>';
- var idx=0;
- DOMAINS.forEach(function(d){h+='<tr class="domain"><td colspan="3">'+d.name+'</td></tr>';
-  d.items.forEach(function(t){var i=idx++;var evCount=v.evidence.filter(function(e){return e.item===i}).length;
-   h+='<tr><td class="num">'+(i+1)+'</td><td class="item">'+t+'</td><td class="score"><div class="seg">'
-   +GRADES.map(function(g){return '<button data-score="'+i+':'+g.v+'" class="'+(v.scores[i]===g.v?'on':'')+(g.v===0?' na':'')+'" title="'+g.l+'">'+(g.v===0?'—':g.v)+'</button>'}).join('')
-   +'</div></td></tr>';if(idx===14)h+='</table><table class="items"><tr><th style="width:20px">م</th><th>البند</th><th>التقدير</th></tr>'})});
- h+='</table></div><div class="scaleNote">سلم التقدير: 5 ممتاز، 4 جيد جداً، 3 جيد، 2 مقبول، 1 ضعيف، أو «لا ينطبق».</div>';
- h+='<div class="summary" id="summary">'
- +'<div class="sumBox"><div class="v" id="sumTotal">'+c.sum+' / '+(c.n*5)+'</div><div class="l">المجموع</div></div>'
- +'<div class="sumBox"><div class="v" id="sumPct">'+c.pct+'٪</div><div class="l">النسبة</div></div>'
- +'<div class="sumBox"><div class="v" id="sumGrade">'+c.grade+'</div><div class="l">التقدير العام</div></div>'
- +'<div class="sumBox"><div class="v" id="sumDone">'+(28-c.unset)+' / 28</div><div class="l">بنود مُقيّمة</div></div></div>';
- h+='<div class="actions noPrint"><button class="gold" id="nextPage">التالي: التوقيعات والأزرار والطباعة ⬅️</button></div>'
- +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>'
- +'<div class="paper hidden" id="page2">'
- +'<h2 class="sec">التغذية الراجعة</h2><div class="fields" style="grid-template-columns:1fr">'
- +['نقاط القوة في التخطيط والإعداد','نقاط القوة في التنفيذ والاستراتيجيات','إدارة الصف والتفاعل مع الطلاب','التقويم والتغذية الراجعة'].map(function(l,i){
-   return '<div class="f"><label>'+l+'</label><textarea data-fb="'+i+'">'+esc(v.feedback[i])+'</textarea></div>'}).join('')+'</div>';
- h+='<h2 class="sec">التوصيات</h2><div class="fields" style="grid-template-columns:1fr">'
- +[1,2,3,4].map(function(n,i){return '<div class="f"><label>التوصية '+n+'</label><textarea data-rec="'+i+'">'+esc(v.recs[i])+'</textarea></div>'}).join('')+'</div>';
  h+='<div class="actions noPrint"><button class="gold" id="smartBtn">✨ تعبئة ذكية للتغذية والتوصيات</button></div>';
  h+='<h2 class="sec">الشواهد ('+v.evidence.length+' / 2)</h2><div class="evList" id="evList"></div>'
  +'<div class="actions noPrint"><button class="blue" id="addEvBtn">📷 إضافة صورة شاهد</button></div>';
  h+='<h2 class="sec">التوقيع والاعتماد</h2><div class="sigGrid">'
  +sigBox('توقيع الزائر','sigVisitor',v.visitor)
  +sigBox('اعتماد مدير المدرسة','sigManager','')
- +sigBox('اطلاع المعلم المُزار وتوقيعه','sigTeacher',v.teacher)
+ +sigBox('اطلاع المعلم المزار وتوقيعه','sigTeacher',v.teacher)
  +'</div>';
  h+='<div class="actions noPrint"><button class="gray" id="backPage">➡️ رجوع للنموذج</button></div>'
  +'<div class="actions noPrint">'
@@ -380,10 +400,9 @@ function bindForm(){
    $('ftYes').onclick=function(){cur.teacher=$('freeTeacher').value.trim();touch();closeModal();renderForm()};
    return}
   if(el.getAttribute('data-f')==='stage'){
-   if(STAGES[cur.stage].classes.indexOf(cur.cls)<0)cur.cls='';
-   if(STAGES[cur.stage].subjects.indexOf(cur.subject)<0)cur.subject='';
+   if(cur.stage&&STAGES[cur.stage].classes.indexOf(cur.cls)<0)cur.cls='';
    renderForm();toast('تغيّرت الصفوف والمواد بحسب مرحلة '+cur.stage);return}
-  if(el.getAttribute('data-f')==='date'){$('hijriLine').textContent=hijri(el.value);
+  if(el.getAttribute('data-f')==='date'){var hl=$('hijriLine');if(hl)hl.textContent=hijri(el.value);
    var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
    var d=new Date(el.value+'T12:00:00');if(!isNaN(d)){cur.day=days[d.getDay()];
     var dayEl=document.querySelector('[data-f="day"]');if(dayEl)dayEl.value=cur.day}}})});
@@ -392,7 +411,7 @@ function bindForm(){
  document.querySelectorAll('[data-score]').forEach(function(b){b.addEventListener('click',function(){
   var p=b.getAttribute('data-score').split(':'),i=+p[0],val=+p[1];
   cur.scores[i]=(cur.scores[i]===val?-1:val);touch();
-  b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+  b.closest('tr').querySelectorAll('.dotBtn').forEach(function(x){x.classList.remove('on')});
   if(cur.scores[i]===val)b.classList.add('on');updateSummary()})});
  document.querySelectorAll('[data-evitem]').forEach(function(b){b.addEventListener('click',function(){pickEvidence(+b.getAttribute('data-evitem'))})});
  $('addEvBtn').onclick=function(){if(cur.evidence.length>=2){toast('الشواهد صورة أو صورتان فقط');return}pickEvidence(-1)};
@@ -406,7 +425,7 @@ function bindForm(){
  $('previewBtn').onclick=previewReport;
 }
 function updateSummary(){var c=calc(cur);
- $('sumTotal').textContent=c.sum+' / '+(c.n*5);$('sumPct').textContent=c.pct+'٪';
+ $('sumTotal').textContent=c.sum+' / '+(c.n*3);$('sumPct').textContent=c.pct+'٪';
  $('sumGrade').textContent=c.grade;$('sumDone').textContent=(28-c.unset)+' / 28'}
 function modal(html){$('modalCard').innerHTML=html;$('modal').classList.remove('hidden')}
 function closeModal(){$('modal').classList.add('hidden')}
@@ -415,7 +434,7 @@ function confirmYN(title,body,yesLabel,danger){return new Promise(function(res){
  $('mYes').onclick=function(){closeModal();res(true)};
  $('mNo').onclick=function(){closeModal();res(false)}})}
 function renderEvidence(){var box=$('evList');if(!box)return;
- if(!cur.evidence.length){box.innerHTML='<div class="empty">لا شواهد بعد — أضف 3 شواهد على الأقل لاكتمال الزيارة</div>';return}
+ if(!cur.evidence.length){box.innerHTML='<div class="empty">لا شواهد بعد — أضف صورة أو صورتين</div>';return}
  box.innerHTML=cur.evidence.map(function(e,i){
   return '<div class="evRow"><span class="nm">'+(i+1)+'. '+esc(e.name)+'</span>'
   +'<span class="tag">'+'صورة شاهد'+'</span>'
@@ -650,7 +669,7 @@ function smartFill(){var v=cur,c=calc(v);
  var hasText=v.feedback.concat(v.recs).some(function(t){return t.trim()});
  var run=function(){smartCount++;
   for(var d=0;d<4;d++){var avg=domainAvg(v,d);
-   var pool=avg>=4.2?SMART.fb[d]:avg>=3?SMART.fbMid[d]:SMART.fbLow[d];
+   var pool=avg>=2.6?SMART.fb[d]:avg>=1.8?SMART.fbMid[d]:SMART.fbLow[d];
    v.feedback[d]=fillTpl(pool[(smartCount+d)%pool.length],v)}
   var rp=c.pct>=85?SMART.recHigh:c.pct>=65?SMART.recMid:SMART.recLow;
   for(var i=0;i<4;i++)v.recs[i]=fillTpl(rp[(smartCount+i)%rp.length][i%2],v);
@@ -664,7 +683,7 @@ function validate(v,forApprove){var errs=[];
  if(!v.subject.trim())errs.push('المادة');
  if(!v.date)errs.push('التاريخ');
  if(forApprove){var c=calc(v);
-  if(c.unset)errs.push('تقييم '+c.unset+' بنداً متبقياً (أو «لا ينطبق»)');
+  if(c.unset)errs.push('تقييم '+c.unset+' بنداً متبقياً');
   if(!v.feedback.some(function(t){return t.trim()}))errs.push('التغذية الراجعة');
   if(!v.recs.some(function(t){return t.trim()}))errs.push('التوصيات');
   if(!v.sigVisitor)errs.push('توقيع الزائر');
@@ -808,14 +827,12 @@ function reportLines(v){var c=calc(v);var L=[];
   ['اليوم والتاريخ',v.day+' '+v.date+' — '+hijri(v.date)],['المادة',v.subject],['الوحدة',v.unit],
   ['الدرس',v.lesson],['الصف / الفصل',v.cls],['الحصة',v.period?'الحصة '+v.period:''],['عدد الطلاب',v.students]];
  rows.forEach(function(r){if(r[1])L.push({t:r[0]+': '+r[1],s:32})});
- L.push({hr:1});L.push({t:'بنود التقييم',s:40,b:1,c:'#15445a'});
- var idx=0;
- DOMAINS.forEach(function(d){L.push({t:d.name,s:34,b:1,c:'#ffffff',bg:'#15445a'});
-  d.items.forEach(function(t){var i=idx++;var s=v.scores[i];
-   var gl=s>0?GRADES.filter(function(g){return g.v===s})[0].l:s===0?'لا ينطبق':'—';
-   L.push({t:(i+1)+'. '+t+'  —  '+gl,s:30})})});
+ L.push({hr:1});L.push({t:'بنود التقييم',s:40,b:1,c:'#0063a6'});
+ ITEMS.forEach(function(it,i){var sc=v.scores[i];
+  var gl=sc>0?GRADES.filter(function(g){return g.v===sc})[0].l:'—';
+  L.push({t:(i+1)+'. '+it.t+'  —  '+gl,s:30})});
  L.push({hr:1});
- L.push({t:'المجموع: '+c.sum+' من '+(c.n*5)+'   |   النسبة: '+c.pct+'٪   |   التقدير العام: '+c.grade,s:38,b:1,c:'#15445a'});
+ L.push({t:'المجموع: '+c.sum+' من '+(c.n*3)+'   |   النسبة: '+c.pct+'٪   |   التقدير العام: '+c.grade,s:38,b:1,c:'#15445a'});
  var fbT=['نقاط القوة في التخطيط والإعداد','نقاط القوة في التنفيذ والاستراتيجيات','إدارة الصف والتفاعل مع الطلاب','التقويم والتغذية الراجعة'];
  L.push({t:'التغذية الراجعة',s:40,b:1,c:'#15445a'});
  fbT.forEach(function(t,i){if(v.feedback[i]){L.push({t:t+':',s:32,b:1});L.push({t:v.feedback[i],s:30})}});
@@ -828,46 +845,66 @@ function wrapText(ctx,text,maxW){var words=String(text).split(/\s+/),lines=[],li
  words.forEach(function(w){var test=line?line+' '+w:w;
   if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test});
  if(line)lines.push(line);return lines}
-function renderReportPages(v){var W=1240,H=1754,margin=80;
- var lines=reportLines(v),pages=[],cv,ctx,y;
- function newPage(){cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='#15445a';ctx.lineWidth=5;ctx.strokeRect(34,34,W-68,H-68);
-  ctx.strokeStyle='#c1b489';ctx.lineWidth=2;ctx.strokeRect(46,46,W-92,H-92);
-  ctx.direction='rtl';y=130;pages.push(cv)}
- newPage();
- lines.forEach(function(L){
-  if(L.hr){if(y>H-160)newPage();ctx.strokeStyle='#c1b489';ctx.lineWidth=3;
-   ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(W-margin,y);ctx.stroke();y+=36;return}
-  ctx.font=(L.b?'700 ':'400 ')+L.s+'px NaskhOfficial, serif';
-  var wrapped=wrapText(ctx,L.t,W-margin*2-24);
-  wrapped.forEach(function(wl){
-   if(y>H-150)newPage();
-   ctx.font=(L.b?'700 ':'400 ')+L.s+'px NaskhOfficial, serif';
-   if(L.bg){ctx.fillStyle=L.bg;ctx.fillRect(margin,y-L.s-8,W-margin*2,L.s+26)}
-   ctx.fillStyle=L.c||'#15445a';ctx.textAlign='right';
-   ctx.fillText(wl,W-margin-12,y);y+=L.s*1.55})});
- /* signatures page part */
- if(y>H-520)newPage();
- y+=30;ctx.font='700 40px NaskhOfficial, serif';ctx.fillStyle='#15445a';ctx.textAlign='right';
- ctx.fillText('التوقيع والاعتماد',W-margin-12,y);y+=70;
- var sigs=[['توقيع الزائر',v.sigVisitor,v.visitor],['اعتماد مدير المدرسة',v.sigManager,''],
-  ['اطلاع المعلم المُزار وتوقيعه',v.sigTeacher,v.teacher]];
- var colW=(W-margin*2)/3;
- sigs.forEach(function(sg,i){var x=W-margin-(i+1)*colW;
-  ctx.font='700 30px NaskhOfficial, serif';ctx.fillStyle='#15445a';ctx.textAlign='center';
-  ctx.fillText(sg[0],x+colW/2,y);
-  if(sg[2]){ctx.font='400 28px NaskhOfficial, serif';ctx.fillStyle='#3d7eb9';
-   ctx.fillText(sg[2],x+colW/2,y+44)}
-  ctx.strokeStyle='#0da9a6';ctx.lineWidth=2;ctx.strokeRect(x+14,y+64,colW-28,150);
-  if(sg[1]){var img=new Image();img.src=sg[1];
-   try{ctx.drawImage(img,x+24,y+74,colW-48,130)}catch(e){}}});
- y+=300;ctx.fillStyle='#efe9d8';ctx.strokeStyle='#c1b489';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(margin,H-132,W-margin*2,58,14);ctx.fill();ctx.stroke();ctx.font='700 30px NaskhOfficial, serif';ctx.fillStyle='#15445a';ctx.textAlign='center';
- ctx.fillText('إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي',W/2,H-94);
- pages.forEach(function(p,i){var c2=p.getContext('2d');
-  c2.font='400 26px NaskhOfficial, serif';c2.fillStyle='#5b7a8c';c2.textAlign='center';
-  c2.fillText('صفحة '+(i+1)+' من '+pages.length,W/2,H-118)});
- return pages}
+function renderReportPages(v){normScores(v);var c=calc(v);
+ var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ var x=cv.getContext('2d');x.direction='rtl';x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ function grad(a,b){var g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'#0063a6');g.addColorStop(.55,'#0086a8');g.addColorStop(1,'#00a58c');return g}
+ function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+ function bar(a,b,w,h,text,fs){x.fillStyle=grad(a,a+w);rr(a,b,w,h,10);x.fill();x.fillStyle='#fff';
+  x.font='700 '+fs+'px NaskhOfficial, serif';x.textAlign='center';x.fillText(text,a+w/2,b+h/2+fs*.36)}
+ function box(a,b,w,h,text,fs){x.strokeStyle='#0086a8';x.lineWidth=2.5;rr(a,b,w,h,10);x.stroke();
+  x.fillStyle='#123';x.font='400 '+fs+'px NaskhOfficial, serif';x.textAlign='center';
+  var lines=wrapText(x,text||'',w-24).slice(0,2);
+  lines.forEach(function(l,i){x.fillText(l,a+w/2,b+h/2+(i-(lines.length-1)/2)*fs*1.25+fs*.36)})}
+ var M=44,CW=W-M*2;
+ bar(M,36,CW,74,'استمارة زيارة تقييم صفّية',46);
+ var y=126;
+ function fieldRow(cols){var gap=16,w=(CW-gap*(cols.length-1))/cols.length;
+  cols.forEach(function(col,i){var a=M+(cols.length-1-i)*(w+gap);
+   bar(a,y,w,40,col[0],29);box(a,y+46,w,52,col[1],29)});y+=112}
+ fieldRow([['إدارة التعليم',v.edu],['اسم المدرسة',(v.school||'')+(v.stage?' — '+v.stage:'')]]);
+ fieldRow([['المعلم المزار',v.teacher],['اليوم',v.day],['التاريخ',v.date]]);
+ fieldRow([['المادة',v.subject],['الوحدة',v.unit],['الدرس',v.lesson]]);
+ y+=6;
+ function table(a,from){var w=(CW-18)/2,rowH=35;
+  var cols=[['م',44],['البند',w-44-3*74],['ممتاز',74],['جيد',74],['مقبول',74]];
+  var cx=a+w;
+  cols.forEach(function(col){cx-=col[1];x.fillStyle=grad(cx,cx+col[1]);x.fillRect(cx,y,col[1],42);
+   x.fillStyle='#fff';x.font='700 27px NaskhOfficial, serif';x.textAlign='center';
+   x.fillText(col[0],cx+col[1]/2,y+31)});
+  for(var i=from;i<from+14;i++){var ry=y+42+(i-from)*rowH;cx=a+w;
+   x.strokeStyle='#cfe3ea';x.lineWidth=1.5;x.strokeRect(a,ry,w,rowH);
+   cols.forEach(function(col,ci){cx-=col[1];x.strokeRect(cx,ry,col[1],rowH);
+    x.fillStyle='#123';x.textAlign='center';
+    if(ci===0){x.font='700 26px NaskhOfficial, serif';x.fillText(String(i+1),cx+col[1]/2,ry+26)}
+    else if(ci===1){x.font='400 25px NaskhOfficial, serif';
+     var ls=wrapText(x,ITEMS[i].t,col[1]-14).slice(0,2);
+     ls.forEach(function(l,li){x.fillText(l,cx+col[1]/2,ry+rowH/2+(li-(ls.length-1)/2)*27+9)})}
+    else{var val=GRADES[ci-2].v,on=v.scores[i]===val;
+     x.beginPath();x.arc(cx+col[1]/2,ry+rowH/2,12,0,7);
+     x.strokeStyle=on?'#0063a6':'#8a8f94';x.lineWidth=3;x.stroke();
+     if(on){x.fillStyle='#0086a8';x.beginPath();x.arc(cx+col[1]/2,ry+rowH/2,7,0,7);x.fill()}}})}
+  x.strokeStyle='#0063a6';x.lineWidth=3;rr(a,y,w,42+14*rowH,10);x.stroke()}
+ table(M+(CW-18)/2+18,0);table(M,14);y+=42+14*35+16;
+ function textSec(title,arr){bar(M,y,CW,46,title,34);y+=56;
+  var gap=16,w=(CW-gap)/2;
+  for(var r=0;r<2;r++){box(M+w+gap,y,w,62,arr[r*2],27);box(M,y,w,62,arr[r*2+1],27);y+=72}
+  y+=6}
+ textSec('التغذية الراجعة',v.feedback);
+ textSec('التوصيات',v.recs);
+ x.fillStyle='#123';x.font='700 30px NaskhOfficial, serif';x.textAlign='center';
+ x.fillText('المجموع: '+c.sum+' من '+(c.n*3)+'   |   النسبة: '+c.pct+'٪   |   التقدير العام: '+c.grade,W/2,y+8);y+=26;
+ var sigs=[['توقيع الزائر',v.sigVisitor,v.visitor],['اعتماد مدير المدرسة',v.sigManager,''],['اطلاع المعلم المزار',v.sigTeacher,v.teacher]];
+ var sw=(CW-32)/3;
+ sigs.forEach(function(sg,i){var a=M+(2-i)*(sw+16);
+  x.fillStyle='#123';x.font='700 27px NaskhOfficial, serif';x.textAlign='center';
+  x.fillText(sg[0],a+sw/2,y+30);
+  if(sg[2]){x.font='400 25px NaskhOfficial, serif';x.fillText(sg[2],a+sw/2,y+62)}
+  x.strokeStyle='#0086a8';x.lineWidth=2;rr(a,y+72,sw,86,10);x.stroke();
+  if(sg[1]){var img=new Image();img.src=sg[1];try{x.drawImage(img,a+14,y+80,sw-28,70)}catch(e){}}});
+ x.fillStyle='#5b7a8c';x.font='400 23px NaskhOfficial, serif';x.textAlign='center';
+ x.fillText('إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي',W/2,H-34);
+ return[cv]}
 function jpegBytes(canvas){var data=canvas.toDataURL('image/jpeg',0.88);
  var bin=atob(data.split(',')[1]),bytes=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
@@ -932,10 +969,10 @@ function downloadExcel(){var v=cur,c=calc(v);
   ['نوع الزيارة',v.visitType],['هدف الزيارة',v.goal],['اليوم',v.day],['التاريخ الميلادي',v.date],
   ['التاريخ الهجري',hijri(v.date)],['المادة',v.subject],['الوحدة',v.unit],['الدرس',v.lesson],
   ['الصف / الفصل',v.cls],['الحصة',v.period],['عدد الطلاب',v.students],[],
-  ['م','البند','المجال','التقدير','الدرجة']];
+  ['م','البند','التقدير']];
  ITEMS.forEach(function(it,i){var s=v.scores[i];
-  rows.push([i+1,it.t,DOMAINS[it.d].name,s>0?GRADES.filter(function(g){return g.v===s})[0].l:s===0?'لا ينطبق':'',s>0?s:''])});
- rows.push([],['المجموع',c.sum+' من '+(c.n*5)],['النسبة',c.pct+'٪'],['التقدير العام',c.grade],[],
+  rows.push([i+1,it.t,s>0?GRADES.filter(function(g){return g.v===s})[0].l:''])});
+ rows.push([],['المجموع',c.sum+' من '+(c.n*3)],['النسبة',c.pct+'٪'],['التقدير العام',c.grade],[],
   ['التغذية الراجعة']);
  v.feedback.forEach(function(t){if(t)rows.push([t])});
  rows.push([],['التوصيات']);v.recs.forEach(function(t,i){if(t)rows.push([(i+1)+'. '+t])});
@@ -973,7 +1010,13 @@ function tryLogin(){var pin=$('pinInput').value.trim();
 function enterApp(){try{sessionStorage.setItem('classVisitIn','1')}catch(e){}
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
  if(!cur)cur=S.visits.length?JSON.parse(JSON.stringify(S.visits.slice().sort(function(a,b){return b.updated-a.updated})[0])):newVisit();
- renderForm();show('viewForm')}
+ renderForm();show('viewForm');
+ if(!(S.teachers&&S.teachers.length)&&!sessionStorage.getItem('cvAskedTeachers')){
+  try{sessionStorage.setItem('cvAskedTeachers','1')}catch(e){}
+  modal('<h2>هل ترغب بإضافة معلمي مدرستك؟</h2><div>ارفع الملف من هنا بأي صيغة، وتصير أسماء المعلمين قائمة منسدلة في النموذج. الرفع اختياري ويمكنك إدخال الاسم يدوياً.</div>'
+  +'<div class="yn"><button id="askUp">📥 رفع الملف من هنا</button><button id="askSkip" class="no">إدخال يدوي</button></div>');
+  $('askSkip').onclick=function(){closeModal();show('viewForm')};
+  $('askUp').onclick=function(){closeModal();pickTeacherFile()}}}
 function logout(){try{sessionStorage.removeItem('classVisitIn')}catch(e){}
  $('app').classList.add('hidden');$('login').classList.remove('hidden');
  $('pinInput').value='';$('loginErr').textContent='';refreshLogin()}

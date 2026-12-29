@@ -388,6 +388,7 @@
         font-weight: 700;
         line-height: 1.5;
         color: #8a5f00;
+        white-space: nowrap;
       }
 
       /* Shorter phones: compact the names header so all 19 names keep
@@ -505,7 +506,7 @@
         </nav>
 
         <p class="note">اضغط على المنصة، ثم اختر اسمك لفتح مجلدك في Google Drive.</p>
-        <p class="credit">إعداد وتصميم عياش العياش</p>
+        <p class="credit">إعداد وتصميم عياش الأسمر العنزي</p>
       </section>
 
       <!-- Teachers: choose your name -->
@@ -622,5 +623,5 @@
         if (e.key === "Escape" && !namesView.hidden) goBack();
       });
     </script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){r.update();});var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!reloaded){reloaded=true;location.reload();}});});}</script></body>
+  <script>var APP_BUILD='v2';if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){r.update();});var reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!reloaded){reloaded=true;location.reload();}});});}</script></body>
 </html>

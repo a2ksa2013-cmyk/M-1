@@ -88,7 +88,7 @@ td.score{width:196px}
 .actions button.blue{background:#1d4e89}
 .actions button.gray{background:#4b5563}
 .actions button.red{background:#b91c1c}
-.credit{text-align:center;color:#5c4a08;font-size:1.02rem;margin:16px auto 4px;font-weight:700;background:linear-gradient(180deg,#f7ecc4,#eedd9d);border:1.5px solid #c9a227;border-radius:20px;padding:6px 18px;width:fit-content;max-width:96%;box-shadow:0 2px 8px rgba(160,130,30,.25);line-height:1.5}
+.credit{display:block;box-sizing:border-box;text-align:center;color:#5c4a08;font-size:clamp(11px,3.55vw,16px);margin:16px auto 4px;font-weight:700;background:linear-gradient(180deg,#f7ecc4,#eedd9d);border:1.5px solid #c9a227;border-radius:14px;padding:9px 6px;width:100%;max-width:100%;box-shadow:0 2px 8px rgba(160,130,30,.25);line-height:1.35;white-space:nowrap;overflow:hidden}
 /* archive */
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .toolbar input,.toolbar select{flex:1;min-width:150px;border:1.5px solid #a9b8a2;border-radius:10px;padding:10px;background:#fff;font-size:1.05rem}
@@ -165,7 +165,7 @@ td.score{width:196px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v4';
+var APP_BUILD='v5';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var DOMAINS=[
  {name:'أولاً: التخطيط والإعداد للدرس',items:[
@@ -702,7 +702,7 @@ function renderSettings(){
  +(S.audit.length?S.audit.slice(0,60).map(function(a){
    return '<div class="auditRow">'+esc(a.a)+' <span style="color:#5b6b5d">— '+fmtDate(a.t)+'</span></div>'}).join('')
   :'<div class="empty">لا عمليات مسجلة بعد</div>')
- +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي — النسخة '+APP_BUILD+'</div></div>';
+ +'<div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>';
  $('viewSettings').innerHTML=h;
  $('setSave').onclick=function(){S.settings.edu=document.querySelector('[data-f="setEdu"]').value;
   S.settings.school=document.querySelector('[data-f="setSchool"]').value;cloudPush();toast('حُفظت الإعدادات')};
@@ -816,8 +816,8 @@ function renderReportPages(v){var W=1240,H=1754,margin=80;
   ctx.strokeStyle='#a9b8a2';ctx.lineWidth=2;ctx.strokeRect(x+14,y+64,colW-28,150);
   if(sg[1]){var img=new Image();img.src=sg[1];
    try{ctx.drawImage(img,x+24,y+74,colW-48,130)}catch(e){}}});
- y+=300;ctx.font='400 26px NaskhOfficial, serif';ctx.fillStyle='#7a6414';ctx.textAlign='center';
- ctx.fillText('إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي',W/2,H-84);
+ y+=300;ctx.fillStyle='#f3e5b8';ctx.strokeStyle='#c9a227';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(margin,H-132,W-margin*2,58,14);ctx.fill();ctx.stroke();ctx.font='700 30px NaskhOfficial, serif';ctx.fillStyle='#5c4a08';ctx.textAlign='center';
+ ctx.fillText('إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي',W/2,H-94);
  pages.forEach(function(p,i){var c2=p.getContext('2d');
   c2.font='400 26px NaskhOfficial, serif';c2.fillStyle='#5b6b5d';c2.textAlign='center';
   c2.fillText('صفحة '+(i+1)+' من '+pages.length,W/2,H-118)});

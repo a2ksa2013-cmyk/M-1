@@ -151,6 +151,7 @@ td.score{width:196px}
  <div class="topbar">
   <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFm0lEQVR4nO3dsWocVxSH8SMjVBmMRUT0EEkXcKUmrQoR0iQPkAdIZ0gd8Eu4ttst9ASuAu7TpAoEZAQSAlWqUlwxjLWzszPzn7nnnNH3q4RteQf707mzu3NnD85+/8kwwO39XbXHurq5rvZYohfeB4AOp8cn3ocwFAEN9frlK+9DiIiAICGgEWoOoSyrGAFBQkBxpRhCBDQOp9JPEFBo8YcQAUFCQKOxirURUHTBVzECgoSApmAVaxBQApFXMQKChIAgIaCJOA0qCCiHsKdBBAQJAUFCQJAQUBoxT4MIaDqeiBkBQURAkBx6H0Cfv//9x/sQQoh59lMEDYh02spO59Pjk9Pjk2i7niMuYdTTKVo6RbiAqKdHwIZiBUQ96cQKCOkQECSBAmL9yihQQMiIgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAIAm0sfDy4sHMfvjlL+8DCe3zxzdmdr458j6QR0wgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIkkCXczxP5fKMIuOlLATkpp1O+1dyZcQS5mO7niG/FRABQZJvCfvj3TvvQxjqz7dvO39974z5/PFNloWMCQQJAUGSbwnbtS7ABRPIwd7zmywnQEZAEBGQj54Zk2j8WMZzoNUoofBWBiQZo2ljCYOEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgS3kx1xrvxmIiNhZiOjYWAWcYljI2FoTCBICEgSA5v7+/M7PXLV95HMhQbC0N5nEC393elJFSwpo2FX51ENw0lGkjw1X0OVAYSM2k5z2VjITNpOc9rY2F7GhHTjDJG0zblhcTtpW1aUiyRKzDPK9Gk8GzxQiIkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQESb6L6tdn7zX27TdcH7/enC16SMMRkJvh+7+aP9mU9OXDJzP79lf/jAioNmXf4JOSImREQPXMuOW0vQn6y4dPjg3lCyjpxsIlNiw3+w8dG8oXUDqL7nVvRpFXQzyNX0oZP3XulFAepZwSVXbw3W8/1n/UTu/P/rP81wi3Vb7PRvmnqzyHmEBLqX+XFpc5RECL8LrHT/2GCGidqjVEQPPzvcVY5UcnoJlV+P873xwNOYY6Q4iAkin17G2oGgKaU83l43xz1JNRtSFEQJlsF+M+ighoNkuPn85WLi8edv35OkOIgHJwnzS7vLi6ufY+BkzUM36qOTSzpqHT4xPXg0G3sYtXTV8tYVc31wykaZY7AVLqqXAa1HEOREZxhD31aey8oIx1Lawgi1ex/4pESvIS+dSnMeJpfFnaWOB0QxamFPXY5NeBiGmyaG9miWa4qP5JQ6x0PdrdnG+Odk2ULOPHltiV0TmTqMp2vJO1nUWieqzath5WOjO7vHjY21C6pS3fvrBoGwtHffxUZ0NDvmvst1TDm6mqEvTw3Ug9a9bsi1eFjT4E5KCzoVynPo18S9g6PrFw2loWEBMorvjjxwhoRmM3Zff3oddTZ6czAXnaVUmK2VMQ0Jwm3BlioVaq3WiBgPyVhi4vHpovvI9oBAKa2bTb0zTRzFJPzfu8END8fG9xVPnRCWidqt1mioAW4TWE6t+kLFBA5ZVZ33ujzKh+Q9zibm1qNuRSj8UMaDVDyGo15FWPmR188/P39R+1R/M8dk23a7XFfiqafyWvG42Hm0DNe9RrmkO2zM+Dez0WcAIVuV6N3atdzyw/GO2/0PfDVoIGVKw4I5tU0pO/IcLHPYUOaJW2b3Uw6gPnigjpFATkZsJNM+J00yAgf3tLCthNg4AgCfc0HrkQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAk/wO3ANvAD8T+dAAAAABJRU5ErkJggg==" alt="">
   <div class="t">استمارة زيارة تقييم صفّية</div>
+  <button id="navTeachers">📥 رفع أسماء المعلمين</button>
   <button id="navArchive">🗂️ الزيارات</button>
   <button id="navNew">➕ زيارة</button>
   <button id="navSettings">⚙️</button>
@@ -164,7 +165,7 @@ td.score{width:196px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v1';
+var APP_BUILD='v2';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var DOMAINS=[
  {name:'أولاً: التخطيط والإعداد للدرس',items:[
@@ -213,7 +214,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add('hidden')},3400)}
-var S={pinHash:'',visits:[],trash:[],audit:[],settings:{edu:'',school:''}};
+var S={pinHash:'',visits:[],trash:[],audit:[],teachers:[],settings:{edu:'',school:''}};
 var cur=null, evCache={}, smartCount=0;
 function saveLocal(){try{localStorage.setItem('classVisitState',JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{var j=JSON.parse(localStorage.getItem('classVisitState')||'null');if(j&&j.visits)S=j}catch(e){}}
@@ -234,6 +235,7 @@ function mergeState(c){if(!c)return;
  S.visits=S.visits.filter(function(v){return !trashIds[v.id]});
  if((c.audit||[]).length>S.audit.length)S.audit=c.audit;
  if(c.settings&&!S.settings.school)S.settings=c.settings;
+ if((c.teachers||[]).length>(S.teachers||[]).length)S.teachers=c.teachers;
 }
 function cloudPull(){return fetch(CLOUD.url+'/rest/v1/campaign_state?id=eq.'+CLOUD.row+'&select=data',{headers:cloudHeaders(),cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j[0]){mergeState(j[0].data);saveLocal()}}).catch(function(){})}
 function audit(action){S.audit.unshift({t:Date.now(),a:action});if(S.audit.length>300)S.audit.length=300}
@@ -265,7 +267,11 @@ function renderForm(){var v=cur,c=calc(v);
  +field('إدارة التعليم','edu',v.edu,'مثال: إدارة تعليم حائل')
  +field('اسم المدرسة','school',v.school)
  +'<div class="f"><label>🏫 المرحلة</label><select data-f="stage">'+['ابتدائية','متوسطة','ثانوية'].map(function(o){return '<option'+(v.stage===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
- +field('المعلم المُزار','teacher',v.teacher)
+ +'<div class="f"><label>المعلم المُزار <button type="button" class="evBtn" id="upTeachers" title="رفع أسماء المعلمين بأي صيغة">📥 رفع الأسماء</button></label>'
+ +((S.teachers&&S.teachers.length)
+   ?'<select data-f="teacher"><option value="">اختر المعلم</option>'+S.teachers.map(function(o){return '<option'+(v.teacher===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+(v.teacher&&S.teachers.indexOf(v.teacher)<0?'<option selected>'+esc(v.teacher)+'</option>':'')+'<option value="__free__">✍️ اسم آخر (كتابة حرة)</option></select>'
+   :'<input data-f="teacher" value="'+esc(v.teacher)+'" placeholder="اكتب الاسم أو ارفع قائمة الأسماء">')
+ +'</div>'
  +field('اسم الزائر','visitor',v.visitor)
  +'<div class="f"><label>صفة الزائر</label><select data-f="visitorRole">'+['مدير مدرسة','وكيل','موجه طلابي','مشرف تربوي','رئيس قسم'].map(function(o){return '<option'+(v.visitorRole===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
  +'<div class="f"><label>نوع الزيارة</label><select data-f="visitType">'+['صفية','إشرافية','متابعة','تبادل خبرات'].map(function(o){return '<option'+(v.visitType===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'
@@ -319,6 +325,12 @@ function sigBox(title,key,name){return '<div class="sigBox"><h3>'+title+'</h3><d
 function touch(){cur.updated=Date.now()}
 function bindForm(){
  document.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('input',function(){cur[el.getAttribute('data-f')]=el.value;touch();
+  if(el.getAttribute('data-f')==='teacher'&&el.value==='__free__'){
+   modal('<h2>اسم المعلم المُزار</h2><div class="f"><label>اكتب الاسم</label><input id="freeTeacher"></div>'
+   +'<div class="yn"><button id="ftYes">اعتماد الاسم</button><button id="ftNo" class="no">إلغاء</button></div>');
+   $('ftNo').onclick=function(){closeModal();renderForm()};
+   $('ftYes').onclick=function(){cur.teacher=$('freeTeacher').value.trim();touch();closeModal();renderForm()};
+   return}
   if(el.getAttribute('data-f')==='stage'){
    if(STAGES[cur.stage].classes.indexOf(cur.cls)<0)cur.cls='';
    if(STAGES[cur.stage].subjects.indexOf(cur.subject)<0)cur.subject='';
@@ -336,6 +348,7 @@ function bindForm(){
   if(cur.scores[i]===val)b.classList.add('on');updateSummary()})});
  document.querySelectorAll('[data-evitem]').forEach(function(b){b.addEventListener('click',function(){pickEvidence(+b.getAttribute('data-evitem'))})});
  $('addEvBtn').onclick=function(){pickEvidence(-1)};
+ if($('upTeachers'))$('upTeachers').onclick=pickTeacherFile;
  $('addLinkBtn').onclick=addLinkEvidence;
  $('smartBtn').onclick=smartFill;
  $('saveBtn').onclick=function(){saveVisit(false)};
@@ -427,6 +440,119 @@ function initSigs(){document.querySelectorAll('canvas[data-sig]').forEach(functi
  cv.addEventListener('touchend',end)});
  document.querySelectorAll('[data-sigclear]').forEach(function(b){b.onclick=function(){
   var key=b.getAttribute('data-sigclear');cur[key]='';touch();renderForm()}})}
+/* ===== أسماء المعلمين: رفع واستخراج وتثبيت منسدلة ===== */
+function cleanNameLine(raw){
+ var hadDigits=/[0-9٠-٩]/.test(String(raw||''));
+ var s=String(raw||'').replace(/[\u064B-\u0652]/g,'').replace(/[0-9٠-٩]/g,' ')
+  .replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
+ if(!s)return null;
+ var bad=['الاسم','اسم المعلم','المعلم','المعلمون','المدرسة','وزارة','التعليم','إدارة','ادارة','رقم','الجوال','الهاتف','التوقيع','مصرف','بنك','الراجحي','الأهلي','الإنماء','حساب','آيبان','المملكة','العربية','السعودية','المرحلة','الصف','المادة','التاريخ','اليوم','الحصة','الزائر','المدير','الوكيل','المشرف','قائمة','كشف','أسماء','اسماء','الرقم','م','ت','الوظيفة','التخصص','الجنسية','الهوية','البريد','العنوان'];
+ var words=s.split(' ');
+ var dropPhrases=['المملكة العربية السعودية','وزارة التعليم','كشف أسماء المعلمين','أسماء المعلمين','اسماء المعلمين','رقم الجوال','مصرف الراجحي','إدارة التعليم','ادارة التعليم'];
+ if(dropPhrases.indexOf(s)>=0)return null;
+ if(hadDigits&&words.length>=2)return{bad:s};
+ if(words.length<2||words.length>6)return{bad:s};
+ for(var i=0;i<words.length;i++){if(words[i].length<2)return{bad:s};
+  if(bad.indexOf(words[i])>=0)return{bad:s}}
+ if(s.length<7||s.length>42)return{bad:s};
+ return{name:s}}
+function extractNames(text){
+ var seen={},good=[],susp=[];
+ String(text||'').split(/[\r\n;؛|]+/).forEach(function(line){
+  line.split(/[\t,،]+/).forEach(function(cell){
+   var r=cleanNameLine(cell);if(!r)return;
+   var val=r.name||r.bad;
+   if(seen[val])return;seen[val]=1;
+   if(r.name)good.push(r.name);else if(val.split(' ').length>=2)susp.push(val)})});
+ return{good:good,susp:susp}}
+function unzipText(buf,wanted){
+ var bytes=new Uint8Array(buf),view=new DataView(buf),out={},pending=[];
+ var i=0;
+ while(i<bytes.length-30){
+  if(view.getUint32(i,true)!==0x04034b50){i++;continue}
+  var method=view.getUint16(i+8,true),csize=view.getUint32(i+18,true);
+  var nlen=view.getUint16(i+26,true),elen=view.getUint16(i+28,true);
+  var name=new TextDecoder().decode(bytes.slice(i+30,i+30+nlen));
+  var start=i+30+nlen+elen,data=bytes.slice(start,start+csize);
+  if(wanted.some(function(w){return name.indexOf(w)>=0})){
+   if(method===0)out[name]=new TextDecoder().decode(data);
+   else if(method===8&&window.DecompressionStream){
+    pending.push(new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')))
+     .text().then(function(t){out[name]=t}).catch(function(){}))}}
+  i=start+csize}
+ return Promise.all(pending).then(function(){return out})}
+function xmlText(xml){return String(xml||'')
+ .replace(/<[^>]+>/g,function(m){return /<\/(t|si|row|p|tr|v)>/.test(m)?'\n':' '})
+ .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')}
+function pdfText(buf){var bytes=new Uint8Array(buf),latin=new TextDecoder('latin1').decode(bytes);
+ var chunks=[],re=/stream\r?\n([\s\S]*?)\r?\nendstream/g,m,pending=[];
+ while((m=re.exec(latin))){
+  var raw=m[1],arr=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i)&255;
+  if(window.DecompressionStream){
+   pending.push(new Response(new Blob([arr]).stream().pipeThrough(new DecompressionStream('deflate')))
+    .text().catch(function(){return ''}).then(function(t){chunks.push(t)}))}
+  chunks.push(raw)}
+ return Promise.all(pending).then(function(){
+  var all=chunks.join('\n'),texts=[],tm,re2=/\(([^)]*)\)\s*Tj/g;
+  while((tm=re2.exec(all)))texts.push(tm[1]);
+  var hex=/<([0-9A-Fa-f]{4,})>\s*Tj/g;
+  while((tm=hex.exec(all))){var s='';for(var j=0;j<tm[1].length;j+=4){
+   var code=parseInt(tm[1].substr(j,4),16);if(code>0x600&&code<0x700)s+=String.fromCharCode(code)}
+   if(s)texts.push(s)}
+  return texts.join('\n')})}
+function readTeacherFile(file){
+ var name=file.name.toLowerCase();
+ if(/\.(txt|csv|tsv)$/.test(name)||file.type.indexOf('text/')===0)
+  return file.text();
+ if(/\.xlsx$/.test(name))return file.arrayBuffer().then(function(b){
+  return unzipText(b,['sharedStrings','worksheets/sheet'])}).then(function(parts){
+  return Object.keys(parts).map(function(k){return xmlText(parts[k])}).join('\n')});
+ if(/\.docx$/.test(name))return file.arrayBuffer().then(function(b){
+  return unzipText(b,['word/document.xml'])}).then(function(parts){
+  return Object.keys(parts).map(function(k){return xmlText(parts[k])}).join('\n')});
+ if(/\.(xls|doc|html|htm|xml)$/.test(name))return file.text().then(function(t){return xmlText(t)});
+ if(/\.pdf$/.test(name))return file.arrayBuffer().then(pdfText);
+ if(file.type.indexOf('image/')===0)return Promise.resolve('__IMAGE__');
+ return file.text().catch(function(){return ''})}
+function pickTeacherFile(){var f=document.createElement('input');f.type='file';
+ f.accept='.xlsx,.xls,.docx,.doc,.pdf,.txt,.csv,.tsv,.html,.xml,image/*';
+ f.onchange=function(){var file=f.files[0];if(!file)return;
+  toast('جارٍ استخراج الأسماء بدقة…');
+  readTeacherFile(file).then(function(text){
+   if(text==='__IMAGE__'){previewNames({good:[],susp:[]},
+    'الصورة لا تُقرأ آلياً هنا بدقة مضمونة، فاكتب الأسماء أو الصقها في المعاينة ثم ثبّتها، حتى لا يدخل اسم مشوّه أو خاطئ.');return}
+   var r=extractNames(text);
+   previewNames(r,r.good.length||r.susp.length?'':'لم تُستخرج أسماء صالحة من الملف — اكتبها أو الصقها في المعاينة.')})
+  .catch(function(){toast('تعذرت قراءة الملف — جرّب صيغة أخرى أو الصق الأسماء')})};
+ f.click()}
+function previewNames(r,note){
+ modal('<h2>📥 معاينة أسماء المعلمين قبل التثبيت</h2>'
+ +(note?'<div style="color:#b91c1c;font-weight:700">'+esc(note)+'</div>':'')
+ +'<div>الأسماء المستخرجة بدقة: <b>'+r.good.length+'</b> — راجعها وعدّلها أو احذف منها قبل التثبيت، اسماً في كل سطر:</div>'
+ +'<textarea id="tnGood" style="width:100%;min-height:170px;border:1.5px solid #a9b8a2;border-radius:10px;padding:10px;font-size:1.08rem">'+esc(r.good.join('\n'))+'</textarea>'
+ +(r.susp.length?'<div style="margin-top:10px;color:#b91c1c;font-weight:700">⚠️ أسماء مشكوك فيها — لا تثبت إلا بتأكيدك:</div>'
+  +r.susp.map(function(n,i){return '<label style="display:block;background:#fdf0f0;border:1.5px solid #e5b4b4;border-radius:9px;padding:7px 10px;margin-top:6px"><input type="checkbox" class="tnSusp" value="'+esc(n)+'"> '+esc(n)+'</label>'}).join(''):'')
+ +'<div style="margin-top:12px"><label><input type="radio" name="tnMode" value="append" checked> إضافة إلى الأسماء الحالية ('+(S.teachers||[]).length+')</label>'
+ +' &nbsp; <label><input type="radio" name="tnMode" value="replace"> استبدال القائمة كلها</label></div>'
+ +'<div class="yn"><button id="tnYes">✔ تثبيت القائمة</button><button id="tnNo" class="no">إلغاء</button></div>');
+ $('tnNo').onclick=closeModal;
+ $('tnYes').onclick=function(){
+  var names=$('tnGood').value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+  document.querySelectorAll('.tnSusp:checked').forEach(function(c){names.push(c.value)});
+  var seen={},clean=[];
+  names.forEach(function(n){var r=cleanNameLine(n);
+   if(r&&r.name&&!seen[r.name]){seen[r.name]=1;clean.push(r.name)}});
+  if(!clean.length){toast('لا أسماء صالحة للتثبيت');return}
+  var mode=document.querySelector('input[name="tnMode"]:checked').value;
+  if(mode==='replace')S.teachers=clean;
+  else{var have={};(S.teachers||[]).forEach(function(n){have[n]=1});
+   S.teachers=(S.teachers||[]).concat(clean.filter(function(n){return !have[n]}))}
+  S.teachers.sort(function(a,b){return a.localeCompare(b,'ar')});
+  audit('تثبيت أسماء معلمين: '+clean.length+' اسماً ('+(mode==='replace'?'استبدال':'إضافة')+')');
+  cloudPush();closeModal();renderForm();
+  toast('ثُبّتت الأسماء: صارت القائمة '+S.teachers.length+' معلماً في المنسدلة')}}
+
 var SMART={
  fb:[['أظهر {teacher} إعداداً متميزاً لدرس «{lesson}» في مادة {subject}، بأهداف واضحة ووسائل مهيأة قبل الحصة، وتوزيع متوازن لزمن الدرس.',
       'تميّز تخطيط {teacher} لدرس «{lesson}» بوضوح الأهداف وربطها بنواتج التعلم، ومراعاة الفروق الفردية في الأنشطة المخططة.',
@@ -581,8 +707,25 @@ function renderSettings(){
  $('setSave').onclick=function(){S.settings.edu=document.querySelector('[data-f="setEdu"]').value;
   S.settings.school=document.querySelector('[data-f="setSchool"]').value;cloudPush();toast('حُفظت الإعدادات')};
  $('changePin').onclick=changePin;
+ if($('upTeachersSet'))$('upTeachersSet').onclick=pickTeacherFile;
+ if($('addTeacherOne'))$('addTeacherOne').onclick=function(){
+  modal('<h2>إضافة اسم معلم</h2><div class="f"><label>الاسم الكامل</label><input id="oneName"></div>'
+  +'<div class="yn"><button id="oneYes">إضافة</button><button id="oneNo" class="no">إلغاء</button></div>');
+  $('oneNo').onclick=closeModal;
+  $('oneYes').onclick=function(){var r=cleanNameLine($('oneName').value);
+   if(!r||!r.name){toast('أدخل اسماً كاملاً صحيحاً');return}
+   S.teachers=S.teachers||[];if(S.teachers.indexOf(r.name)<0)S.teachers.push(r.name);
+   S.teachers.sort(function(a,b){return a.localeCompare(b,'ar')});
+   audit('إضافة اسم معلم: '+r.name);cloudPush();closeModal();renderSettings()}};
+ if($('clearTeachers'))$('clearTeachers').onclick=function(){
+  confirmYN('حذف قائمة الأسماء','حذف أسماء المعلمين المثبتة كلها؟','نعم، احذف',true).then(function(ok){
+   if(!ok)return;S.teachers=[];audit('حذف قائمة أسماء المعلمين');cloudPush();renderSettings()})};
+ document.querySelectorAll('[data-tdel]').forEach(function(b){b.onclick=function(){
+  var n=S.teachers[+b.getAttribute('data-tdel')];
+  S.teachers.splice(+b.getAttribute('data-tdel'),1);
+  audit('حذف اسم معلم: '+n);cloudPush();renderSettings()}});
  $('forceUpdate').onclick=forceUpdate;
- $('backupBtn').onclick=function(){downloadBlob(new Blob([JSON.stringify({visits:S.visits,trash:S.trash,audit:S.audit,settings:S.settings},null,1)],{type:'application/json'}),'نسخة-احتياطية-زيارات-صفية.json')};
+ $('backupBtn').onclick=function(){downloadBlob(new Blob([JSON.stringify({visits:S.visits,trash:S.trash,audit:S.audit,teachers:S.teachers,settings:S.settings},null,1)],{type:'application/json'}),'نسخة-احتياطية-زيارات-صفية.json')};
  $('restoreBtn').onclick=function(){var f=document.createElement('input');f.type='file';f.accept='.json,application/json';
   f.onchange=function(){var file=f.files[0];if(!file)return;var r=new FileReader();
    r.onload=function(){try{var j=JSON.parse(r.result);
@@ -800,6 +943,7 @@ document.addEventListener('DOMContentLoaded',function(){
  $('pinInput').addEventListener('input',updateDots);
  $('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin()});
  $('loginBtn').onclick=tryLogin;
+ $('navTeachers').onclick=pickTeacherFile;
  $('navArchive').onclick=function(){renderArchive();show('viewArchive')};
  $('navNew').onclick=function(){cur=newVisit();renderForm();show('viewForm')};
  $('navSettings').onclick=function(){renderSettings();show('viewSettings')};

@@ -321,6 +321,39 @@ td.dot{width:22px}
 @media(min-width:561px){table.items td{height:22px}td.item{font-size:.68rem}.pBoxes textarea{height:22px}.pf input,.pf select{height:22px}}
 @media(min-width:561px){table.items td{height:20px}td.item{font-size:.66rem}.pBoxes textarea{height:20px}}
 @media print{#page2{page-break-before:always}}
+
+/* v11 page2 professional, ref hidden */
+#page2{justify-content:flex-start!important;gap:2px;height:auto!important;max-height:100%}
+#page2 h2.sec{font-size:.92rem;padding:4px 12px;margin:8px 0 6px}
+#page2 h2.sec:first-child{margin-top:2px}
+#page2 .fields{gap:7px 8px}
+#page2 .f label{font-size:.78rem;line-height:1.25;margin-bottom:2px}
+#page2 .f input,#page2 .f select{height:31px;font-size:.88rem;padding:2px 8px;border-radius:8px}
+#page2 .hijri{height:31px;display:flex;align-items:center;justify-content:center;border:1.5px solid #0da9a6;border-radius:8px;background:#f4fafb;font-size:.82rem;margin:0;padding:2px 4px;white-space:nowrap}
+#page2 .empty{padding:12px 8px;font-size:.95rem;border:1.5px dashed #c2c1c1;border-radius:10px;background:#fbfdff}
+#page2 .sigGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+#page2 .sigBox{display:flex;flex-direction:column;padding:7px 6px}
+#page2 .sigBox h3{font-size:.82rem;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+#page2 .sigBox canvas{height:64px}
+#page2 .actions{gap:5px;margin-top:7px}
+#page2 .actions button{white-space:nowrap;font-size:.74rem;padding:9px 2px;line-height:1.2;min-width:0}
+@media(max-width:400px){
+ #page2 .f label{font-size:.72rem}
+ #page2 .f input,#page2 .f select{height:29px;font-size:.8rem}
+ #page2 .hijri{height:29px;font-size:.74rem}
+ #page2 .sigBox h3{font-size:.74rem}
+ #page2 .sigBox canvas{height:56px}
+ #page2 .actions button{font-size:.66rem;padding:8px 1px}
+}
+@media(max-width:340px){#page2 .actions button{font-size:.58rem}}
+@media(min-width:561px){
+ #page2 .f label{font-size:.9rem}
+ #page2 .f input,#page2 .f select{height:36px;font-size:1rem}
+ #page2 .hijri{height:36px;font-size:.95rem}
+ #page2 .sigBox h3{font-size:.95rem}
+ #page2 .sigBox canvas{height:84px}
+ #page2 .actions button{font-size:.92rem;padding:11px 4px}
+}
 </style>
 </head>
 <body>
@@ -358,7 +391,7 @@ td.dot{width:22px}
 <div id="modal" class="hidden"><div class="modalCard" id="modalCard"></div></div>
 <input type="file" id="filePick" class="hidden" multiple>
 <script>
-var APP_BUILD='v10';
+var APP_BUILD='v11';
 var CLOUD={url:'https://jyexrwgjhepcrgnmicak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4',row:'class-visit'};
 var ITEM_TEXTS=['تحديد الأهداف بوضوح','استخدام استراتيجيات متنوعة','توظيف الوسائل التعليمية','مراعاة الفروق الفردية','تنويع أنماط التعلم','إثارة دافعية الطلاب','وضوح الشرح والتسلسل','استخدام الأسئلة الصفية','تنمية مهارات التفكير','إدارة وقت الحصة','تعزيز مشاركة الطلاب','التقويم البنائي المستمر','تشجيع طرح الأسئلة','توظيف التقنية في التعليم','تحفيز العمل الجماعي','تنمية القيم والاتجاهات','القدرة على ضبط الصف','استخدام لغة عربية سليمة','تنويع مصادر التعلم','وضوح السبورة والتنظيم','إعطاء واجبات مناسبة','توضيح عناصر الدرس','إبراز النقاط الأساسية','تنويع طرق التقويم','إعطاء أنشطة إثرائية','استخدام أساليب متنوعة','التشجيع على النقد','توظيف الأنشطة بفاعلية'];
 var ITEMS=ITEM_TEXTS.map(function(t,i){return{t:t,d:Math.floor(i/7)}});
@@ -463,7 +496,6 @@ function renderForm(){var v=cur,c=calc(v);
  +'<div class="f"><label>الحصة</label><select data-f="period"><option value="">اختر الحصة</option>'+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'].map(function(n){return '<option value="'+n+'"'+(v.period===n?' selected':'')+'>الحصة '+n+'</option>'}).join('')+'</select></div>'
  +field('عدد الطلاب','students',v.students,'','number')
  +'<div class="f"><label>التاريخ الهجري</label><div class="hijri" id="hijriLine">'+esc(hijri(v.date))+'</div></div>'
- +'<div class="f"><label>الرقم المرجعي</label><div>'+esc(v.ref)+' — '+(v.approved?'معتمدة':'مسودة')+'</div></div>'
  +'</div>';
  h+='<div class="actions noPrint"><button class="gold" id="smartBtn">✨ تعبئة ذكية للتغذية والتوصيات</button></div>';
  h+='<h2 class="sec">الشواهد ('+v.evidence.length+' / 2)</h2><div class="evList" id="evList"></div>'
@@ -475,10 +507,10 @@ function renderForm(){var v=cur,c=calc(v);
  +'</div>';
  h+='<div class="actions noPrint"><button class="gray" id="backPage">➡️ رجوع للنموذج</button></div>'
  +'<div class="actions noPrint">'
- +'<button id="saveBtn">💾 حفظ الزيارة</button>'
- +'<button class="gold" id="approveBtn">✔ اعتماد الزيارة</button>'
- +'<button class="blue" id="pdfBtn">⬇️ PDF مباشر</button>'
- +'<button class="blue" id="xlsBtn">⬇️ Excel مباشر</button>'
+ +'<button id="saveBtn">💾 حفظ</button>'
+ +'<button class="gold" id="approveBtn">✔ اعتماد</button>'
+ +'<button class="blue" id="pdfBtn">⬇️ PDF</button>'
+ +'<button class="blue" id="xlsBtn">⬇️ Excel</button>'
  +'<button class="gray" id="printBtn">🖨️ طباعة</button>'
  +'<button class="gray" id="previewBtn">👁️ معاينة</button>'
  +'</div><div class="credit">إعداد وتصميم مدير متوسطة اسبطر عياش الأسمر العنزي</div></div>';
@@ -794,7 +826,7 @@ function persistVisit(){var i=-1;S.visits.forEach(function(x,j){if(x.id===cur.id
  S.settings.edu=cur.edu;S.settings.school=cur.school;cloudPush()}
 function saveVisit(silent){var errs=validate(cur,false);
  if(errs.length){toast('أكمل: '+errs.join('، '));return false}
- var doSave=function(){persistVisit();audit('حفظ زيارة '+cur.teacher+' ('+cur.ref+')');cloudPush();
+ var doSave=function(){persistVisit();audit('حفظ زيارة '+cur.teacher);cloudPush();
   if(!silent)toast('حُفظت الزيارة في الجهاز والسحابة');return true};
  if(duplicateOf(cur)){confirmYN('زيارة مكررة محتملة','توجد زيارة أخرى للمعلم نفسه في التاريخ والحصة نفسيهما. هل تحفظ هذه أيضاً؟','نعم، احفظ')
   .then(function(ok){if(ok)doSave()});return true}
@@ -804,7 +836,7 @@ function approveVisit(){var errs=validate(cur,true);
   +'</div><div class="yn"><button id="mOk">حسناً</button></div>');$('mOk').onclick=closeModal;return}
  confirmYN('اعتماد الزيارة','اعتماد استمارة زيارة '+esc(cur.teacher)+' بتقدير '+calc(cur).grade+' ('+calc(cur).pct+'٪)؟','نعم، اعتمد')
  .then(function(ok){if(!ok)return;cur.approved=true;touch();persistVisit();
-  audit('اعتماد زيارة '+cur.teacher+' ('+cur.ref+')');cloudPush();renderForm();toast('اعتُمدت الزيارة')})}
+  audit('اعتماد زيارة '+cur.teacher);cloudPush();renderForm();toast('اعتُمدت الزيارة')})}
 function renderArchive(){var q=($('archQ')?$('archQ').value:'').trim();
  var f=$('archF')?$('archF').value:'all';
  var list=S.visits.filter(function(v){
@@ -841,16 +873,16 @@ function renderArchive(){var q=($('archQ')?$('archQ').value:'').trim();
   var id=b.getAttribute('data-del'),v=S.visits.filter(function(x){return x.id===id})[0];
   confirmYN('حذف الزيارة','نقل زيارة '+esc(v.teacher)+' إلى المحذوفات؟ يمكن استعادتها.','نعم، احذف',true).then(function(ok){
    if(!ok)return;S.visits=S.visits.filter(function(x){return x.id!==id});S.trash.unshift(v);
-   audit('حذف زيارة '+v.teacher+' ('+v.ref+')');cloudPush();renderArchive();toast('نُقلت إلى المحذوفات')})}});
+   audit('حذف زيارة '+v.teacher);cloudPush();renderArchive();toast('نُقلت إلى المحذوفات')})}});
  document.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-restore'),v=S.trash.filter(function(x){return x.id===id})[0];
   S.trash=S.trash.filter(function(x){return x.id!==id});S.visits.unshift(v);
-  audit('استعادة زيارة '+v.teacher+' ('+v.ref+')');cloudPush();renderArchive();toast('استُعيدت الزيارة')}});
+  audit('استعادة زيارة '+v.teacher);cloudPush();renderArchive();toast('استُعيدت الزيارة')}});
  document.querySelectorAll('[data-purge]').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-purge'),v=S.trash.filter(function(x){return x.id===id})[0];
   confirmYN('حذف نهائي','حذف زيارة '+esc(v.teacher)+' نهائياً دون استعادة؟','نعم، حذف نهائي',true).then(function(ok){
    if(!ok)return;S.trash=S.trash.filter(function(x){return x.id!==id});
-   audit('حذف نهائي زيارة '+v.teacher+' ('+v.ref+')');cloudPush();renderArchive()})}})}
+   audit('حذف نهائي زيارة '+v.teacher);cloudPush();renderArchive()})}})}
 function renderSettings(){
  var h='<div class="paper"><h2 class="sec" style="margin-top:0">⚙️ الإعدادات</h2>'
  +'<div class="fields">'+field('إدارة التعليم الافتراضية','setEdu',S.settings.edu)
@@ -918,7 +950,7 @@ function downloadBlob(blob,name){var url=URL.createObjectURL(blob);
 function reportLines(v){var c=calc(v);var L=[];
  L.push({t:'المملكة العربية السعودية — وزارة التعليم',s:30,c:'#3d7eb9'});
  L.push({t:'استمارة زيارة تقييم صفّية',s:52,b:1,c:'#15445a'});
- L.push({t:'الرقم المرجعي: '+v.ref+'   |   '+(v.approved?'معتمدة':'مسودة'),s:28,c:'#3d7eb9'});
+ L.push({t:'حالة الزيارة: '+(v.approved?'معتمدة':'مسودة'),s:28,c:'#3d7eb9'});
  L.push({hr:1});
  var rows=[['إدارة التعليم',v.edu],['المدرسة',v.school],['المرحلة',v.stage||''],['المعلم المُزار',v.teacher],
   ['الزائر',v.visitor+' ('+v.visitorRole+')'],['نوع الزيارة',v.visitType],['هدف الزيارة',v.goal],
@@ -1062,7 +1094,7 @@ function previewReport(){var pages=renderReportPages(cur);
  $('mOk').onclick=closeModal}
 function xesc(s){return esc(s)}
 function downloadExcel(){var v=cur,c=calc(v);
- var rows=[['استمارة زيارة تقييم صفّية'],['الرقم المرجعي',v.ref],['إدارة التعليم',v.edu],['المدرسة',v.school],
+ var rows=[['استمارة زيارة تقييم صفّية'],['إدارة التعليم',v.edu],['المدرسة',v.school],
   ['المرحلة',v.stage||''],['المعلم المُزار',v.teacher],['الزائر',v.visitor],['صفة الزائر',v.visitorRole],
   ['نوع الزيارة',v.visitType],['هدف الزيارة',v.goal],['اليوم',v.day],['التاريخ الميلادي',v.date],
   ['التاريخ الهجري',hijri(v.date)],['المادة',v.subject],['الوحدة',v.unit],['الدرس',v.lesson],

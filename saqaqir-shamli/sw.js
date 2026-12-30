@@ -1,4 +1,4 @@
-var VERSION=17;
+var VERSION=18;
 var CACHE='saqaqir-v'+VERSION;
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){

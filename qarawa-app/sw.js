@@ -1,5 +1,5 @@
-var CACHE='qarawa-app-v76';
-var VERSION=76;
+var CACHE='qarawa-app-v77';
+var VERSION=77;
 function indexBuild(text){
   var m=String(text||'').match(/APP_BUILD='v(\d+)'/);
   return m?parseInt(m[1],10):0;
@@ -82,3 +82,61 @@ self.addEventListener('fetch',function(e){
     });
   }));
 });
+
+
+/* ---------- إشعارات الجهاز (Web Push) ----------
+   إشعار يصل والتطبيق مغلق عند إيصال جديد أو تحديث التطبيق. */
+var PUSH_VAPID='BCiX2h-x1-3nVxGyd1_z6MMu380d61-dYE0qcFY31CJUdfCproPK9lubdb12NHM5E7wmHpNrYgInJgvCzy5HXxg';
+var SUPA_URL='https://jyexrwgjhepcrgnmicak.supabase.co';
+var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5ZXhyd2dqaGVwY3Jnbm1pY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTIzMDYsImV4cCI6MjExMzcyODMwNn0.mybqZasZ0D-MR7Y5lcQBHfrBnw7ljT-23aTvvbowM-4';
+self.addEventListener('push',function(e){
+  var data={};
+  try{data=e.data?e.data.json():{}}catch(err){
+    try{data={body:e.data?e.data.text():''}}catch(err2){data={}}
+  }
+  var title=data.title||'🔔 لجنة عشيرة القراوعة';
+  var options={
+    body:data.body||'وصل جديد إلى اللجنة، افتح التطبيق للاطلاع',
+    icon:'icon.svg',badge:'icon.svg',dir:'rtl',lang:'ar',
+    tag:data.tag||'qarawa',renotify:true,vibrate:[120,60,120],
+    data:{url:data.url||'./index.html'}
+  };
+  e.waitUntil(self.registration.showNotification(title,options));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  var target=(e.notification.data&&e.notification.data.url)||'./index.html';
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
+    for(var i=0;i<list.length;i++){
+      if(list[i].url.indexOf('qarawa-app')>-1&&'focus' in list[i])return list[i].focus();
+    }
+    if(clients.openWindow)return clients.openWindow(target);
+  }));
+});
+/* إن جدّد المتصفح اشتراك الإشعارات، نعيد الاشتراك ونحفظه سحابياً */
+self.addEventListener('pushsubscriptionchange',function(e){
+  e.waitUntil(
+    self.registration.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey:(e.oldSubscription&&e.oldSubscription.options&&e.oldSubscription.options.applicationServerKey)||urlB64ToBytes(PUSH_VAPID)
+    }).then(function(sub){
+      var j=sub.toJSON(),h=0,ep=j.endpoint;
+      for(var i=0;i<ep.length;i++){h=((h<<5)-h+ep.charCodeAt(i))|0}
+      var id='qarawa-push-sub-'+(h>>>0).toString(36)+ep.length.toString(36);
+      return fetch(SUPA_URL+'/rest/v1/campaign_state?on_conflict=id',{
+        method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,
+          'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+        body:JSON.stringify({id:id,data:{endpoint:ep,keys:j.keys,member:'',memberName:'',
+          ua:'',ts:Date.now(),disabled:false,renewed:true}})
+      });
+    }).catch(function(){})
+  );
+});
+function urlB64ToBytes(str){
+  var pad='='.repeat((4-str.length%4)%4);
+  var raw=atob((str+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}

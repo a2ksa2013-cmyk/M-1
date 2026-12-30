@@ -681,6 +681,8 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
   <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl">الإعدادات</div><button class="navbtn" data-next disabled>التالي</button></div>
   <button class="setbtn hasupd" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
   <button class="setbtn hidden" id="bioSetBtn"><span class="ic">👤</span> تفعيل بصمة الوجه على هذا الجهاز</button>
+  <button class="setbtn" id="pushBtn"><span class="ic">🔔</span> تفعيل إشعارات الجهاز</button>
+  <div id="pushNote" style="font-size:20px;line-height:1.8;text-align:center;color:#6b4a1f;margin-top:8px"></div>
   <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
 
@@ -1003,6 +1005,7 @@ function notifyNewArrivals(beforeP,beforeR){
   $('newNoteTitle').textContent='🔔 وصل جديد إلى اللجنة';
   $('newNoteBody').textContent=summary;
   $('newNote').style.display='block';
+  if(document.hidden)localNotify('🔔 وصل جديد إلى اللجنة',summary,'qarawa-new');
   clearTimeout(window.__newNoteTimer);
   window.__newNoteTimer=setTimeout(function(){$('newNote').style.display='none'},8000);
   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
@@ -1692,7 +1695,9 @@ function doConfirmChecked(){
   S.receipts.push(lastReceipt);
   markSeenCurrent();
   $('previewModal').classList.add('hidden');
-  cloudPush();refresh();
+  var newRid=rid,newBy=pvMember?pvMember.id:'';
+  cloudPush().then(function(){triggerPush({type:'receipt',receiptId:newRid,byMember:newBy})});
+  refresh();
   refreshWaButtons();$('duaModal').classList.remove('hidden');
   queueBusy=false;
 }
@@ -1908,6 +1913,115 @@ $('bioSetBtn').onclick=function(){
     .catch(function(){toast('لم تتم البصمة، الرقم السري يعمل كما هو')});
   }
 };
+
+/* ---------- إشعارات الجهاز (Web Push) ----------
+   إشعار مثل التطبيقات الأخرى يصل الجهاز والتطبيق مغلق عند إيصال
+   جديد أو تحديث التطبيق. الاشتراك يُحفظ سحابياً، وخادم الإرسال
+   دالة Supabase (qarawa-push). آيفون: لا تعمل إلا بعد إضافة
+   التطبيق إلى الشاشة الرئيسية وفتحه من أيقونته (iOS 16.4 فأحدث). */
+var PUSH_VAPID='BCiX2h-x1-3nVxGyd1_z6MMu380d61-dYE0qcFY31CJUdfCproPK9lubdb12NHM5E7wmHpNrYgInJgvCzy5HXxg';
+var PUSH_FN=CLOUD.url+'/functions/v1/qarawa-push';
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function isStandalone(){return window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function urlB64ToBytes(str){
+  var pad='='.repeat((4-str.length%4)%4);
+  var raw=atob((str+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+function subRowId(endpoint){
+  var h=0;for(var i=0;i<endpoint.length;i++){h=((h<<5)-h+endpoint.charCodeAt(i))|0}
+  return 'qarawa-push-sub-'+(h>>>0).toString(36)+endpoint.length.toString(36);
+}
+function savePushSub(sub,disabled){
+  if(!sub)return Promise.resolve(false);
+  var j=sub.toJSON();
+  var data={endpoint:j.endpoint,keys:j.keys,member:me?me.id:'',memberName:me?me.name:'',
+    ua:navigator.userAgent.slice(0,120),ts:Date.now(),disabled:!!disabled};
+  return fetch(CLOUD.url+'/rest/v1/campaign_state?on_conflict=id',{method:'POST',
+    headers:Object.assign(cloudHeaders(),{'Prefer':'resolution=merge-duplicates'}),
+    body:JSON.stringify({id:subRowId(j.endpoint),data:data})})
+  .then(function(r){return r.ok}).catch(function(){return false});
+}
+function currentPushSub(){
+  if(!pushSupported())return Promise.resolve(null);
+  return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()})
+  .catch(function(){return null});
+}
+function refreshPushBtn(){
+  var b=$('pushBtn'),note=$('pushNote');if(!b)return;
+  if(!pushSupported()){
+    b.innerHTML='<span class="ic">🔔</span> إشعارات الجهاز غير مدعومة هنا';
+    note.textContent=isIOS()&&!isStandalone()
+      ?'في آيفون: أضف التطبيق إلى الشاشة الرئيسية أولاً (زر المشاركة في سفاري ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من أيقونته وفعّل الإشعارات من هنا. يلزم iOS 16.4 فأحدث.'
+      :'هذا المتصفح لا يدعم إشعارات الجهاز؛ جرّب فتح التطبيق المثبّت على الشاشة الرئيسية.';
+    return;
+  }
+  if(Notification.permission==='denied'){
+    b.innerHTML='<span class="ic">🔔</span> الإشعارات محظورة من إعدادات الجهاز';
+    note.textContent='اسمح بالإشعارات للتطبيق من إعدادات الجهاز ثم ارجع هنا.';
+    return;
+  }
+  currentPushSub().then(function(sub){
+    if(sub){
+      b.innerHTML='<span class="ic">🔔</span> إشعارات الجهاز مفعّلة ✓ (اضغط للإيقاف)';
+      note.textContent='يصلك إشعار عند إيصال جديد وعند تحديث التطبيق، حتى والتطبيق مغلق.';
+      savePushSub(sub,false);
+    }else{
+      b.innerHTML='<span class="ic">🔔</span> تفعيل إشعارات الجهاز';
+      note.textContent=isIOS()&&!isStandalone()
+        ?'في آيفون فعّلها بعد إضافة التطبيق إلى الشاشة الرئيسية وفتحه من أيقونته.'
+        :'يصلك إشعار عند إيصال جديد وعند تحديث التطبيق، حتى والتطبيق مغلق.';
+    }
+  });
+}
+function enablePush(){
+  if(!pushSupported()){refreshPushBtn();toast('إشعارات الجهاز غير مدعومة في هذا المتصفح');return}
+  if(isIOS()&&!isStandalone()){
+    toast('في آيفون: أضف التطبيق إلى الشاشة الرئيسية وافتحه من أيقونته أولاً');
+    refreshPushBtn();return;
+  }
+  Notification.requestPermission().then(function(perm){
+    if(perm!=='granted'){refreshPushBtn();toast('لم يُسمح بالإشعارات');return}
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToBytes(PUSH_VAPID)});
+    }).then(function(sub){
+      return savePushSub(sub,false).then(function(){
+        refreshPushBtn();toast('تم تفعيل إشعارات الجهاز ✓');
+        localNotify('🔔 إشعارات لجنة عشيرة القراوعة','تم تفعيل الإشعارات على هذا الجهاز ✓','qarawa-welcome');
+      });
+    });
+  }).catch(function(){toast('تعذّر تفعيل الإشعارات، جرّب من التطبيق المثبّت')});
+}
+function disablePush(sub){
+  savePushSub(sub,true).then(function(){return sub.unsubscribe()})
+  .then(function(){refreshPushBtn();toast('أُوقفت إشعارات الجهاز')})
+  .catch(function(){refreshPushBtn()});
+}
+$('pushBtn').onclick=function(){
+  currentPushSub().then(function(sub){if(sub)disablePush(sub);else enablePush()});
+};
+/* إشعار نظام محلي عند وصول جديد والتطبيق بالخلفية، وترحيب عند التفعيل */
+function localNotify(title,body,tag){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.ready.then(function(reg){
+        reg.showNotification(title,{body:body,tag:tag||'qarawa',icon:'icon.svg',badge:'icon.svg',
+          dir:'rtl',lang:'ar',vibrate:[120,60,120],data:{url:'./index.html'}});
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+/* طلب خادم الإرسال إشعار بقية الأعضاء؛ فشله لا يعطّل أي عمل */
+function triggerPush(payload){
+  try{
+    fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)}).catch(function(){});
+  }catch(e){}
+}
 function askPin(id){
   pinTarget=MEMBERS.filter(function(m){return m.id===id})[0];bioAutoTried=false;
   $('pinTitle').textContent=pinTarget.name;
@@ -1935,7 +2049,7 @@ function enterAs(member){
   saveSession();
   document.body.classList.toggle('radi',member.id==='radi');
   $('dashTitle').textContent=member.name;
-  $('adminBtn').classList.toggle('hidden',!(me&&me.id==='ayash'));updateBioSetBtn();
+  $('adminBtn').classList.toggle('hidden',!(me&&me.id==='ayash'));updateBioSetBtn();refreshPushBtn();
   show('dash');
 }
 function totals(){
@@ -2303,7 +2417,7 @@ function restoreAllNames(){
   });
 }
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){renderList(b.getAttribute('data-go'));show('list')}});
-$('settingsBtn').onclick=function(){show('settings')};
+$('settingsBtn').onclick=function(){refreshPushBtn();show('settings')};
 $('dashReport').onclick=function(){openReportModal('names')};
 if($('dashReportFull'))$('dashReportFull').onclick=function(){openReportModal('full')};
 $('dashUpload').onclick=function(){startUpload('app')};
@@ -3300,7 +3414,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v76';
+var APP_BUILD='v77';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -3393,7 +3507,19 @@ function checkForUpdate(force){
     if(found>cur){
       var first=pendingBuild!=='v'+found;
       showUpdateBadge('v'+found);
-      if(first)toast('🔔 يوجد تحديث جديد للتطبيق، اضغط زر التحديث');
+      if(first){
+        toast('🔔 يوجد تحديث جديد للتطبيق، اضغط زر التحديث');
+        if(document.hidden)localNotify('🔄 تحديث جديد — لجنة عشيرة القراوعة','وصل تحديث جديد للتطبيق، افتحه واضغط «تحديث الآن»','qarawa-update');
+        try{
+          var sentKey='qarawa-push-update-sent-v'+found;
+          if(!localStorage.getItem(sentKey)){
+            localStorage.setItem(sentKey,'1');
+            currentPushSub().then(function(sub){
+              triggerPush({type:'update',version:found,excludeEndpoint:sub?sub.endpoint:''});
+            });
+          }
+        }catch(e){}
+      }
     }else hideUpdateBadge();
   }
   var jobs=[

@@ -415,6 +415,7 @@ body.radi #view-dash .reportcard{font-size:clamp(21px,3.2vh,29px)}
 #view-home .membersrow{gap:10px;align-items:stretch}
 #view-home .membericon{border-radius:20px;align-items:center;gap:2px}
 #view-home .footrow{display:grid;grid-template-columns:.82fr 1.12fr 1.28fr;gap:10px;align-items:stretch}
+#view-home .footic{display:inline-block;font-size:1.15em;line-height:1;vertical-align:-2px;margin-inline-end:2px}
 #view-home .footrow .smallbtn{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 2px;font-size:clamp(13px,3.9vw,17px);overflow:hidden;min-width:0;font-weight:700;white-space:nowrap;border-radius:999px;box-shadow:0 3px 9px rgba(94,18,36,.12)}
 #view-dash .stats{gap:10px;margin-top:0}
 #view-dash .stat{border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -553,9 +554,9 @@ td{padding:7px 6px}
   <div class="memberslabel">👥 أعضاء اللجنة — اضغط اسمك للدخول</div>
   <div class="membersrow" id="homeMembers"></div>
   <div class="footrow">
-    <button class="smallbtn" id="installBtn">تثبيت التطبيق</button>
-    <button class="smallbtn" id="campaignLinkBtn" type="button">رابط الحملة</button>
-    <button class="smallbtn hasupd" id="updateBtn">تحديث التطبيق<span class="upd-badge">جديد</span></button>
+    <button class="smallbtn" id="installBtn"><span class="footic">📲</span> تثبيت التطبيق</button>
+    <button class="smallbtn" id="campaignLinkBtn" type="button"><span class="footic">🔗</span> رابط الحملة</button>
+    <button class="smallbtn hasupd" id="updateBtn"><span class="footic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
   </div>
   <div class="credit"><span class="slogan">قوة ولد سليمان</span>إعداد وتصميم عياش الأسمر العياش</div>
 </main>
@@ -3118,7 +3119,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v70';
+var APP_BUILD='v71';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

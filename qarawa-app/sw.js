@@ -1,5 +1,5 @@
-var CACHE='qarawa-app-v80';
-var VERSION=80;
+var CACHE='qarawa-app-v81';
+var VERSION=81;
 function indexBuild(text){
   var m=String(text||'').match(/APP_BUILD='v(\d+)'/);
   return m?parseInt(m[1],10):0;
@@ -34,7 +34,11 @@ self.addEventListener('install',function(e){
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(keys){
     return Promise.all(keys.filter(function(k){return k!==CACHE&&k!=='qarawa-shared'}).map(function(k){return caches.delete(k)}));
-  }).then(function(){return self.clients.claim()}));
+  }).then(function(){return self.clients.claim()}).then(function(){
+    return self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
+      cs.forEach(function(c){c.postMessage({type:'qarawa-sw-version',version:VERSION})});
+    });
+  }));
 });
 self.addEventListener('fetch',function(e){
   /* مشاركة إيصال من واتساب إلى التطبيق (أندرويد) */
@@ -56,6 +60,7 @@ self.addEventListener('fetch',function(e){
   var url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return;
   if(url.pathname.slice(-5)==='sw.js')return;
+  if(url.search.indexOf('buildcheck=')>-1||url.search.indexOf('forceupdate=')>-1)return;
   var isIndex=/\/(index\.html)?$/.test(url.pathname);
   e.respondWith(fetch(e.request,{cache:'no-store'}).then(function(r){
     if(isIndex&&r&&r.ok){

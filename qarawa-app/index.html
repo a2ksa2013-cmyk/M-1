@@ -119,6 +119,7 @@ body.radi #dashErrors .ic{font-size:42px}
 #errorsFix:disabled{opacity:.45;cursor:not-allowed}
 .updatebar{display:none;margin:0 0 12px;background:#c0392b;color:#fff;border:3px solid #c9a227;border-radius:18px;padding:12px;text-align:center;font-size:24px;font-weight:700;line-height:1.5;box-shadow:0 4px 14px rgba(192,57,43,.35)}
 .updatebar.show{display:block}
+#globalUpdateBar{position:fixed;top:8px;left:8px;right:8px;z-index:9999;margin:0}
 .updatebar .upd-badge{display:inline-block;position:static;vertical-align:middle}
 .updatebar button{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:27px;font-weight:700;background:#fff;color:#a11;border:3px solid #c9a227;border-radius:14px;padding:12px;cursor:pointer}
 .hasupd{position:relative}
@@ -3464,7 +3465,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v80';
+var APP_BUILD='v81';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
@@ -3532,8 +3533,19 @@ $('dashUpdate').onclick=function(){forceUpdate($('dashUpdate'))};
 var lastBuildCheck=0,pendingBuild='';
 /* شارة تنبيه على زر التحديث (وإعدادات اللوحة) تظهر فقط عند توفر
    تحديث جديد، وتختفي بعد الضغط على التحديث وتفعيله. */
+function globalUpdateBar(){
+  var g=document.getElementById('globalUpdateBar');
+  if(!g){
+    g=document.createElement('div');g.id='globalUpdateBar';g.className='updatebar';g.setAttribute('role','alert');
+    g.innerHTML='🔔 يوجد تحديث جديد للتطبيق<button type="button">🔄 تحديث الآن</button>';
+    g.querySelector('button').onclick=function(){forceUpdate(this)};
+    document.body.appendChild(g);
+  }
+  return g;
+}
 function showUpdateBadge(build){
   pendingBuild=build||pendingBuild;
+  globalUpdateBar().classList.add('show');
   ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
     var b=$(id);if(b)b.classList.add('hasupd-on');
   });
@@ -3542,6 +3554,7 @@ function showUpdateBadge(build){
 }
 function hideUpdateBadge(){
   pendingBuild='';
+  var g=document.getElementById('globalUpdateBar');if(g)g.classList.remove('show');
   ['updateBtn','dashUpdate','settingsBtn'].forEach(function(id){
     var b=$(id);if(b)b.classList.remove('hasupd-on');
   });
@@ -3582,7 +3595,7 @@ function checkForUpdate(force){
   ];
   Promise.all(jobs).then(done);
 }
-setInterval(function(){if(!document.hidden)checkForUpdate()},120000);
+setInterval(function(){if(!document.hidden)checkForUpdate(true)},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkForUpdate(true)});
 window.addEventListener('pageshow',function(){checkForUpdate(true)});
 window.addEventListener('focus',function(){checkForUpdate(true)});
@@ -3599,12 +3612,19 @@ if('serviceWorker' in navigator){
     });
   }).catch(function(){});
 }
-setTimeout(checkForUpdate,1500);
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type==='qarawa-sw-version'&&d.version>buildNum(APP_BUILD))showUpdateBadge('v'+d.version);
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',function(){checkForUpdate(true)});
+}
+[500,3000,10000].forEach(function(ms){setTimeout(function(){checkForUpdate(true)},ms)});
 /* حماية من الرجوع لإصدار سابق: نحفظ أعلى إصدار وصل الجهاز، فإن فُتح
    إصدار أقدم منه من ذاكرة قديمة حدّث نفسه تلقائياً مرة واحدة. */
 try{
   var maxBuild=parseInt(localStorage.getItem('qarawa-max-build')||'0',10);
-  if(buildNum(APP_BUILD)>maxBuild)localStorage.setItem('qarawa-max-build',String(buildNum(APP_BUILD)));
+  if(buildNum(APP_BUILD)>maxBuild){localStorage.setItem('qarawa-max-build',String(buildNum(APP_BUILD)));if(maxBuild>0)setTimeout(function(){toast('✅ تم تحديث التطبيق إلى '+APP_BUILD)},800)}
   else if(buildNum(APP_BUILD)<maxBuild&&!sessionStorage.getItem('qarawa-healed')){
     sessionStorage.setItem('qarawa-healed','1');
     pendingBuild='v'+maxBuild;showUpdateBadge(pendingBuild);

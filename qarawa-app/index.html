@@ -1800,10 +1800,19 @@ function bioVerify(member){
     allowCredentials:[{type:'public-key',id:b64uDec(id),transports:['internal']}]
   }}).then(function(cred){return !!cred});
 }
+var bioAutoTried=false,bioAutoNow=false;
 function refreshBioBtn(){
   var b=$('bioBtn');b.classList.add('hidden');$('bioOffer').classList.add('hidden');
   if(!pinTarget||pinStage!=='enter'||!bioStore()[pinTarget.id])return;
-  bioSupported().then(function(ok){if(ok&&pinTarget&&bioStore()[pinTarget.id])b.classList.remove('hidden')});
+  var member=pinTarget;
+  bioSupported().then(function(ok){
+    if(!ok||!pinTarget||pinTarget.id!==member.id||!bioStore()[member.id])return;
+    b.classList.remove('hidden');
+    /* دخول تلقائي بالبصمة دون ضغط زر، مرة واحدة عند فتح
+       الشاشة؛ إن اشترط نظام الجهاز لمسة وفشل التلقائي يبقى
+       زر البصمة ظاهراً يضغطه العضو، والرقم السري بديل دائم. */
+    if(!bioAutoTried){bioAutoTried=true;setTimeout(function(){if(pinTarget&&pinTarget.id===member.id){bioAutoNow=true;$('bioBtn').click()}},350)}
+  });
 }
 function updateBioSetBtn(){
   var b=$('bioSetBtn');if(!b)return;b.classList.add('hidden');
@@ -1830,11 +1839,12 @@ function afterPinSuccess(member){
 $('bioBtn').onclick=function(){
   if(!pinTarget)return;
   var member=pinTarget;
+  var wasAuto=bioAutoNow;bioAutoNow=false;
   bioVerify(member).then(function(ok){
     if(ok){me=member;enterAs(member)}
-    else $('pinMsg').innerHTML='<span class="bad">لم تتم البصمة، أدخل رقمك السري</span>';
+    else $('pinMsg').innerHTML='<span class="bad">'+(wasAuto?'اضغط زر البصمة أو أدخل رقمك السري':'لم تتم البصمة، أدخل رقمك السري')+'</span>';
   }).catch(function(){
-    $('pinMsg').innerHTML='<span class="bad">لم تتم البصمة، أدخل رقمك السري</span>';
+    $('pinMsg').innerHTML='<span class="bad">'+(wasAuto?'اضغط زر البصمة أو أدخل رقمك السري':'لم تتم البصمة، أدخل رقمك السري')+'</span>';
   });
 };
 $('bioSetBtn').onclick=function(){
@@ -1847,7 +1857,7 @@ $('bioSetBtn').onclick=function(){
   }
 };
 function askPin(id){
-  pinTarget=MEMBERS.filter(function(m){return m.id===id})[0];
+  pinTarget=MEMBERS.filter(function(m){return m.id===id})[0];bioAutoTried=false;
   $('pinTitle').textContent=pinTarget.name;
   $('pinInput').value='';$('pinMsg').textContent='';pinFirst='';renderPinSlots();
   if(me&&me.id==='ayash'&&id!=='ayash'){enterAs(pinTarget);return}
@@ -3231,7 +3241,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v74';
+var APP_BUILD='v75';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

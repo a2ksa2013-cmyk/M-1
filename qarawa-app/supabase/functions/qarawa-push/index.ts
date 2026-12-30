@@ -170,7 +170,8 @@ async function handler(req) {
       return json({ ok: true, skipped: "old receipt" });
     }
     markerId = "qarawa-push-sent-" + receipt.id;
-    excludeMember = MEMBERS[receipt.by] || input.byMember || "";
+    // الإشعار لأعضاء اللجنة كلهم عند إضافة إيصال، بمن فيهم الرافع
+    excludeMember = "";
     const count = receipt.count || (receipt.names || []).length;
     payload = {
       title: "🧾 إيصال جديد — لجنة عشيرة القراوعة",

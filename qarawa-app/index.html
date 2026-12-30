@@ -984,10 +984,7 @@ function notifyNewArrivals(beforeP,beforeR){
   S.receipts.forEach(function(x){seen.r[x.id]=1});
   saveSeen();
   if(!me||(!newR.length&&!newP.length))return;
-  /* لا إشعار عن إدخال العضو نفسه من جهاز آخر بحسابه */
-  var myName=actingAs?actingAs.name:'';
-  newR=newR.filter(function(r){return r.by!==myName});
-  newP=newP.filter(function(x){return x.by!==myName});
+  /* الإشعار لأعضاء اللجنة كلهم عند إضافة إيصال، بمن فيهم الرافع */
   if(!newR.length&&!newP.length)return;
   var totalNames=0,totalAmount=0,whoMap={};
   newR.forEach(function(r){
@@ -1317,6 +1314,22 @@ function parseReceiptText(text){
   }
   var names=remarkNames(clean);
   if(!names.length)names=numberedNames(clean);
+  /* اسم المشارك المكتوب بشريط كبير على الإيصال وينتهي بـ«القروعي»
+     هو الاسم المعتمد وحده؛ لا يُخلط باسم مرسل التحويل البنكي
+     (مثل «فايد الاسمر عياش الجعفري العنزي») فيتشوه الاستخراج. */
+  if(!names.length){
+    var banner=[];
+    clean.split(/[\n\r|؛;]+/).forEach(function(line){
+      line=line.replace(/[:：\-–—_#*()[\]]/g,' ').replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
+      var words=line.split(' ').filter(function(w){return /^[؀-ۿ]{3,}$/.test(w)});
+      if(words.length!==line.split(' ').length)return;
+      if(words.length>=3&&words.length<=5&&norm(words[words.length-1])===norm('القروعي')){
+        var nm=words.join(' ');
+        if(banner.indexOf(nm)<0)banner.push(nm);
+      }
+    });
+    if(banner.length)names=banner;
+  }
   if(!names.length){
     clean.split(/[\n\r|؛;،,]+/).forEach(function(line){
       var raw=line;
@@ -1698,6 +1711,8 @@ function doConfirmChecked(){
   $('previewModal').classList.add('hidden');
   var newRid=rid,newBy=pvMember?pvMember.id:'';
   cloudPush().then(function(){triggerPush({type:'receipt',receiptId:newRid,byMember:newBy})});
+  localNotify('🧾 إيصال جديد — لجنة عشيرة القراوعة',
+    'العدد '+a.names.length+' والمبلغ '+fmt(a.amount)+' ريال\nأدخله: '+by,'qarawa-receipt-'+newRid);
   refresh();
   refreshWaButtons();$('duaModal').classList.remove('hidden');
   queueBusy=false;
@@ -3421,7 +3436,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v78';
+var APP_BUILD='v79';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

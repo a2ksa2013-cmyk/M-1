@@ -1187,7 +1187,7 @@ if($('micBtn'))$('micBtn').onclick=function(){listen(function(t){$('searchInput'
 
 /* ---------- استخراج الإيصال ---------- */
 var BANK_WORDS=['بنك','مصرف','الرياض','الراجحي','الأهلي','الاهلي','الإنماء','الانماء','البلاد','الجزيرة','ساب','سامبا','العربي','الفرنسي','الاستثمار','الأول','الاول','stc','إيصال','ايصال','حوالة','حواله','تحويل','مستفيد','المستفيد','مرسل','المرسل','حساب','آيبان','ايبان','iban','sar','ريال','مبلغ','المبلغ','تاريخ','رقم','عملية','عمليه','داخلية','صادرة','واردة','سريع','مدى','فيزا','ماستركارد','لجنة','حملة','دية','حامد','مفلح','العواجي','القراوعة','مساهمة','اشعار','إشعار','تنفيذ','ناجحة','تمت','امارة','إمارة','منطقة','تبرعات','وزارة','جمعية','مؤسسة','شركة','الغرض','التصنيف','تفاصيل','beneficiary','receipt','transfer','amount','purpose','remark'];
-var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr','القر','القرو','القروع','القراو','القراوع','القرعي','القرعوي','قروعي'];
+var NAME_DROP=['المشاركين','المشاركون','المساهمين','ملاحظات','وابناه','وابنائه','وأبناؤه','وابناؤه','ابناه','وابنه','وابنها','وعائلته','وعائلتها','remark','المشارك','المساهم','ستيه','ستية','ستي','الستيه','ستيهه','available','appgallery','app','store','google','play','qr','القر','القرو','القروع','القراو','القراوع','القرعي','القرعوي','قروعي','لقروعي','القروعى','لقروعى','القرروعي','القروعيالقروعي','لقروعيالقروعي'];
 function cleanNameChunk(chunk){
   var words=String(chunk||'').replace(/[:：\-–—_#*()\[\]|]/g,' ').split(/\s+/).filter(function(w){
     if(!/^[؀-ۿ]{2,}$/.test(w))return false;
@@ -1238,13 +1238,22 @@ function numberedNames(clean){
   return names.length>=2?names:[];
 }
 var COMMON_NAMES=['سيف','فهد','سعد','حمد','محمد','احمد','أحمد','خالد','سالم','ناصر','راشد','ماجد','طارق','عمر','علي','حسن','حسين','يوسف','ابراهيم','إبراهيم','عبدالله','عبدالرحمن','عبدالعزيز','عبدالكريم','سلطان','فيصل','تركي','راضي','عياش','مطير','مفرح','حمدان','نادر','منصور','مشعل','بندر','وليد','زياد','راكان','نواف','طلال','مازن','سامي','هاني','وائل','ثامر','غازي','دحام','فرحان','شبيب','عقاب','هذال','متعب','سطام','ضيف','عيد','جابر','صالح','عودة','حضيري','الهولا','العنزي','القروعي'];
-function baseName(n){return String(n||'').trim().replace(/\s+القروعي$/,'').trim()}
+function baseName(n){var w=String(n||'').trim().split(/\s+/).filter(Boolean);while(w.length>1&&isQarawiTail(w[w.length-1]))w.pop();return w.join(' ')}
 /* توحيد نهاية الاسم: القراءة قد تقطع «القروعي» إلى «القر» أو تكررها،
    فنحذف أي ذيل مقطوع أو مكرر قبلها ونضعها مرة واحدة فقط. */
+function isQarawiTail(w){
+  var t=norm(w);
+  var tails=['القر','القرو','القروع','القراو','القراوع','القراوعة','القراوعي','القرعي','القرعوي','قروعي','القروعي','لقروعي','القروعى','لقروعى','القرروعي'];
+  if(tails.indexOf(t)>-1)return true;
+  /* ذيل مدمج أو مكرر في كلمة واحدة من القراءة: «القروعيالقروعي» */
+  return /^(ال|ل)?قروعي(ال|ل)?قروعي$/.test(t);
+}
 function normalizeQarawi(n){
   var words=String(n||'').trim().split(/\s+/).filter(Boolean);
-  var tails=['القر','القرو','القروع','القراو','القراوع','القراوعة','القراوعي','القرعي','القرعوي','قروعي','القروعي'];
-  while(words.length>1&&tails.indexOf(words[words.length-1])>-1)words.pop();
+  var tails=['القر','القرو','القروع','القراو','القراوع','القراوعة','القراوعي','القرعي','القرعوي','قروعي','القروعي','لقروعي','القروعى','لقروعى','القرروعي'];
+  /* القراءة قد تكتبها «لقروعي» بلا ألف أو تكررها، فنحذف كل ذيل
+     متتابع في نهاية الاسم ونضع «القروعي» مرة واحدة فقط. */
+  while(words.length>1&&isQarawiTail(words[words.length-1]))words.pop();
   if(!words.length)return'';
   if(words.length===1&&tails.indexOf(words[0])>-1)return'القروعي';
   return words.join(' ')+' القروعي';
@@ -1335,9 +1344,10 @@ function parseReceiptText(text){
       line=line.replace(/[:：\-–—_#*()[\]]/g,' ').replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
       var words=line.split(' ').filter(function(w){return /^[\u0600-\u06FF]{3,}$/.test(w)});
       /* حذف كلمات شريط الحملة إن اندمجت مع شريط الاسم */
-      words=words.filter(function(w){return ['حملة','حمله','دية','ديه','حامد','العواجي','مفلح'].indexOf(norm(w))<0});
+      words=words.filter(function(w){return ['حملة','حمله','عشيرة','عشيره','القراوعة','القراوعه','دية','ديه','حامد','العواجي','مفلح'].indexOf(norm(w))<0});
       for(var i=0;i<words.length;i++){
-        if(norm(words[i])!==norm('القروعي'))continue;
+        if(!isQarawiTail(words[i])||norm(words[i]).length<5)continue;
+        words[i]='القروعي';
         var take=words.slice(Math.max(0,i-3),i+1);
         if(take.length<3)continue;
         /* إصلاح كلمة مقطوعة من أول الاسم بمطابقتها مع اسم المرسل:
@@ -1349,7 +1359,13 @@ function parseReceiptText(text){
           return w;
         });
         var nm=take.join(' ');
-        if(banner.indexOf(nm)<0)banner.push(nm);
+        /* ذيلان متتابعان «لقروعي القروعي» يعطيان نافذتين متداخلتين
+           لاسم واحد، فنبقي الأطول فقط ولا نضيف اسماً ثانياً مشتقاً */
+        var dupBanner=banner.some(function(b){
+          var bb=baseName(b),nb=baseName(nm);
+          return bb===nb||bb.slice(-nb.length-1)===' '+nb||nb.slice(-bb.length-1)===' '+bb;
+        });
+        if(!dupBanner)banner.push(nm);
       }
     });
     if(banner.length)names=banner;
@@ -2056,6 +2072,9 @@ if($('homePushBtn'))$('homePushBtn').onclick=function(){
 refreshPushBtn();
 /* إشعار نظام محلي عند وصول جديد والتطبيق بالخلفية، وترحيب عند التفعيل */
 function localNotify(title,body,tag){
+  /* حذف كلمة from نهائياً من نص الإشعار الذي نكتبه */
+  title=String(title||'').replace(/\bfrom\b/gi,' ').replace(/[ \t]+/g,' ').replace(/ +\n/g,'\n').trim();
+  body=String(body||'').replace(/\bfrom\b/gi,' ').replace(/[ \t]+/g,' ').replace(/ +\n/g,'\n').trim();
   try{
     if(!('Notification' in window)||Notification.permission!=='granted')return;
     if('serviceWorker' in navigator){
@@ -2526,6 +2545,7 @@ function cleanNameFix(name){
   var n=String(name||'').replace(/[()\[\]{}<>|\\\/_@#*+=~^%$!?؟،,.:؛;'"`«»]/g,' ')
     .replace(/[0-9٠-٩۰-۹]/g,' ').replace(/\s+/g,' ').trim();
   var words=n.split(' ').filter(Boolean);
+  words=words.map(function(w){return isQarawiTail(w)&&norm(w).length>=5?'القروعي':w});
   while(words.length>2&&words[words.length-1]==='القروعي'&&words[words.length-2]==='القروعي')words.pop();
   return words.join(' ');
 }
@@ -3465,7 +3485,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v81';
+var APP_BUILD='v82';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

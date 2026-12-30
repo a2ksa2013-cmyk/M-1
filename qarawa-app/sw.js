@@ -1,5 +1,5 @@
-var CACHE='qarawa-app-v81';
-var VERSION=81;
+var CACHE='qarawa-app-v82';
+var VERSION=82;
 function indexBuild(text){
   var m=String(text||'').match(/APP_BUILD='v(\d+)'/);
   return m?parseInt(m[1],10):0;
@@ -99,9 +99,11 @@ self.addEventListener('push',function(e){
   try{data=e.data?e.data.json():{}}catch(err){
     try{data={body:e.data?e.data.text():''}}catch(err2){data={}}
   }
-  var title=data.title||'🔔 لجنة عشيرة القراوعة';
+  /* حذف كلمة from نهائياً من نص الإشعار الذي نكتبه */
+  var cleanTxt=function(t){return String(t||'').replace(/\bfrom\b/gi,' ').replace(/[ \t]+/g,' ').replace(/ +\n/g,'\n').trim()};
+  var title=cleanTxt(data.title)||'🔔 لجنة عشيرة القراوعة';
   var options={
-    body:data.body||'وصل جديد إلى اللجنة، افتح التطبيق للاطلاع',
+    body:cleanTxt(data.body)||'وصل جديد إلى اللجنة، افتح التطبيق للاطلاع',
     icon:'icon.svg',badge:'icon.svg',dir:'rtl',lang:'ar',
     tag:data.tag||'qarawa',renotify:true,vibrate:[120,60,120],
     data:{url:data.url||'./index.html'}

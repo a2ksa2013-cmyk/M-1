@@ -182,6 +182,41 @@ table{width:100%;border-collapse:collapse;font-size:21px;background:#fff}
 th{background:#5e1224;color:#fff;padding:9px 6px;border:1px solid #c9a227}
 td{padding:8px 6px;border:1px solid #e3d3ae;text-align:center}
 tr:nth-child(even) td{background:#fff8e6}
+/* نافذة التقرير: بطاقة سفلية منزلقة (معاينة 4 المعتمدة) */
+#dlModal{align-items:flex-end;padding:0;background:rgba(58,32,10,.55)}
+#dlModal .sheet{max-width:560px;width:100%;max-height:94vh;max-height:94dvh;background:#fffaf0;border:none;border-radius:30px 30px 0 0;padding:10px 18px 16px;box-shadow:0 -12px 40px rgba(58,32,10,.35);animation:dlUp .32s ease-out}
+@keyframes dlUp{from{transform:translateY(60px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.dlhandle{width:64px;height:7px;border-radius:99px;background:#d9c49a;margin:0 auto 8px}
+.dlhead{display:flex;align-items:center;gap:12px}.dlhead>div{min-width:0}
+.dlseal{flex:0 0 auto;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#c9a227 70%);border:3px solid #a8841c;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 14px rgba(201,162,39,.45)}
+#dlModal .dlhead h2{margin:0;text-align:right;font-size:27px;white-space:nowrap;color:#4a2c0a;line-height:1.3}
+.dlsub{font-size:16px;white-space:nowrap;color:#8a6a35;text-align:right;line-height:1.5}
+.dlstats{display:flex;gap:9px;margin-top:10px}
+.dlstat{flex:1;background:#f7ecd2;border:2px solid #e3d3ae;border-radius:18px;text-align:center;padding:6px 2px}
+.dlstat .n{font-size:25px;font-weight:700;color:#4a2c0a;line-height:1.2}
+.dlstat .l{font-size:16px;color:#8a6a35}
+#dlPdfBtn{background:linear-gradient(180deg,#177a3a,#0f5c2a);border-radius:24px;padding:12px 10px 10px;margin-top:11px;box-shadow:0 8px 22px rgba(15,92,42,.35);line-height:1.35}
+#dlPdfBtn .ic{display:block;font-size:32px;line-height:1.15}
+#dlPdfBtn .t{display:block;font-size:29px;line-height:1.3}
+#dlPdfBtn .s{display:block;font-size:17px;font-weight:400;color:#cdeeda}
+.dltiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.dltiles button{font-family:inherit;background:#fff;border:2px solid #e3d3ae;border-radius:22px;padding:10px 6px 8px;cursor:pointer;color:#4a2c0a;line-height:1.35}
+.dltiles .ic{display:block;font-size:30px;background:#f7ecd2;width:54px;height:54px;line-height:54px;border-radius:17px;margin:0 auto 4px}
+.dltiles .t{display:block;font-size:22px;font-weight:700;white-space:nowrap}
+.dltiles .s{display:block;font-size:15px;color:#8a6a35}
+.dlwahead{font-size:20px;font-weight:700;color:#4a2c0a;margin-top:12px;white-space:nowrap;text-align:right}
+.dlwagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}
+.dlwagrid button{font-family:inherit;display:flex;align-items:center;gap:8px;background:#f7ecd2;border:2px solid #e3d3ae;border-radius:20px;padding:9px;cursor:pointer;text-align:right;color:#4a2c0a}
+.dlwaseal{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#c9a227 70%);border:2px solid #a8841c;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#fff}
+.dlwaname{display:block;font-size:19px;font-weight:700;line-height:1.35}
+.dlwasend{display:block;font-size:14px;color:#177a3a}
+#dlClose{background:#f1e4c8;border:none;border-radius:18px;color:#6b4a1f;font-size:21px;padding:11px;margin-top:10px}
+.dlcredit{text-align:center;font-size:15px;color:#b08d4f;margin-top:7px}
+@media(max-width:380px){#dlModal .sheet{padding:8px 12px 12px}#dlModal .dlhead h2{font-size:22px}.dlsub{font-size:13px;white-space:normal}.dlseal{width:46px;height:46px;font-size:24px}.dltiles .t{font-size:19px}.dlwahead{font-size:18px}.dlwaname{font-size:17px}}
+body.radi #dlModal .sheet{max-height:96vh;max-height:96dvh}
+body.radi #dlModal .dlhead h2{font-size:32px}
+body.radi .dltiles .t{font-size:28px}
+body.radi .dlwaname{font-size:24px}
 .modal{position:fixed;inset:0;background:rgba(58,13,24,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
 .sheet{background:#fff;border:4px solid #c9a227;border-radius:22px;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;overflow:auto;padding:18px}
 .sheet h2{margin:0 0 10px;font-size:30px;text-align:center;color:#5e1224}
@@ -705,16 +740,33 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
 <!-- تنزيل الكشف -->
 <div class="modal hidden" id="dlModal">
   <div class="sheet">
-    <h2 id="dlTitle">📋 إنشاء تقرير</h2>
-    <button class="primary" id="dlPdfBtn" style="font-size:30px;padding:20px">📕 تنزيل PDF</button>
-    <button class="secondary" id="dlImageBtn" style="font-size:28px;padding:18px">🖼️ تنزيل صورة</button>
-    <button class="secondary" id="dlPrintBtn" style="font-size:28px;padding:18px">🖨️ طباعة الكشف</button>
-    <div style="font-size:24px;text-align:center;margin-top:14px;line-height:1.7;font-weight:700">إرسال التقرير PDF إلى عضو اللجنة عبر واتساب:</div>
-    <button class="secondary" data-report-wa="0" style="font-size:26px;padding:16px">💬 إرسال لتركي صالح الهولا</button>
-    <button class="secondary" data-report-wa="1" style="font-size:26px;padding:16px">💬 إرسال لراضي عودة حضيري</button>
-    <button class="secondary" data-report-wa="2" style="font-size:26px;padding:16px">💬 إرسال لعياش الأسمر العياش</button>
-    <button class="secondary" id="dlCompareReports" style="font-size:26px;padding:16px;color:#14632e;border-color:#14632e">⚖️ مقارنة بين تقريرين</button>
+    <div class="dlhandle"></div>
+    <div class="dlhead">
+      <div class="dlseal">🧾</div>
+      <div>
+        <h2 id="dlTitle">إنشاء تقرير</h2>
+        <div class="dlsub">تقرير حملة عشيرة القراوعة بدية حامد العواجي</div>
+      </div>
+    </div>
+    <div class="dlstats">
+      <div class="dlstat"><div class="n" id="dlStCount">0</div><div class="l">اسماً</div></div>
+      <div class="dlstat"><div class="n" id="dlStReceipts">0</div><div class="l">إيصالاً</div></div>
+      <div class="dlstat"><div class="n" id="dlStAmount">0</div><div class="l">ريال</div></div>
+    </div>
+    <button class="primary" id="dlPdfBtn"><span class="ic">📕</span><span class="t">تنزيل PDF</span><span class="s" id="dlPdfSub">الملف الكامل بالأسماء</span></button>
+    <div class="dltiles">
+      <button id="dlPrintBtn"><span class="ic">🖨️</span><span class="t" id="dlPrintLbl">طباعة الكشف</span><span class="s">طباعة مباشرة</span></button>
+      <button id="dlCompareReports"><span class="ic">⚖️</span><span class="t">مقارنة تقريرين</span><span class="s">مطابقة الفروق</span></button>
+      <button id="dlImageBtn"><span class="ic">🖼️</span><span class="t">تنزيل صورة</span><span class="s">صورة الكشف</span></button>
+    </div>
+    <div class="dlwahead">💬 إرسال التقرير عبر واتساب إلى:</div>
+    <div class="dlwagrid">
+      <button data-report-wa="0"><span class="dlwaseal">ت</span><span><span class="dlwaname">تركي صالح الهولا</span><span class="dlwasend">اضغط للإرسال</span></span></button>
+      <button data-report-wa="1"><span class="dlwaseal">ر</span><span><span class="dlwaname">راضي عودة حضيري</span><span class="dlwasend">اضغط للإرسال</span></span></button>
+      <button data-report-wa="2"><span class="dlwaseal">ع</span><span><span class="dlwaname">عياش الأسمر العياش</span><span class="dlwasend">اضغط للإرسال</span></span></button>
+    </div>
     <button class="secondary" id="dlClose">إغلاق</button>
+    <div class="dlcredit">قوة ولد سليمان</div>
   </div>
 </div>
 <div id="printArea"></div>
@@ -1123,7 +1175,7 @@ function listen(onText,btn){
       voiceStatus('تعذّر سماع الأمر، اضغط «أمر صوتي» وحاول مرة أخرى');
     }
   };
-  r.onend=function(){finish();if(!done&&$('voiceStatus').style.display==='block'&&/جارٍ الاستماع/.test($('voiceStatus').textContent))voiceStatus('لم أسمع أمراً، اضغط «أمر صوتي» وقل الأمر بصوت واضح')};
+  r.onend=function(){finish();var vs=$('voiceStatus');if(!done&&vs&&vs.style.display==='block'&&/جارٍ الاستماع/.test(vs.textContent))voiceStatus('لم أسمع أمراً، اضغط «أمر صوتي» وقل الأمر بصوت واضح')};
   try{r.start()}catch(e){
     finish();
     voiceStatus('تعذّر بدء الاستماع، اضغط «أمر صوتي» مرة أخرى');
@@ -2976,9 +3028,16 @@ function pdfBlob(){
 var dlMode='names';
 function openReportModal(mode){
   dlMode=mode;
-  $('dlTitle').textContent=mode==='full'?'🧾 تقرير مدعم بإيصالاته':'📋 إنشاء تقرير';
+  $('dlTitle').textContent=mode==='full'?'تقرير مدعم بإيصالاته':'إنشاء تقرير';
   $('dlImageBtn').classList.toggle('hidden',mode==='full');
-  $('dlPrintBtn').textContent=mode==='full'?'🖨️ طباعة التقرير المدعم':'🖨️ طباعة الكشف';
+  $('dlPrintLbl').textContent=mode==='full'?'طباعة التقرير':'طباعة الكشف';
+  $('dlPdfSub').textContent=mode==='full'?'الملف الكامل بالأسماء والإيصالات':'الملف الكامل بالأسماء';
+  function setDlStats(){var dt=totals();
+    $('dlStCount').textContent=fmt(dt.count);
+    $('dlStReceipts').textContent=fmt(dt.receipts);
+    $('dlStAmount').textContent=fmt(dt.amount);}
+  setDlStats();
+  cloudPullFresh().then(function(){if(!$('dlModal').classList.contains('hidden'))setDlStats()});
   var self=actingAs||me;
   document.querySelectorAll('[data-report-wa]').forEach(function(b){
     var member=MEMBERS[parseInt(b.getAttribute('data-report-wa'),10)];
@@ -3241,7 +3300,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v75';
+var APP_BUILD='v76';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

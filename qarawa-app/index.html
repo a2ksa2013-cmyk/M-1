@@ -482,6 +482,53 @@ body{background:#fbf3df;background-image:radial-gradient(circle at 50% 0,rgba(20
 #errorsModal .err-editbtn{background:#fffdf6;border:2px solid #c9a227;color:#7a4a12;font-size:15px;padding:6px 4px}
 #errorsModal #errToggleApproved{background:#e7f4e9;border:2px solid #2e7d46;color:#14632e;width:100%}
 #errorsModal #errorsClose{border-radius:14px}
+
+/* تخفيف أيقونات الصفحات الداخلية: حدود أرفع وهوامش أقل وألوان الواجهة الذهبية/البنية */
+#view-dash .maincards button,.maincards button{border:2px solid #c9a227;background:#fffdf6;color:#5c2e0e;border-radius:18px;padding:12px 6px;box-shadow:0 2px 8px rgba(92,46,14,.10)}
+#view-dash .maincards button .ic,.maincards button .ic{font-size:36px}
+body.radi #view-dash .maincards button,body.radi .maincards button{border-width:2px;padding:12px 6px}
+body.radi #view-dash .maincards button .ic,body.radi .maincards button .ic{font-size:38px}
+#view-dash .reportcard,.reportcard{border:2px solid #c9a227;border-radius:18px;padding:10px 6px;box-shadow:0 2px 8px rgba(92,46,14,.12)}
+body.radi #view-dash .reportcard,body.radi .reportcard{border-width:2px;padding:12px 6px}
+.smallicons{gap:7px;margin-top:9px}
+.smallicons button{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:14px;padding:8px 2px}
+.smallicons button .ic{font-size:24px}
+body.radi .smallicons button{border-width:2px;padding:10px 2px}
+body.radi .smallicons button .ic{font-size:28px}
+.smallicons button.s-out{background:#5c2e0e;border-color:#c9a227}
+#dashErrors{border-width:2px;border-radius:18px;padding:10px 6px;box-shadow:none}
+body.radi #dashErrors{border-width:2px;padding:12px 6px}
+.toolbar button{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:12px;padding:9px 4px}
+body.radi .toolbar button{padding:11px 4px}
+.setbtn{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:15px;padding:13px 10px;margin-top:9px}
+body.radi .setbtn{border-width:2px;padding:16px 10px}
+.grid{gap:9px;margin-top:10px}
+.grid button{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:15px;padding:13px 6px}
+.grid button .ic{font-size:30px}
+body.radi .grid button{border-width:2px;padding:16px 6px}
+body.radi .grid button .ic{font-size:40px}
+.member{border:2px solid #c9a227;background:#fffdf6;color:#5c2e0e;border-radius:16px;padding:15px 10px;margin-top:10px}
+.stat{background:#5c2e0e;border:2px solid #c9a227;border-radius:14px;padding:8px 4px}
+.lastadd{border:2px dashed #c9a227;border-radius:14px;padding:8px}
+.frame{border:2px solid #e3d3ae;border-radius:18px;padding:10px;box-shadow:0 2px 8px rgba(92,46,14,.08)}
+.rcard{border:2px solid #e3d3ae;border-radius:15px;padding:10px;margin-top:10px}
+.sheet{border:2px solid #c9a227;border-radius:18px;padding:15px}
+.navbtn{border:2px solid #c9a227;background:#5c2e0e;border-radius:12px;padding:7px 16px}
+.topbar .ttl{color:#5c2e0e}
+.dashrow button{border-radius:15px;padding:11px 6px}
+#settingsBtn{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e}
+#logoutBtn{background:#5c2e0e;border:2px solid #c9a227}
+body.radi .dashrow button{border-width:2px;padding:14px 6px}
+.listactions button{border-radius:13px;padding:11px 6px}
+#listPrint{background:#5c2e0e;border:2px solid #c9a227}
+#listDownload{border:2px solid #c9a227}
+#listDeleteAll{border:2px solid #a11}
+.secondary{border:2px solid #e3d3ae;color:#5c2e0e;border-radius:13px;padding:10px}
+.sheet textarea,.sheet input{border:2px solid #e3d3ae}
+.searchrow input{border:2px solid #e3d3ae}
+.iconbtn{border:2px solid #c9a227;background:#5c2e0e;border-radius:12px}
+th{background:#5c2e0e}
+td{padding:7px 6px}
 </style>
 </head>
 <body>
@@ -2706,15 +2753,14 @@ function canvasBlob(type,q){return new Promise(function(res){reportCanvas().toBl
    صندوقا العدد والمبلغ، جدول م|الاسم|المبلغ ريال بصفوف بيج متناوبة.
    التذييل محجوز له مكانه أسفل الصفحة الأولى فلا يتداخل مع الأسماء،
    وقيمة المبلغ داخل صندوقها بهامش واضح فلا تلامس الحد. ===== */
-var fullReportStyle=false;
 function reportPageBase(pageNo,totalPages){
   var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var x=cv.getContext('2d');
-  x.fillStyle=fullReportStyle?'#fffbf0':'#fdfaf5';x.fillRect(0,0,W,H);
-  x.strokeStyle=fullReportStyle?'#5c2e0e':'#c8a86b';x.lineWidth=fullReportStyle?5:3;x.strokeRect(28,28,W-56,H-56);
-  x.strokeStyle=fullReportStyle?'#c9a227':'#c8a86b';x.lineWidth=fullReportStyle?2.5:1.5;x.strokeRect(42,42,W-84,H-84);
+  x.fillStyle='#fdfaf5';x.fillRect(0,0,W,H);
+  x.strokeStyle='#c8a86b';x.lineWidth=3;x.strokeRect(28,28,W-56,H-56);
+  x.lineWidth=1.5;x.strokeRect(40,40,W-80,H-80);
   x.direction='rtl';x.textBaseline='middle';
-  x.textAlign='center';x.fillStyle=fullReportStyle?'#7a5a2a':'#8a7350';x.font="30px 'NaskhOfficial',serif";
+  x.textAlign='center';x.fillStyle='#8a7350';x.font="30px 'NaskhOfficial',serif";
   x.fillText('صفحة '+fmt(pageNo)+' من '+fmt(totalPages),W/2,H-72);
   return {cv:cv,x:x,W:W,H:H};
 }
@@ -2731,17 +2777,16 @@ function drawNamesPage(rows,startIdx,pageNo,totalPages,isFirst,isLast){
   if(isFirst){
     x.textAlign='right';x.fillStyle='#8a7350';x.font="30px 'NaskhOfficial',serif";
     x.fillText(fullDate(),W-90,92);
-    if(fullReportStyle){x.fillStyle='#5c2e0e';x.fillRect(90,112,tw,168);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(90,112,tw,168)}
-    x.textAlign='center';x.fillStyle=fullReportStyle?'#f3d98b':'#785831';
+    x.textAlign='center';x.fillStyle='#785831';
     x.font="bold 42px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,152);
-    x.fillStyle=fullReportStyle?'#ffffff':'#785831';fitFont(x,'تقرير حملة عشيرة القراوعة بدية حامد العواجي',tw-(fullReportStyle?60:0),64,true);
+    fitFont(x,'تقرير حملة عشيرة القراوعة بدية حامد العواجي',tw,64,true);
     x.fillText('تقرير حملة عشيرة القراوعة بدية حامد العواجي',W/2,226);
     /* صندوقا العدد والمبلغ: التسمية والقيمة داخل الصندوق بهامش واضح */
     var bw=(tw-40)/2,by=282,bh=118;
     function statBox(bx,label,value){
-      x.fillStyle=fullReportStyle?'#fff3cd':'#f3e9d2';x.fillRect(bx,by,bw,bh);
-      x.strokeStyle=fullReportStyle?'#c9a227':'#c8a86b';x.lineWidth=2.5;x.strokeRect(bx,by,bw,bh);
-      x.fillStyle=fullReportStyle?'#5c2e0e':'#4a3418';x.textAlign='center';
+      x.fillStyle='#f3e9d2';x.fillRect(bx,by,bw,bh);
+      x.strokeStyle='#c8a86b';x.lineWidth=2.5;x.strokeRect(bx,by,bw,bh);
+      x.fillStyle='#4a3418';x.textAlign='center';
       x.font="bold 36px 'NaskhOfficial',serif";x.fillText(label,bx+bw/2,by+36);
       fitFont(x,value,bw-56,44,true);x.fillText(value,bx+bw/2,by+84);
     }
@@ -2755,29 +2800,29 @@ function drawNamesPage(rows,startIdx,pageNo,totalPages,isFirst,isLast){
   var cols=[{x:tx+tw-100,w:100,label:'م'},{x:tx+300,w:tw-400,label:'الاسم'},{x:tx,w:300,label:'المبلغ ريال'}];
   function cell(c,y,h,text,fill,bold,size,align){
     if(fill){x.fillStyle=fill;x.fillRect(c.x,y,c.w,h)}
-    x.fillStyle=(fullReportStyle&&fill==='#5c2e0e')?'#f3d98b':'#4a3418';
+    x.fillStyle='#4a3418';
     fitFont(x,text,c.w-36,size||37,bold);
     if(align==='right'){x.textAlign='right';x.fillText(text,c.x+c.w-28,y+h/2+2)}
     else{x.textAlign='center';x.fillText(text,c.x+c.w/2,y+h/2+2)}
   }
-  cols.forEach(function(c){cell(c,tableTop,headH,c.label,fullReportStyle?'#5c2e0e':'#efe4ce',fullReportStyle,36,c.label==='الاسم'?'right':'center')});
+  cols.forEach(function(c){cell(c,tableTop,headH,c.label,'#efe4ce',false,36,c.label==='الاسم'?'right':'center')});
   var y=tableTop+headH;
   if(!rows.length){cell({x:tx,w:tw},y,rowH,'لا أسماء بعد',null,false,37);y+=rowH}
   rows.forEach(function(p,i){
-    var fill=(startIdx+i)%2?(fullReportStyle?'#fff3cd':'#f5ede0'):null;
+    var fill=(startIdx+i)%2?'#f5ede0':null;
     cell(cols[0],y,rowH,fmt(startIdx+i+1),fill,true);
     cell(cols[1],y,rowH,p.name,fill,false,37,'right');
     cell(cols[2],y,rowH,fmt(p.amount),fill,true);
     y+=rowH;
   });
   if(isLast&&rows.length){
-    cell({x:tx+300,w:tw-300},y,60,'المجموع',fullReportStyle?'#5c2e0e':'#efe4ce',true,40,'right');
-    cell(cols[2],y,60,fmt(t.amount),fullReportStyle?'#5c2e0e':'#efe4ce',true,40);
+    cell({x:tx+300,w:tw-300},y,60,'المجموع','#efe4ce',true,40,'right');
+    cell(cols[2],y,60,fmt(t.amount),'#efe4ce',true,40);
     y+=60;
   }
   if(isFirst){
     /* تذييل الصفحة الأولى فقط، في مساحة محجوزة أسفل الجدول */
-    x.textAlign='center';x.fillStyle=fullReportStyle?'#5c2e0e':'#785831';
+    x.textAlign='center';x.fillStyle='#785831';
     x.font="bold 38px 'NaskhOfficial',serif";x.fillText('لجنة عشيرة القراوعة',W/2,H-196);
     x.font="bold 36px 'NaskhOfficial',serif";
     x.fillText('تركي صالح الهولا، راضي عودة حضيري، عياش الأسمر العياش',W/2,H-140);
@@ -2838,17 +2883,16 @@ function drawFullNamesPage(rows,startIdx,pageNo,totalPages,isLast){
 }
 function drawFullReceiptPage(r,idx,pageNo,totalPages,img){
   var b=fullPageBase(pageNo,totalPages),x=b.x,W=b.W,H=b.H;
-  x.fillStyle='#5c2e0e';x.fillRect(90,84,W-180,104);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(90,84,W-180,104);
-  x.textAlign='center';x.fillStyle='#f3d98b';
+  x.textAlign='center';x.fillStyle='#785831';
   x.font="bold 52px 'NaskhOfficial',serif";x.fillText('الإيصال '+ordinalAr(idx+1),W/2,140);
   /* فاصل بمعيّن في وسطه مثل المرجع */
-  x.strokeStyle='#c9a227';x.lineWidth=2;
-  x.beginPath();x.moveTo(W/2-260,216);x.lineTo(W/2-26,216);x.moveTo(W/2+26,216);x.lineTo(W/2+260,216);x.stroke();
-  x.save();x.translate(W/2,216);x.rotate(Math.PI/4);x.fillStyle='#5c2e0e';x.fillRect(-9,-9,18,18);x.restore();
-  x.fillStyle='#5c2e0e';x.font="bold 36px 'NaskhOfficial',serif";
-  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   العدد: '+fmt(r.count)+'   رفعه: '+(r.by||'—'),W/2,262);
+  x.strokeStyle='#c8a86b';x.lineWidth=2;
+  x.beginPath();x.moveTo(W/2-260,196);x.lineTo(W/2-26,196);x.moveTo(W/2+26,196);x.lineTo(W/2+260,196);x.stroke();
+  x.save();x.translate(W/2,196);x.rotate(Math.PI/4);x.fillStyle='#785831';x.fillRect(-9,-9,18,18);x.restore();
+  x.fillStyle='#4a3418';x.font="36px 'NaskhOfficial',serif";
+  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   العدد: '+fmt(r.count)+'   رفعه: '+(r.by||'—'),W/2,252);
   var boxX=90,boxY=300,boxW=W-180,boxH=H-300-150;
-  x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(boxX,boxY,boxW,boxH);x.strokeStyle='#5c2e0e';x.lineWidth=1.5;x.strokeRect(boxX+8,boxY+8,boxW-16,boxH-16);
+  x.strokeStyle='#c8a86b';x.lineWidth=2.5;x.strokeRect(boxX,boxY,boxW,boxH);
   if(img){
     var sc=Math.min((boxW-24)/img.width,(boxH-24)/img.height);
     var dw=img.width*sc,dh=img.height*sc;
@@ -2870,7 +2914,6 @@ function loadImg(src){
   });
 }
 function fullReportCanvases(){
-  fullReportStyle=true;
   var receipts=S.receipts.slice().sort(function(a,b){return a.ts-b.ts});
   var slices=namesPageSlices(),namePages=slices.length,totalPages=namePages+receipts.length;
   return cloudFetchImages(receipts).catch(function(){return false}).then(function(){
@@ -2882,7 +2925,6 @@ function fullReportCanvases(){
     receipts.forEach(function(r,i){
       pages.push(drawFullReceiptPage(r,i,namePages+i+1,totalPages,imgs[i]));
     });
-    fullReportStyle=false;
     return pages;
   });
 }
@@ -3072,7 +3114,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v67';
+var APP_BUILD='v68';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

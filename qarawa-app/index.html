@@ -602,6 +602,13 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
     </div>
     <div class="pinlen" id="pinLen"></div>
     <button class="primary" id="pinGo">دخول</button>
+    <button class="primary hidden" id="bioBtn" style="background:#5c3a10;margin-top:10px">👤 الدخول ببصمة الوجه</button>
+    <div id="bioOffer" class="hidden" style="margin-top:14px">
+      <div style="font-size:22px;font-weight:700;color:#5c3a10">تفعيل بصمة الوجه على هذا الجهاز؟</div>
+      <div style="font-size:19px;color:#6b4a1f;margin:6px 0 10px">بعدها تدخل بوجهك أو إصبعك دون رقم، والرقم السري يبقى بديلاً دائماً</div>
+      <button class="primary" id="bioYes" style="background:#5c3a10">👤 نعم، فعّلها</button>
+      <button class="primary" id="bioNo" style="background:#8a7a5f;margin-top:8px">لاحقاً</button>
+    </div>
     <div id="pinMsg" style="font-size:21px;margin-top:8px"></div>
   </section>
 </main>
@@ -638,6 +645,7 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
 <main id="view-settings" class="hidden">
   <div class="topbar"><button class="navbtn" data-back>رجوع</button><div class="ttl">الإعدادات</div><button class="navbtn" data-next disabled>التالي</button></div>
   <button class="setbtn hasupd" id="dashUpdate"><span class="ic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
+  <button class="setbtn hidden" id="bioSetBtn"><span class="ic">👤</span> تفعيل بصمة الوجه على هذا الجهاز</button>
   <button class="setbtn hidden" id="adminBtn"><span class="ic">⚙️</span> إدارة الأعضاء</button>
 </main>
 
@@ -1753,6 +1761,91 @@ $('pinInput').addEventListener('input',function(){
   if(pinStage!=='enter'&&$('pinInput').value.length===4)$('pinGo').click();
 });
 $('pinWrap').addEventListener('click',function(){$('pinInput').focus()});
+
+/* ---------- بصمة الوجه/الإصبع (WebAuthn) ----------
+   تُفعَّل على هذا الجهاز فقط بعد إدخال الرقم السري الصحيح،
+   وبعدها الدخول بالوجه أو الإصبع دون رقم، والرقم السري
+   يبقى بديلاً دائماً. مفتاح البصمة يبقى في جهاز العضو
+   ولا يخرج منه، ولا يُحفظ في التطبيق إلا معرّف الاعتماد. */
+var BIO_LS='qarawaBioV1',BIO_NO_LS='qarawaBioNoV1';
+function bioStore(){try{return JSON.parse(localStorage.getItem(BIO_LS)||'{}')}catch(e){return{}}}
+function bioSave(o){try{localStorage.setItem(BIO_LS,JSON.stringify(o))}catch(e){}}
+function bioDeclined(id){try{return !!JSON.parse(localStorage.getItem(BIO_NO_LS)||'{}')[id]}catch(e){return false}}
+function bioSetDeclined(id){try{var o=JSON.parse(localStorage.getItem(BIO_NO_LS)||'{}');o[id]=Date.now();localStorage.setItem(BIO_NO_LS,JSON.stringify(o))}catch(e){}}
+function b64uEnc(buf){var b=new Uint8Array(buf),t='';for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64uDec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var bin=atob(t),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b.buffer}
+function bioSupported(){
+  if(!window.PublicKeyCredential||!navigator.credentials||!window.isSecureContext)return Promise.resolve(false);
+  if(!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)return Promise.resolve(true);
+  return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){return false});
+}
+function bioEnroll(member){
+  var chal=new Uint8Array(32);crypto.getRandomValues(chal);
+  return navigator.credentials.create({publicKey:{
+    challenge:chal,
+    rp:{name:'لجنة عشيرة القراوعة'},
+    user:{id:new TextEncoder().encode(member.id),name:member.id,displayName:member.name},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+    timeout:60000,attestation:'none'
+  }}).then(function(cred){
+    var o=bioStore();o[member.id]=b64uEnc(cred.rawId);bioSave(o);return true;
+  });
+}
+function bioVerify(member){
+  var id=bioStore()[member.id];if(!id)return Promise.resolve(false);
+  var chal=new Uint8Array(32);crypto.getRandomValues(chal);
+  return navigator.credentials.get({publicKey:{
+    challenge:chal,timeout:60000,userVerification:'required',
+    allowCredentials:[{type:'public-key',id:b64uDec(id),transports:['internal']}]
+  }}).then(function(cred){return !!cred});
+}
+function refreshBioBtn(){
+  var b=$('bioBtn');b.classList.add('hidden');$('bioOffer').classList.add('hidden');
+  if(!pinTarget||pinStage!=='enter'||!bioStore()[pinTarget.id])return;
+  bioSupported().then(function(ok){if(ok&&pinTarget&&bioStore()[pinTarget.id])b.classList.remove('hidden')});
+}
+function updateBioSetBtn(){
+  var b=$('bioSetBtn');if(!b)return;b.classList.add('hidden');
+  if(!me)return;
+  bioSupported().then(function(ok){
+    if(!ok||!me)return;
+    b.innerHTML='<span class="ic">👤</span> '+(bioStore()[me.id]?'إيقاف بصمة الوجه على هذا الجهاز':'تفعيل بصمة الوجه على هذا الجهاز');
+    b.classList.remove('hidden');
+  });
+}
+function afterPinSuccess(member){
+  me=member;
+  bioSupported().then(function(ok){
+    if(ok&&!bioStore()[member.id]&&!bioDeclined(member.id)){
+      $('bioOffer').classList.remove('hidden');$('pinMsg').textContent='';
+      $('bioYes').onclick=function(){
+        bioEnroll(member).then(function(){toast('تم تفعيل بصمة الوجه ✓');enterAs(member)})
+        .catch(function(){toast('لم تتم البصمة، الرقم السري يعمل كما هو');enterAs(member)});
+      };
+      $('bioNo').onclick=function(){bioSetDeclined(member.id);enterAs(member)};
+    }else enterAs(member);
+  }).catch(function(){enterAs(member)});
+}
+$('bioBtn').onclick=function(){
+  if(!pinTarget)return;
+  var member=pinTarget;
+  bioVerify(member).then(function(ok){
+    if(ok){me=member;enterAs(member)}
+    else $('pinMsg').innerHTML='<span class="bad">لم تتم البصمة، أدخل رقمك السري</span>';
+  }).catch(function(){
+    $('pinMsg').innerHTML='<span class="bad">لم تتم البصمة، أدخل رقمك السري</span>';
+  });
+};
+$('bioSetBtn').onclick=function(){
+  if(!me)return;
+  if(bioStore()[me.id]){
+    var o=bioStore();delete o[me.id];bioSave(o);updateBioSetBtn();toast('أُوقفت بصمة الوجه على هذا الجهاز');
+  }else{
+    bioEnroll(me).then(function(){updateBioSetBtn();toast('تم تفعيل بصمة الوجه ✓')})
+    .catch(function(){toast('لم تتم البصمة، الرقم السري يعمل كما هو')});
+  }
+};
 function askPin(id){
   pinTarget=MEMBERS.filter(function(m){return m.id===id})[0];
   $('pinTitle').textContent=pinTarget.name;
@@ -1760,19 +1853,19 @@ function askPin(id){
   if(me&&me.id==='ayash'&&id!=='ayash'){enterAs(pinTarget);return}
   pinStage=S.pins[id]?'enter':'set1';
   $('pinHint').textContent=S.pins[id]?'أدخل رقمك السري':'أول دخول: عيّن رقمك السري (4 أرقام)';renderPinSlots();
-  show('pin');setTimeout(function(){$('pinInput').focus()},100);
+  show('pin');refreshBioBtn();setTimeout(function(){$('pinInput').focus()},100);
 }
 $('pinGo').onclick=function(){
   var v=$('pinInput').value.trim();
   if(pinStage==='enter'){
-    if(hashPin(v)===S.pins[pinTarget.id]){me=pinTarget;enterAs(pinTarget)}
+    if(hashPin(v)===S.pins[pinTarget.id]){afterPinSuccess(pinTarget)}
     else $('pinMsg').innerHTML='<span class="bad">الرقم السري غير صحيح</span>';
   }else if(pinStage==='set1'){
     if(v.length!==4){$('pinMsg').innerHTML='<span class="bad">الرقم السري 4 أرقام</span>';return}
     pinFirst=v;$('pinInput').value='';pinStage='set2';$('pinHint').textContent='أعد كتابة الرقم السري للتأكيد';renderPinSlots();setTimeout(function(){$('pinInput').focus()},50);
   }else{
     if(v!==pinFirst){$('pinMsg').innerHTML='<span class="bad">الرقمان غير متطابقين، ابدأ من جديد</span>';pinStage='set1';$('pinHint').textContent='عيّن رقمك السري (4 أرقام)';$('pinInput').value='';renderPinSlots();return}
-    S.pins[pinTarget.id]=hashPin(v);S.pinSetAt[pinTarget.id]=Date.now();cloudPush();me=pinTarget;enterAs(pinTarget);toast('تم تعيين رقمك السري ✓');
+    S.pins[pinTarget.id]=hashPin(v);S.pinSetAt[pinTarget.id]=Date.now();cloudPush();toast('تم تعيين رقمك السري ✓');afterPinSuccess(pinTarget);
   }
 };
 function enterAs(member){
@@ -1780,7 +1873,7 @@ function enterAs(member){
   saveSession();
   document.body.classList.toggle('radi',member.id==='radi');
   $('dashTitle').textContent=member.name;
-  $('adminBtn').classList.toggle('hidden',!(me&&me.id==='ayash'));
+  $('adminBtn').classList.toggle('hidden',!(me&&me.id==='ayash'));updateBioSetBtn();
   show('dash');
 }
 function totals(){
@@ -3138,7 +3231,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v73';
+var APP_BUILD='v74';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

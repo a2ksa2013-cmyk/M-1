@@ -498,7 +498,7 @@ body{background:#fbf3df;background-image:radial-gradient(circle at 50% 0,rgba(20
 #view-home .membericon .mic-seal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(clamp(78px,13.5vh,108px),92%);aspect-ratio:1/1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbeec0 0%,#f3d98b 38%,#d9b45c 68%,#b8860b 100%);border:3px solid #8a6410;box-shadow:inset 0 0 0 3px #fbeec0,inset 0 0 0 5px #b8860b,0 5px 12px rgba(92,46,14,.28);color:#5c2e0e}#view-home .membericon .mic-seal:before{content:'✦';position:absolute;top:7%;font-size:11px;color:#8a6410;line-height:1}#view-home .membericon .mic-seal:after{content:'✦';position:absolute;bottom:7%;font-size:11px;color:#8a6410;line-height:1}#view-home .membericon .mic-seal .mic-name{font-size:clamp(24px,4vh,32px);font-weight:700;line-height:1.2;color:#5c2e0e}
 #view-home .membericon .mic-name{font-size:clamp(26px,4.2vh,34px);line-height:1.25;color:#5c2e0e}
 #view-home .membericon .mic-full{white-space:nowrap;font-size:clamp(13px,2.2vh,18px);color:#8a6d2f;margin-top:0;line-height:1.3}
-#view-home .footrow{grid-template-columns:1fr 1fr 1fr;gap:7px}#view-home .footrow .smallbtn{background:#fffdf6;border:2px solid #d9b45c;color:#5c2e0e;font-size:clamp(11px,3.2vw,13px);padding:8px 0}
+#view-home .footrow{grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}#view-home .footrow .smallbtn{background:#fffdf6;border:2px solid #d9b45c;color:#5c2e0e;font-size:clamp(11px,3.2vw,13px);padding:8px 0}
 #view-home .credit{color:#8a6d2f;font-size:15px}
 #view-home .credit .slogan{display:block;font-size:clamp(20px,3vh,26px);font-weight:700;color:#5c2e0e;line-height:1.3}
 @media (max-height:760px){#view-home .campaigncard{width:min(56%,240px)}#view-home header.homehead h1.committee{font-size:28px}}
@@ -612,11 +612,12 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
   <div class="memberslabel">👥 أعضاء اللجنة — اضغط اسمك للدخول</div>
   <div class="membersrow" id="homeMembers"></div>
   <div class="footrow">
-    <button class="smallbtn" id="installBtn"><span class="footic">📲</span> تثبيت التطبيق</button>
-    <button class="smallbtn" id="campaignLinkBtn" type="button"><span class="footic">🔗</span> رابط الحملة</button>
-    <button class="smallbtn hasupd" id="updateBtn"><span class="footic">🔄</span> تحديث التطبيق<span class="upd-badge">جديد</span></button>
+    <button class="smallbtn" id="installBtn"><span class="footic">📲</span> تثبيت</button>
+    <button class="smallbtn" id="campaignLinkBtn" type="button"><span class="footic">🔗</span> رابط</button>
+    <button class="smallbtn" id="homePushBtn" type="button" aria-label="تفعيل الإشعارات"><span class="footic">🔔</span> الإشعارات</button>
+    <button class="smallbtn hasupd" id="updateBtn"><span class="footic">🔄</span> تحديث<span class="upd-badge">جديد</span></button>
   </div>
-  <div class="credit"><span class="slogan">قوة ولد سليمان</span>إعداد وتصميم عياش الأسمر العياش</div>
+  <div class="credit"><span class="slogan">قوة ولد سليمان</span>إعداد وتصميم لجنة عشيرة القراوعة</div>
 </main>
 
 <!-- بوابة اللجنة -->
@@ -1951,7 +1952,8 @@ function currentPushSub(){
   .catch(function(){return null});
 }
 function refreshPushBtn(){
-  var b=$('pushBtn'),note=$('pushNote');if(!b)return;
+  var b=$('pushBtn'),note=$('pushNote'),hb=$('homePushBtn');if(!b)return;
+  if(hb)hb.innerHTML='<span class="footic">🔔</span> الإشعارات';
   if(!pushSupported()){
     b.innerHTML='<span class="ic">🔔</span> إشعارات الجهاز غير مدعومة هنا';
     note.textContent=isIOS()&&!isStandalone()
@@ -1967,6 +1969,7 @@ function refreshPushBtn(){
   currentPushSub().then(function(sub){
     if(sub){
       b.innerHTML='<span class="ic">🔔</span> إشعارات الجهاز مفعّلة ✓ (اضغط للإيقاف)';
+      if(hb)hb.innerHTML='<span class="footic">🔔</span> مفعّلة ✓';
       note.textContent='يصلك إشعار عند إيصال جديد وعند تحديث التطبيق، حتى والتطبيق مغلق.';
       savePushSub(sub,false);
     }else{
@@ -2003,6 +2006,10 @@ function disablePush(sub){
 $('pushBtn').onclick=function(){
   currentPushSub().then(function(sub){if(sub)disablePush(sub);else enablePush()});
 };
+if($('homePushBtn'))$('homePushBtn').onclick=function(){
+  currentPushSub().then(function(sub){if(sub)disablePush(sub);else enablePush()});
+};
+refreshPushBtn();
 /* إشعار نظام محلي عند وصول جديد والتطبيق بالخلفية، وترحيب عند التفعيل */
 function localNotify(title,body,tag){
   try{
@@ -3414,7 +3421,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v77';
+var APP_BUILD='v78';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

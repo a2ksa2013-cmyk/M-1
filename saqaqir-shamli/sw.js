@@ -1,9 +1,9 @@
-var VERSION=7;
+var VERSION=8;
 var CACHE='saqaqir-shamli-v'+VERSION;
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(['./index.html','./manifest.json','./icon.svg'].map(function(u){
+    return Promise.all(['./index.html','./manifest.json','./icon-v8.svg'].map(function(u){
       return fetch(u,{cache:'reload'}).then(function(r){if(r.ok)return c.put(u,r)}).catch(function(){});
     }));
   }));

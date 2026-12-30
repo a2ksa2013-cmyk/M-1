@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1c1206}
@@ -453,7 +453,7 @@ function endHunt(){
 /* إشعارات */
 function notify(t){
   if('Notification' in window&&Notification.permission==='granted'){
-    try{new Notification('صقاقير الشملي',{body:t,icon:'icon.png'})}catch(e){}
+    try{new Notification('صقاقير الشملي',{body:t,icon:'icon.svg'})}catch(e){}
   }
 }
 function bell(){

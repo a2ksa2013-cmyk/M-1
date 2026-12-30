@@ -1316,15 +1316,38 @@ function parseReceiptText(text){
   if(!names.length)names=numberedNames(clean);
   /* اسم المشارك المكتوب بشريط كبير على الإيصال وينتهي بـ«القروعي»
      هو الاسم المعتمد وحده؛ لا يُخلط باسم مرسل التحويل البنكي
-     (مثل «فايد الاسمر عياش الجعفري العنزي») فيتشوه الاستخراج. */
+     (مثل «فايد الاسمر عياش الجعفري العنزي») فيتشوه الاستخراج.
+     القراءة قد تدمج شريط الحملة البرتقالي مع شريط الاسم الأسود
+     في سطر واحد، وقد تقطع «الاسمر» إلى «سمر»، فنعالج الحالتين. */
+  var senderWords=[];
+  clean.split(/[\n\r|؛;]+/).forEach(function(line){
+    /* اسم المرسل: السطر العربي الذي يسبق رقم حسابه SA** أو يلي From/من */
+    if(/SA\s*\*\*/i.test(line)||/(^|\s)(From|من)(\s|$)/.test(line)){
+      line.replace(/[^\u0600-\u06FF\s]/g,' ').split(/\s+/).forEach(function(w){
+        if(w.length>=3&&senderWords.indexOf(w)<0)senderWords.push(w);
+      });
+    }
+  });
   if(!names.length){
     var banner=[];
     clean.split(/[\n\r|؛;]+/).forEach(function(line){
       line=line.replace(/[:：\-–—_#*()[\]]/g,' ').replace(/\d+/g,' ').replace(/\s+/g,' ').trim();
-      var words=line.split(' ').filter(function(w){return /^[؀-ۿ]{3,}$/.test(w)});
-      if(words.length!==line.split(' ').length)return;
-      if(words.length>=3&&words.length<=5&&norm(words[words.length-1])===norm('القروعي')){
-        var nm=words.join(' ');
+      var words=line.split(' ').filter(function(w){return /^[\u0600-\u06FF]{3,}$/.test(w)});
+      /* حذف كلمات شريط الحملة إن اندمجت مع شريط الاسم */
+      words=words.filter(function(w){return ['حملة','حمله','دية','ديه','حامد','العواجي','مفلح'].indexOf(norm(w))<0});
+      for(var i=0;i<words.length;i++){
+        if(norm(words[i])!==norm('القروعي'))continue;
+        var take=words.slice(Math.max(0,i-3),i+1);
+        if(take.length<3)continue;
+        /* إصلاح كلمة مقطوعة من أول الاسم بمطابقتها مع اسم المرسل:
+           «سمر» المقطوعة من «الاسمر» تُستكمل، ولا يُضاف اسم المرسل نفسه */
+        take=take.map(function(w){
+          for(var j=0;j<senderWords.length;j++){
+            if(senderWords[j]!==w&&norm(senderWords[j]).slice(-norm(w).length)===norm(w)&&norm(senderWords[j]).length>norm(w).length)return senderWords[j];
+          }
+          return w;
+        });
+        var nm=take.join(' ');
         if(banner.indexOf(nm)<0)banner.push(nm);
       }
     });
@@ -1337,9 +1360,14 @@ function parseReceiptText(text){
       if(line.length<8)return;
       var low=norm(line);
       for(var i=0;i<BANK_WORDS.length;i++){if(low.indexOf(norm(BANK_WORDS[i]))>-1)return}
-      if(/(^|\s)(إلى|الى|To)(\s|$)/.test(raw))return;
-      var words=line.split(' ').filter(function(w){return /^[؀-ۿ]{3,}$/.test(w)});
+      if(/(^|\s)(إلى|الى|To|From|من)(\s|$)/.test(raw))return;
+      var words=line.split(' ').filter(function(w){return /^[\u0600-\u06FF]{3,}$/.test(w)});
       if(words.length!==line.split(' ').length)return;
+      /* اسم مرسل التحويل ليس مشاركاً أبداً: يُستبعد أي سطر يطابق
+         كلماته أو ينتهي بلقب قبلي آخر كالعنزي/الجعفري دون القروعي */
+      var senderHit=words.filter(function(w){return senderWords.indexOf(w)>-1}).length;
+      if(senderWords.length&&senderHit>=Math.min(3,words.length))return;
+      if(['العنزي','الجعفري'].indexOf(norm(words[words.length-1]))>-1)return;
       if(words.length>=3&&words.length<=5){
         var name=words.join(' ');
         if(names.indexOf(name)<0)names.push(name);
@@ -3436,7 +3464,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v79';
+var APP_BUILD='v80';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

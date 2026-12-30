@@ -1652,8 +1652,7 @@ $('campaignLinkBtn').onclick=function(){window.open('https://deyyah.com/','_blan
 function renderHomeMembers(){
   $('homeMembers').innerHTML=MEMBERS.slice().reverse().map(function(m){
     var first=m.name.split(' ')[0];
-    var role=m.id==='radi'?'رئيس اللجنة':'عضو اللجنة';
-    return '<button class="membericon" data-home-member="'+m.id+'" aria-label="دخول '+esc(m.name)+'"><span class="mic-initial">'+esc(first.charAt(0))+'</span><span class="mic-name">'+esc(first)+'</span><span class="mic-full">'+role+'</span></button>';
+    return '<button class="membericon" data-home-member="'+m.id+'" aria-label="دخول '+esc(m.name)+'"><span class="mic-initial">'+esc(first.charAt(0))+'</span><span class="mic-name">'+esc(first)+'</span></button>';
   }).join('');
   document.querySelectorAll('[data-home-member]').forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-home-member');
@@ -3068,7 +3067,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v64';
+var APP_BUILD='v65';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

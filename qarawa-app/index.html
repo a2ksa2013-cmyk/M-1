@@ -3012,7 +3012,7 @@ function downloadFullPdf(){
 }
 function printFullReport(){
   toast('جارٍ تجهيز التقرير المدعم للطباعة…');
-  fontsReady().then(fullReportCanvases).then(function(pages){
+  cloudPull().catch(function(){return false}).then(function(){return fontsReady()}).then(fullReportCanvases).then(function(pages){
     /* كل صفحة صورة كاملة واحدة: العنوان والصورة والتذييل معاً، فلا انقسام ولا صفحات فارغة */
     $('printArea').innerHTML=pages.map(function(cv){
       return '<img class="fpageimg" src="'+cv.toDataURL('image/jpeg',0.92)+'" alt="">';
@@ -3050,8 +3050,13 @@ function printReport(){
 var reportPdfCache=null,reportImgCache=null;
 function reportPdfName(){return 'تقرير حملة عشيرة القراوعة بدية حامد العواجي.pdf'}
 function buildReportPdf(){
-  if(dlMode==='full')return fontsReady().then(fullReportCanvases).then(makePdfFromCanvases);
-  return fontsReady().then(function(){return pdfBlob()});
+  /* جلب أحدث نسخة سحابية قبل بناء أي تقرير، فلا يخرج التقرير
+     ببيانات قديمة من الجهاز تنقصها أسماء أو إيصالات محدثة. */
+  var pull=Promise.race([cloudPull(),new Promise(function(res){setTimeout(function(){res(false)},6000)})]).catch(function(){return false});
+  return pull.then(function(){
+    if(dlMode==='full')return fontsReady().then(fullReportCanvases).then(makePdfFromCanvases);
+    return fontsReady().then(function(){return pdfBlob()});
+  });
 }
 function prepareReportPdf(){
   var mode=dlMode;
@@ -3114,7 +3119,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v68';
+var APP_BUILD='v69';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

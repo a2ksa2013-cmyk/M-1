@@ -111,6 +111,9 @@ body.radi #dashErrors .ic{font-size:42px}
 .erritem input[type=checkbox],.errlist label.errall input[type=checkbox]{width:32px;height:32px;margin:0;padding:0;flex:0 0 auto;accent-color:#5e1224;cursor:pointer}
 .err-okbtn{display:inline-block;line-height:1.6;min-height:52px;vertical-align:middle;font-family:inherit;font-size:20px;font-weight:700;color:#14632e;background:#eef7ee;border:3px solid #14632e;border-radius:12px;padding:8px 14px;margin-top:8px;cursor:pointer;max-width:100%}
 .err-undobtn{color:#a11;background:#fff;border-color:#a11}
+.err-editbtn{color:#5e1224;background:#fdf6e3;border-color:#c9a227;margin-inline-start:8px}
+.err-editbox{margin-top:8px}
+.err-editbox input{width:100%;box-sizing:border-box;font-family:inherit;font-size:22px;font-weight:700;color:#5e1224;background:#fff;border:3px solid #c9a227;border-radius:12px;padding:10px 12px}
 .errlist label.errall{display:flex;align-items:center;gap:10px;font-weight:700;color:#5e1224;font-size:22px;margin:10px 0;cursor:pointer}
 #errorsFix:disabled{opacity:.45;cursor:not-allowed}
 .updatebar{display:none;margin:0 0 12px;background:#c0392b;color:#fff;border:3px solid #c9a227;border-radius:18px;padding:12px;text-align:center;font-size:24px;font-weight:700;line-height:1.5;box-shadow:0 4px 14px rgba(192,57,43,.35)}
@@ -2148,7 +2151,7 @@ function scanErrors(){
   var receiptIds={},receiptById={};
   S.receipts.forEach(function(r){receiptIds[r.id]=1;receiptById[r.id]=r});
   var allNames=S.participants.map(function(p){return p.name});
-  function man(cat,text){manual.push({cat:cat,text:text})}
+  function man(cat,text,pid,extra){var m={cat:cat,text:text};if(pid)m.pid=pid;if(extra)for(var k in extra)m[k]=extra[k];manual.push(m)}
   S.participants.forEach(function(p){
     if(dupPIds[p.id])return;
     var raw=String(p.name||''),words=raw.trim().split(/\s+/).filter(Boolean);
@@ -2158,37 +2161,37 @@ function scanErrors(){
     var repeatedQarawi=/(?:^|\s)القروعي\s+القروعي(?:\s|$)/.test(raw.trim());
     if((hasSymbol||extraSpace||repeatedQarawi)&&cleaned&&cleaned!==raw){
       var clash=S.participants.some(function(x){return x.id!==p.id&&norm(x.name)===norm(cleaned)});
-      if(clash)man('أخطاء إملائية محتملة','«'+raw+'» فيه رموز أو تكرار، وتنظيفه إلى «'+cleaned+'» يطابق اسماً موجوداً — راجعه يدوياً');
+      if(clash)man('أخطاء إملائية محتملة','«'+raw+'» فيه رموز أو تكرار، وتنظيفه إلى «'+cleaned+'» يطابق اسماً موجوداً — راجعه يدوياً',p.id);
       else fixable.push({kind:'cleanName',cat:'أخطاء إملائية واضحة قابلة للتنظيف',id:p.id,to:cleaned,
         text:'تنظيف «'+raw+'» إلى «'+cleaned+'» (رموز/مسافات/«القروعي» مكررة)'});
     }
     var bankHit=words.filter(function(w){return AUDIT_BANK_WORDS.indexOf(norm(w))>-1||AUDIT_BANK_WORDS.indexOf(w)>-1});
-    if(bankHit.length)man('أخطاء إملائية محتملة','«'+raw+'» فيه كلمة بنك أو ترويسة: '+bankHit.join('، ')+' — راجعه يدوياً');
+    if(bankHit.length)man('أخطاء إملائية محتملة','«'+raw+'» فيه كلمة بنك أو ترويسة: '+bankHit.join('، ')+' — راجعه يدوياً',p.id);
     if(!/(?:^|\s)القروعي\s*$/.test(cleaned)&&words.length)
-      man('أخطاء إملائية محتملة','«'+raw+'» لا ينتهي بـ«القروعي» — تأكد أنه كامل');
+      man('أخطاء إملائية محتملة','«'+raw+'» لا ينتهي بـ«القروعي» — تأكد أنه كامل',p.id);
     if(words.some(function(w){return /(.)\1\1/.test(w)}))
-      man('أسماء مشوهة أو غير مكتملة','«'+raw+'» فيه حروف مكررة قد تكون تشويه قراءة — راجعه يدوياً');
+      man('أسماء مشوهة أو غير مكتملة','«'+raw+'» فيه حروف مكررة قد تكون تشويه قراءة — راجعه يدوياً',p.id);
     else if(isGarbledName(raw)||words.length===1||words.some(function(w){return w.length<=2})||words.some(function(w){return w.length>=11}))
-      man('أسماء مشوهة أو غير مكتملة','اسم قصير أو مشوه أو غير مكتمل: «'+raw+'» — راجعه وصحّحه يدوياً');
+      man('أسماء مشوهة أو غير مكتملة','اسم قصير أو مشوه أو غير مكتمل: «'+raw+'» — راجعه وصحّحه يدوياً',p.id);
     else if(isDoubtfulName(raw,allNames.filter(function(x,i,a){return a.indexOf(x)===i})))
-      man('أخطاء إملائية محتملة','اسم مشكوك في كتابته: «'+raw+'» — راجعه وصحّحه يدوياً');
+      man('أخطاء إملائية محتملة','اسم مشكوك في كتابته: «'+raw+'» — راجعه وصحّحه يدوياً',p.id);
     if(p.amount!==PER)fixable.push({kind:'pAmount',cat:'مبلغ اسم لا يساوي 800',id:p.id,text:'مبلغ «'+p.name+'» '+fmt(p.amount)+' ريال — يُصحَّح إلى 800 ريال'});
-    if(!p.by||p.by==='مشارك')man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» لا يُعرف العضو الذي رفعه — يحتاج مراجعة اللجنة');
-    if(p.receiptId&&!receiptIds[p.receiptId])man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» بلا إيصال مرتبط — يحتاج مراجعة اللجنة');
+    if(!p.by||p.by==='مشارك')man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» لا يُعرف العضو الذي رفعه — يحتاج مراجعة اللجنة',p.id);
+    if(p.receiptId&&!receiptIds[p.receiptId])man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» بلا إيصال مرتبط — يحتاج مراجعة اللجنة',p.id);
     else if(p.receiptId&&receiptById[p.receiptId]&&!(receiptById[p.receiptId].names||[]).some(function(n){return norm(n)===norm(p.name)}))
-      man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» غير موجود بهذه الصيغة في أسماء إيصاله المرتبط — يحتاج مراجعة اللجنة');
+      man('عدم تطابق مع الإيصال أو الرافع','«'+p.name+'» غير موجود بهذه الصيغة في أسماء إيصاله المرتبط — يحتاج مراجعة اللجنة',p.id);
   });
   /* أسماء متشابهة قد تكون مكررة بإملاء مختلف: معاينة فقط، لا حذف تلقائي */
   var sortedP=S.participants.slice().sort(function(a,b){return a.ts-b.ts});
   for(var i=0;i<sortedP.length;i++)for(var j=i+1;j<sortedP.length;j++){
     if(dupPIds[sortedP[j].id])continue;
     if(similarNames(sortedP[i].name,sortedP[j].name))
-      man('أسماء متشابهة قد تكون مكررة بإملاء مختلف','«'+sortedP[i].name+'» و«'+sortedP[j].name+'» — تأكد هل هما شخص واحد أم شخصان');
+      man('أسماء متشابهة قد تكون مكررة بإملاء مختلف','«'+sortedP[i].name+'» و«'+sortedP[j].name+'» — تأكد هل هما شخص واحد أم شخصان',sortedP[i].id,{pid2:sortedP[j].id});
   }
   S.receipts.forEach(function(r){
     (r.names||[]).forEach(function(n){
       if(!S.participants.some(function(p){return norm(p.name)===norm(n)}))
-        man('عدم تطابق مع الإيصال أو الرافع','اسم في إيصال غير موجود في الأسماء: «'+n+'» — يحتاج مراجعة اللجنة');
+        man('عدم تطابق مع الإيصال أو الرافع','اسم في إيصال غير موجود في الأسماء: «'+n+'» — يحتاج مراجعة اللجنة',null,{receiptId:r.id,receiptName:n});
     });
   });
   /* مفتاح ثابت لكل بند حتى يُعتمد «ليس خطأً» فلا يرجع في التدقيقات
@@ -2219,6 +2222,10 @@ function renderErrors(){
     if(admin){
       if(fixable)h+='<label class="errsel"><input type="checkbox" class="err-check" data-key="'+esc(x.key)+'"> اختيار هذا البند للإصلاح</label>';
       h+='<button class="err-okbtn" data-audit-ok="'+esc(x.key)+'">✓ اعتمده صحيحاً</button>';
+      var editPid=x.pid||((x.kind==='dupP'||x.kind==='cleanName'||x.kind==='pAmount')?x.id:null);
+      if(editPid)h+='<button class="err-okbtn err-editbtn" data-audit-edit="'+esc(editPid)+'">✏️ تعديل الاسم</button>';
+      if(x.pid2)h+='<button class="err-okbtn err-editbtn" data-audit-edit="'+esc(x.pid2)+'">✏️ تعديل الاسم الثاني</button>';
+      if(x.receiptId)h+='<button class="err-okbtn err-editbtn" data-audit-edit-receipt="'+esc(x.receiptId)+'" data-audit-edit-name="'+esc(x.receiptName)+'">✏️ تعديل الاسم</button>';
     }
     return h+'</div>';
   }
@@ -2333,7 +2340,50 @@ $('errorsBody').addEventListener('change',function(e){
   }
   updateErrorsFixBtn();
 });
+function auditEditName(btn,current,apply){
+  var item=btn.closest('.erritem');if(!item||item.querySelector('.err-editbox'))return;
+  var box=document.createElement('div');box.className='err-editbox';
+  box.innerHTML='<input type="text" value="'+esc(current)+'" aria-label="تعديل الاسم">'+
+    '<button class="err-okbtn err-editsave">💾 حفظ الاسم</button>'+
+    '<button class="err-okbtn err-undobtn err-editcancel" style="margin-inline-start:8px">إلغاء</button>';
+  item.appendChild(box);
+  var input=box.querySelector('input');input.focus();input.select();
+  box.querySelector('.err-editcancel').onclick=function(){box.remove();toast('لم يتغير الاسم')};
+  box.querySelector('.err-editsave').onclick=function(){
+    var name=input.value.replace(/\s+/g,' ').trim();
+    if(!name){toast('اكتب الاسم أولاً');input.focus();return}
+    if(name===current){box.remove();toast('الاسم كما هو، لم يتغير شيء');return}
+    apply(name);
+  };
+}
 $('errorsBody').addEventListener('click',function(e){
+  var editBtn=e.target.closest?e.target.closest('[data-audit-edit]'):null;
+  var editReceiptBtn=e.target.closest?e.target.closest('[data-audit-edit-receipt]'):null;
+  if(editBtn||editReceiptBtn){
+    if(!isAyashAdmin()){toast('تعديل الاسم بيد عياش فقط');return}
+    if(editBtn){
+      var p=S.participants.filter(function(y){return y.id===editBtn.getAttribute('data-audit-edit')})[0];
+      if(!p){toast('لم أجد هذا الاسم، حدّث التدقيق');return}
+      auditEditName(editBtn,p.name,function(name){
+        var oldName=p.name,now=Date.now();p.name=name;p.upd=now;
+        var r=S.receipts.filter(function(y){return y.id===p.receiptId})[0];
+        if(r){var idx=(r.names||[]).indexOf(oldName);if(idx>-1){r.names[idx]=name;r.upd=now}}
+        cloudPush();refresh();renderErrors();
+        toast('✏️ عُدّل الاسم إلى «'+name+'» وتزامن لكل الأعضاء ✓');
+      });
+    }else{
+      var rid=editReceiptBtn.getAttribute('data-audit-edit-receipt'),rname=editReceiptBtn.getAttribute('data-audit-edit-name');
+      var r2=S.receipts.filter(function(y){return y.id===rid})[0];
+      if(!r2){toast('لم أجد هذا الإيصال، حدّث التدقيق');return}
+      auditEditName(editReceiptBtn,rname,function(name){
+        var idx=(r2.names||[]).indexOf(rname);
+        if(idx>-1){r2.names[idx]=name;r2.upd=Date.now()}
+        cloudPush();refresh();renderErrors();
+        toast('✏️ عُدّل الاسم في الإيصال إلى «'+name+'» وتزامن لكل الأعضاء ✓');
+      });
+    }
+    return;
+  }
   var okBtn=e.target.closest?e.target.closest('[data-audit-ok]'):null;
   var undoBtn=e.target.closest?e.target.closest('[data-audit-undo]'):null;
   if(e.target.id==='errToggleApproved'){showApprovedAudit=!showApprovedAudit;renderErrors();return}
@@ -2977,7 +3027,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v60';
+var APP_BUILD='v61';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

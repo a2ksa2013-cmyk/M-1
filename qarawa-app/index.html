@@ -218,6 +218,31 @@ body.radi #dlModal .sheet{max-height:96vh;max-height:96dvh}
 body.radi #dlModal .dlhead h2{font-size:32px}
 body.radi .dltiles .t{font-size:28px}
 body.radi .dlwaname{font-size:24px}
+
+/* كشف الأسماء: زر ذهبي بختم دائري متناسق مع هوية اللجنة */
+.toolbar button.t-kashf{background:linear-gradient(180deg,#f7e3ac,#e9c96a);color:#5e1224;border:3px solid #a8841c;box-shadow:0 4px 12px rgba(168,132,28,.35)}
+.toolbar button.t-kashf .kseal{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a1c38,#5e1224 72%);border:2px solid #f3d98b;color:#f3d98b;font-size:17px;vertical-align:-8px;margin-inline-end:5px;box-shadow:0 2px 6px rgba(94,18,36,.4)}
+#kashfModal .sheet{background:#fdfaf5;border:4px solid #c8a86b;outline:2px solid #e7d9b8;outline-offset:-10px;padding:20px 16px}
+.kashfhead{text-align:center}
+.kashfhead .kcommittee{font-size:21px;font-weight:700;color:#785831}
+.kashfhead h2{font-size:27px;color:#785831;margin:2px 0 10px;line-height:1.35}
+.kashfstats{display:flex;gap:10px;margin-bottom:12px}
+.kashfstat{flex:1;background:#f3e9d2;border:2px solid #c8a86b;border-radius:12px;text-align:center;padding:7px 2px}
+.kashfstat .l{font-size:17px;font-weight:700;color:#4a3418}
+.kashfstat .n{font-size:25px;font-weight:700;color:#4a3418;line-height:1.25}
+#kashfBody table{font-size:20px;background:transparent}
+#kashfBody th{background:#efe4ce;color:#4a3418;border:none;border-bottom:2px solid #c8a86b;padding:8px 6px}
+#kashfBody td{border:none;color:#4a3418;padding:7px 6px}
+#kashfBody td.kname{text-align:right}
+#kashfBody tr:nth-child(even) td{background:#f5ede0}
+#kashfBody td.knum{font-weight:700;color:#785831;background:transparent}
+#kashfBody tr:nth-child(even) td.knum{background:#f5ede0}
+#kashfBody td.kamt{font-weight:700}
+#kashfBody tr.ktotal td{background:#efe4ce;font-weight:700;font-size:22px}
+.kashffoot{text-align:center;color:#785831;margin-top:14px;line-height:1.6}
+.kashffoot b{font-size:20px}
+body.radi #kashfBody table{font-size:24px}
+body.radi .kashfhead h2{font-size:32px}
 .modal{position:fixed;inset:0;background:rgba(58,13,24,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
 .sheet{background:#fff;border:4px solid #c9a227;border-radius:22px;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;overflow:auto;padding:18px}
 .sheet h2{margin:0 0 10px;font-size:30px;text-align:center;color:#5e1224}
@@ -301,7 +326,7 @@ body.radi .pickbtn{font-size:27px;padding:16px 6px}
 #printArea .ffoot b{color:#5e1224}
 #printArea .fimg{display:block;margin:10px auto;max-width:100%;max-height:210mm;object-fit:contain;border:1px solid #cbb27a}
 #printArea .fmeta{font-size:18px;font-weight:bold;margin:8px 0}
-#printArea .fpageimg{display:block;width:100%;height:auto;max-height:268mm;object-fit:contain;margin:0 auto;page-break-after:always;page-break-inside:avoid}
+#printArea .fpageimg,#printArea canvas{display:block;width:100%;height:auto;max-height:268mm;object-fit:contain;margin:0 auto;page-break-after:always;page-break-inside:avoid}
 #printArea .fpageimg:last-child{page-break-after:auto}
 }
 .pvmembers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
@@ -537,6 +562,12 @@ body.radi .smallicons button .ic{font-size:28px}
 body.radi #dashErrors{border-width:2px;padding:12px 6px}
 .toolbar button{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:12px;padding:9px 4px}
 body.radi .toolbar button{padding:11px 4px}
+/* الأيقونات الست أعلى صفحة الأسماء نصف حجمها، سطر واحد منسق */
+.toolbar.tb-names{gap:6px;margin-bottom:9px}
+.toolbar.tb-names button:not(.t-del){font-size:13px;padding:7px 2px;border-radius:11px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.toolbar.tb-names button.t-kashf{font-size:12px}
+.toolbar.tb-names button.t-kashf .kseal{width:19px;height:19px;font-size:11px;vertical-align:-5px;margin-inline-end:3px}
+body.radi .toolbar.tb-names button:not(.t-del){font-size:16px;padding:8px 2px}
 .setbtn{border:2px solid #e3d3ae;background:#fffdf6;color:#5c2e0e;border-radius:15px;padding:13px 10px;margin-top:9px}
 body.radi .setbtn{border-width:2px;padding:16px 10px}
 .grid{gap:9px;margin-top:10px}
@@ -774,6 +805,23 @@ body.radi #view-dash .circleicons .circ{border-width:4px}
   </div>
 </div>
 <div id="printArea"></div>
+
+<!-- كشف الأسماء: تصفح الأسماء زي التقرير، بلا حذف وبلا «رفعه» -->
+<div class="modal hidden" id="kashfModal">
+  <div class="sheet">
+    <div class="kashfhead">
+      <div class="kcommittee">لجنة عشيرة القراوعة</div>
+      <h2>تقرير حملة عشيرة القراوعة بدية حامد العواجي</h2>
+    </div>
+    <div class="kashfstats">
+      <div class="kashfstat"><div class="l">عدد المشاركين</div><div class="n" id="kashfCount">0</div></div>
+      <div class="kashfstat"><div class="l">إجمالي المبلغ</div><div class="n" id="kashfAmount">0 ريال</div></div>
+    </div>
+    <div id="kashfBody"></div>
+    <div class="kashffoot"><b>لجنة عشيرة القراوعة</b><br>تركي صالح الهولا، راضي عودة حضيري، عياش الأسمر العياش</div>
+    <button class="secondary" id="kashfClose">إغلاق</button>
+  </div>
+</div>
 
 <!-- الدعاء -->
 <div class="modal hidden" id="duaModal">
@@ -2142,8 +2190,8 @@ function refresh(){
 }
 var currentList=null;
 /* أزرار صغيرة داخل الأسماء والإيصالات: إنشاء تقرير، المكرر، الحفظ، الطباعة */
-function listToolbar(extra){
-  return '<div class="toolbar">'+
+function listToolbar(extra,cls){
+  return '<div class="toolbar'+(cls?' '+cls:'')+'">'+
   '<button class="t-report" id="tbReport">📋 إنشاء تقرير</button>'+
   '<button id="tbDup">🧹 المكرر</button>'+
   '<button id="tbSave">💾 الحفظ Excel</button>'+
@@ -2153,7 +2201,25 @@ function bindToolbar(){
   if($('tbReport'))$('tbReport').onclick=function(){openReportModal('names')};
   if($('tbDup'))$('tbDup').onclick=askDeleteDuplicates;
   if($('tbSave'))$('tbSave').onclick=downloadExcel;
-  if($('tbPrint'))$('tbPrint').onclick=function(){openReportModal('names')};
+  if($('tbPrint'))$('tbPrint').onclick=function(){printReport()};
+}
+
+/* كشف الأسماء: الأسماء زي التقرير للتصفح فقط — م | الاسم | المبلغ، بلا حذف وبلا «رفعه» */
+function renderKashf(){
+  var rows=reportRows(),total=rows.reduce(function(a,p){return a+(p.amount||0)},0);
+  $('kashfCount').textContent=fmt(rows.length);
+  $('kashfAmount').textContent=fmt(total)+' ريال';
+  var body=rows.map(function(p,i){
+    return '<tr><td class="knum">'+fmt(i+1)+'</td><td class="kname">'+esc(p.name)+'</td><td class="kamt">'+fmt(p.amount)+'</td></tr>'}).join('');
+  $('kashfBody').innerHTML='<table><tr><th>م</th><th style="text-align:right">الاسم</th><th>المبلغ ريال</th></tr>'+
+    (body||'<tr><td colspan="3">لا أسماء بعد</td></tr>')+
+    (rows.length?'<tr class="ktotal"><td></td><td class="kname">المجموع</td><td>'+fmt(total)+'</td></tr>':'')+'</table>';
+}
+function openKashf(){
+  renderKashf();
+  $('kashfModal').classList.remove('hidden');
+  $('kashfModal').querySelector('.sheet').scrollTop=0;
+  cloudPullFresh().then(function(){if(!$('kashfModal').classList.contains('hidden'))renderKashf()});
 }
 function renderList(kind){
   currentList=kind;
@@ -2163,12 +2229,12 @@ function renderList(kind){
     var rows=S.participants.slice().sort(function(a,b){return a.ts-b.ts}).map(function(p,i){
       return '<tr><td class="num">'+fmt(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+fmt(p.amount)+'</td><td>'+esc(p.by||'—')+'</td><td><button class="delbtn" data-del="'+p.id+'">🗑️ حذف</button></td></tr>'}).join('');
     $('listBody').innerHTML=
-      listToolbar('<button id="tbNameAudit">🔎 تدقيق</button><button id="tbNamesUpload">📝 إضافة أسماء من صورة</button>'+
-      (S.participants.length?'<button class="t-del" id="listDeleteAll">🗑️ حذف القائمة كلها</button>':''))+
+      listToolbar('<button id="tbNameAudit">🔎 تدقيق</button><button class="t-kashf" id="tbKashf"><span class="kseal">📜</span>كشف الأسماء</button>'+
+      (S.participants.length?'<button class="t-del" id="listDeleteAll">🗑️ حذف القائمة كلها</button>':''),'tb-names')+
       '<table><tr><th>م</th><th>الاسم</th><th>المبلغ</th><th>رفعه</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="5">لا أسماء بعد</td></tr>')+'</table>';
     bindToolbar();
     $('tbNameAudit').onclick=function(){toast('جارٍ تدقيق الأسماء…');cloudPullFresh().then(function(){renderErrors()})};
-    $('tbNamesUpload').onclick=function(){startUpload('names');toast('اختر صورة قائمة الأسماء أو PDF، والاستخراج للقراوعة فقط')};
+    $('tbKashf').onclick=openKashf;
     document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){askDeleteName(b.getAttribute('data-del'))}});
     if($('listDeleteAll'))$('listDeleteAll').onclick=askDeleteAllNames;
   }else if(kind==='trash'){
@@ -2976,7 +3042,7 @@ if($('voiceCmd'))$('voiceCmd').onclick=function(){
     else if(act==='pdf')openReportModal('names');
     else if(act==='image')openReportModal('names');
     else if(act==='update')forceUpdate($('dashUpdate'));
-    else if(act==='print')openReportModal('names');
+    else if(act==='print')printReport();
     else if(act==='logout')logout();
     else if(act==='namesUpload')startUpload('names');
     else if(act==='trash'){renderList('trash');show('list')}
@@ -3376,38 +3442,26 @@ function downloadFullPdf(){
     saveReportFile(blob,reportPdfName());
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
+/* الطباعة مباشرة إلى الطابعة: صفحات الكشف في منطقة الطباعة ثم أمر
+   طباعة النظام فوراً، دون تنزيل ملف PDF ودون نافذة وسيطة. */
+function printCanvases(pages,label){
+  var area=$('printArea');area.innerHTML='';
+  pages.forEach(function(cv){area.appendChild(cv)});
+  window.print();
+  toast('أُرسل '+label+' إلى الطباعة 🖨️');
+}
 function printFullReport(){
   toast('جارٍ تجهيز التقرير المدعم للطباعة…');
   cloudPull().catch(function(){return false}).then(function(){return fontsReady()}).then(fullReportCanvases).then(function(pages){
-    /* كل صفحة صورة كاملة واحدة: العنوان والصورة والتذييل معاً، فلا انقسام ولا صفحات فارغة */
-    $('printArea').innerHTML=pages.map(function(cv){
-      return '<img class="fpageimg" src="'+cv.toDataURL('image/jpeg',0.92)+'" alt="">';
-    }).join('');
-    var imgs=$('printArea').querySelectorAll('img'),pending=imgs.length;
-    var go=function(){window.print();toast('أُرسل التقرير المدعم إلى الطباعة 🖨️')};
-    if(!pending){go();return}
-    imgs.forEach(function(im){
-      var done=function(){if(--pending===0)setTimeout(go,80)};
-      if(im.complete)done();else{im.onload=done;im.onerror=done}
-    });
+    printCanvases(pages,'التقرير المدعم');
   }).catch(function(){toast('تعذّر تجهيز التقرير، حاول مرة أخرى')});
 }
 function downloadImage(){if(reportImgCache){saveReportFile(reportImgCache,'كشف-أسماء-لجنة-القراوعة.png');return}fontsReady().then(function(){return canvasBlob('image/png')}).then(function(b){saveReportFile(new Blob([b],{type:'image/png'}),'كشف-أسماء-لجنة-القراوعة.png')})}
 function downloadPdf(){if(reportPdfCache&&reportPdfCache.mode==='names'&&reportPdfCache.blob){saveReportFile(reportPdfCache.blob,reportPdfName());return}fontsReady().then(function(){return pdfBlob()}).then(function(b){var blob=new Blob([b],{type:'application/pdf'});reportPdfCache={mode:'names',blob:blob,promise:Promise.resolve(blob)};saveReportFile(blob,reportPdfName())})}
 function printReport(){
-  fontsReady().then(function(){
-    var pages=namesReportCanvases(0);
-    $('printArea').innerHTML=pages.map(function(cv){
-      return '<img class="fpageimg" src="'+cv.toDataURL('image/jpeg',0.92)+'" alt="">';
-    }).join('');
-    var imgs=$('printArea').querySelectorAll('img'),pending=imgs.length;
-    var go=function(){window.print();toast('أُرسل كشف الأسماء إلى الطباعة 🖨️')};
-    if(!pending){go();return}
-    imgs.forEach(function(im){
-      var done=function(){if(--pending===0)setTimeout(go,80)};
-      if(im.complete)done();else{im.onload=done;im.onerror=done}
-    });
-  }).catch(function(){toast('تعذّر تجهيز الطباعة، حاول مرة أخرى')});
+  /* مباشرة بضغطة الزر نفسها حتى يفتح نظام الطباعة، بلا انتظار وبلا PDF */
+  try{printCanvases(namesReportCanvases(0),'كشف الأسماء')}
+  catch(e){toast('تعذّر تجهيز الطباعة، حاول مرة أخرى')}
 }
 
 /* إرسال التقرير واتساب عضواً عضواً: ملف PDF فعلي بمشاركة النظام،
@@ -3473,10 +3527,11 @@ document.querySelectorAll('[data-report-wa]').forEach(function(b){
 if($('dlExcel'))$('dlExcel').onclick=downloadExcel;
 if($('dlReport'))$('dlReport').onclick=function(){openReportModal('names')};
 $('dlClose').onclick=function(){$('dlModal').classList.add('hidden')};
+$('kashfClose').onclick=function(){$('kashfModal').classList.add('hidden')};
 $('dlPdfBtn').onclick=function(){if(dlMode==='full')downloadFullPdf();else downloadPdf()};
 $('dlImageBtn').onclick=function(){downloadImage()};
 $('dlPrintBtn').onclick=function(){if(dlMode==='full')printFullReport();else printReport()};
-if($('printBtn'))$('printBtn').onclick=function(){openReportModal('names')};
+if($('printBtn'))$('printBtn').onclick=function(){printReport()};
 
 /* ---------- التثبيت والتحديث ---------- */
 var deferredInstall=null;
@@ -3485,7 +3540,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v82';
+var APP_BUILD='v83';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

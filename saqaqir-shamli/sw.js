@@ -1,4 +1,4 @@
-var VERSION=14;
+var VERSION=15;
 var CACHE='saqaqir-shamli-v'+VERSION;
 self.addEventListener('install',function(e){
   self.skipWaiting();

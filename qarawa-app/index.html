@@ -2656,8 +2656,8 @@ function drawReport(rows,startIdx,opts){
   x.font="bold 44px 'NaskhOfficial',serif";x.fillText('المشاركة بحملة دية حامد مفلح العواجي',W/2,152);
   x.font="bold 40px 'NaskhOfficial',serif";
   x.fillText('عدد المشاركين: '+fmt(t.count)+'   |   إجمالي المبالغ: '+fmt(t.amount)+' ريال',W/2,208);
-  /* أعمدة الجدول من اليمين: م | الاسم | رفعه | المبلغ (ريال) — مثل الطباعة */
-  var cols=[{x:tx+tw-110,w:110,label:'م'},{x:tx+540,w:tw-650,label:'الاسم'},{x:tx+240,w:300,label:'رفعه'},{x:tx,w:240,label:'المبلغ (ريال)'}];
+  /* أعمدة الجدول من اليمين: م | الاسم | المبلغ (ريال) — «رفعه» داخلي بالتطبيق فقط */
+  var cols=[{x:tx+tw-110,w:110,label:'م'},{x:tx+240,w:tw-350,label:'الاسم'},{x:tx,w:240,label:'المبلغ (ريال)'}];
   function cell(c,y,h,text,fill,color,bold,size){
     if(fill){x.fillStyle=fill;x.fillRect(c.x,y,c.w,h)}
     x.strokeStyle='#cbb27a';x.lineWidth=2;x.strokeRect(c.x,y,c.w,h);
@@ -2674,14 +2674,13 @@ function drawReport(rows,startIdx,opts){
       var fill=i%2?'#faf3e3':'#ffffff';
       cell(cols[0],y,rowH,fmt(startIdx+i+1),fill);
       cell(cols[1],y,rowH,p.name,fill);
-      cell(cols[2],y,rowH,p.by||'—',fill,false,34);
-      cell(cols[3],y,rowH,fmt(p.amount),fill);
+      cell(cols[2],y,rowH,fmt(p.amount),fill);
       y+=rowH;
     });
   }
   if(opts.total!==false){
     cell({x:tx+240,w:tw-240},y,64,'الإجمالي — عدد المشاركين: '+fmt(t.count),'#f3e5c3','#5e1224',true,40);
-    cell(cols[3],y,64,fmt(t.amount),'#f3e5c3','#5e1224',true,40);
+    cell(cols[2],y,64,fmt(t.amount),'#f3e5c3','#5e1224',true,40);
     y+=64;
   }
   x.fillStyle='#7a5a2a';x.font="32px 'NaskhOfficial',serif";
@@ -2727,11 +2726,11 @@ function zipStore(files){
 }
 function xesc(s){return esc(s)}
 function downloadExcel(){
-  var rows=[['م','الاسم','المبلغ (ريال)','رفعه']];
-  S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount,p.by||''])});
-  var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};rows.push(['','الإجمالي — عدد المشاركين: '+t.count,t.amount,'']);
-  rows.push(['','إعداد وتصميم لجنة عشيرة القراوعة','','']);
-  rows.push(['',reportDate(),'','']);
+  var rows=[['م','الاسم','المبلغ (ريال)']];
+  S.participants.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(p,i){rows.push([i+1,p.name,p.amount])});
+  var t={count:S.participants.length,amount:S.participants.reduce(function(a,p){return a+(p.amount||0)},0)};rows.push(['','الإجمالي — عدد المشاركين: '+t.count,t.amount]);
+  rows.push(['','إعداد وتصميم لجنة عشيرة القراوعة','']);
+  rows.push(['',reportDate(),'']);
   var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>'+
     rows.map(function(r,ri){return '<row r="'+(ri+1)+'">'+r.map(function(c,ci){
       var ref=String.fromCharCode(65+ci)+(ri+1);
@@ -2890,7 +2889,7 @@ function drawFullReceiptPage(r,idx,pageNo,totalPages,img){
   x.beginPath();x.moveTo(W/2-260,196);x.lineTo(W/2-26,196);x.moveTo(W/2+26,196);x.lineTo(W/2+260,196);x.stroke();
   x.save();x.translate(W/2,196);x.rotate(Math.PI/4);x.fillStyle='#785831';x.fillRect(-9,-9,18,18);x.restore();
   x.fillStyle='#4a3418';x.font="36px 'NaskhOfficial',serif";
-  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   العدد: '+fmt(r.count)+'   رفعه: '+(r.by||'—'),W/2,252);
+  x.fillText('المبلغ: '+fmt(r.amount)+' ريال   العدد: '+fmt(r.count),W/2,252);
   var boxX=90,boxY=300,boxW=W-180,boxH=H-300-150;
   x.strokeStyle='#c8a86b';x.lineWidth=2.5;x.strokeRect(boxX,boxY,boxW,boxH);
   if(img){
@@ -3119,7 +3118,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v69';
+var APP_BUILD='v70';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */

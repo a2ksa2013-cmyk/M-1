@@ -530,6 +530,29 @@ body.radi .dashrow button{border-width:2px;padding:14px 6px}
 .iconbtn{border:2px solid #c9a227;background:#5c2e0e;border-radius:12px}
 th{background:#5c2e0e}
 td{padding:7px 6px}
+
+/* داخلية 1: أيقونات دائرية كبيرة في لوحة العضو */
+#view-dash .circleicons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;margin-top:12px;flex:1.9 1 0;min-height:0;align-content:center}
+#view-dash .circleicons button{font-family:inherit;background:none;border:none;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;min-width:0}
+#view-dash .circleicons .circ{width:min(20vw,86px);height:min(20vw,86px);border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff6da,#f3dd9e 72%,#e8c877);border:3px solid #7a4a12;box-shadow:0 4px 10px rgba(122,74,18,.28),inset 0 0 0 3px rgba(255,251,240,.75);display:flex;align-items:center;justify-content:center}
+#view-dash .circleicons .ic{font-size:40px;line-height:1}
+#view-dash .circleicons .lbl{font-size:17px;font-weight:700;color:#5c2e0e;line-height:1.3;text-align:center}
+body.radi #view-dash .circleicons .lbl{font-size:19px}
+body.radi #view-dash .circleicons .circ{border-width:4px}
+#view-dash .circleicons button:active .circ{transform:scale(.96)}
+#view-dash .circleicons .upd-badge{position:absolute;top:0;inset-inline-end:6px}
+@media (max-height:800px){
+ #view-dash .circleicons{margin-top:8px;gap:4px}
+ #view-dash .circleicons .circ{width:min(18vw,72px);height:min(18vw,72px)}
+ #view-dash .circleicons .ic{font-size:33px}
+ #view-dash .circleicons .lbl{font-size:15px}
+ body.radi #view-dash .circleicons .lbl{font-size:17px}
+}
+@media (max-height:680px){
+ #view-dash .circleicons .circ{width:min(16vw,60px);height:min(16vw,60px)}
+ #view-dash .circleicons .ic{font-size:27px}
+ #view-dash .circleicons .lbl{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -598,19 +621,15 @@ td{padding:7px 6px}
     <div class="t1">اضغط هنا</div>
     <div class="t2">لرفع الإيصال</div>
   </button>
-  <div class="maincards">
-    <button data-go="names"><span class="ic">📋</span>الأسماء</button>
-    <button data-go="receipts"><span class="ic">🧾</span>الإيصالات</button>
-  </div>
-  <div class="dashactions">
-    <button class="reportcard" id="dashReport"><span class="ic">📋</span>إنشاء تقرير</button>
-    <button class="reportcard" id="dashReportFull" style="background:#5e1224"><span class="ic">🧾</span>تقرير مدعم بإيصالاته</button>
-  </div>
-  <div class="smallicons">
-    <button class="s-err" id="dashErrors"><span class="ic">🔎</span>تدقيق الأخطاء والمكرر</button>
-    <button data-go="trash"><span class="ic">🗑️</span>المحذوفات</button>
-    <button class="hasupd" id="settingsBtn"><span class="ic">⚙️</span>الإعدادات<span class="upd-badge">جديد</span></button>
-    <button class="s-out" id="logoutBtn"><span class="ic">🚪</span>خروج</button>
+  <div class="circleicons">
+    <button data-go="names"><span class="circ"><span class="ic">📋</span></span><span class="lbl">الأسماء</span></button>
+    <button data-go="receipts"><span class="circ"><span class="ic">🧾</span></span><span class="lbl">الإيصالات</span></button>
+    <button id="dashReport"><span class="circ"><span class="ic">📄</span></span><span class="lbl">إنشاء تقرير</span></button>
+    <button id="dashReportFull"><span class="circ"><span class="ic">🗂️</span></span><span class="lbl">تقرير مدعم بإيصالاته</span></button>
+    <button class="s-err" id="dashErrors"><span class="circ"><span class="ic">🔎</span></span><span class="lbl">تدقيق الأخطاء والمكرر</span></button>
+    <button data-go="trash"><span class="circ"><span class="ic">🗑️</span></span><span class="lbl">المحذوفات</span></button>
+    <button class="hasupd" id="settingsBtn"><span class="circ"><span class="ic">⚙️</span></span><span class="lbl">الإعدادات</span><span class="upd-badge">جديد</span></button>
+    <button class="s-out" id="logoutBtn"><span class="circ"><span class="ic">🚪</span></span><span class="lbl">خروج</span></button>
   </div>
   <div class="credit" id="syncNote"></div>
 </main>
@@ -3119,7 +3138,7 @@ $('installBtn').onclick=function(){
   if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null})}
   else toast('للتثبيت: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»');
 };
-var APP_BUILD='v72';
+var APP_BUILD='v73';
 /* زر تحديث يجبر جلب أحدث نسخة فوراً: يمسح ذاكرة التطبيق المؤقتة فقط
    (لا البيانات المحفوظة)، ويحدّث service worker، ثم يعيد فتح الصفحة
    بعنوان مكسور الذاكرة، دون حذف الاختصار ودون فتح رابط خارجي. */
